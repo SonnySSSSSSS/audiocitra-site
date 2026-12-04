@@ -192,9 +192,11 @@
   },
   {
    "src": "img/meas/tula_width.webp",
+   "w": 1400,
+   "h": 700,
    "title": "Width keeps the mono sum",
-   "caption": "Side follows the knob, −6 dB at 50 % and +6 dB at 200 %, while the mono sum doesn’t move at all.",
-   "settings": "Independent L/R pink noise at −18 dBFS RMS · mid (L+R) and side (L−R) re input"
+   "caption": "The side follows the knob, from mono at 0 % to +6 dB at 200 %, and the mono sum does not move at any setting or any frequency.",
+   "settings": "Independent L/R pink noise at −18 dBFS RMS · log sweep on one side for the response · dotted: 20·log(width)"
   },
   {
    "src": "img/meas/tula_pan_shapes.webp",
@@ -227,6 +229,22 @@
    "settings": "Pink noise −18, −30, −6 dBFS RMS · Trim +6 dB, Link off · Auto Gain on, Lock, Loudness",
    "w": 1200,
    "h": 675
+  },
+  {
+   "src": "img/meas/tula_gain.webp",
+   "w": 1200,
+   "h": 675,
+   "title": "Trim, Out and Link",
+   "caption": "Trim and Out land exactly on their marks. With Link on, Out moves against Trim, so the track’s level does not change while you stage it.",
+   "settings": "Dual-mono 997 Hz at −24 dBFS · each knob −24 to +24 dB in 6 dB steps"
+  },
+  {
+   "src": "img/meas/tula_switching.webp",
+   "w": 1400,
+   "h": 900,
+   "title": "Click-free switching",
+   "caption": "Every switch fades over 20 ms instead of jumping: 46 to 81 dB less click energy than a hard switch.",
+   "settings": "Stereo 997 Hz and 60 Hz tones · each setting switched mid-playback · energy above 3 kHz within 20 ms of the switch"
   }
  ],
  "lahari": [
