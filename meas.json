@@ -239,6 +239,14 @@
    "h": 800
   },
   {
+   "src": "img/meas/tula_align.webp",
+   "title": "Align and Fix L/R",
+   "caption": "Align finds how late the second mic is and whether it is flipped, and got the polarity right in all 38 cases. Timing landed within 0.57 ms; the room’s reflections move the peak, and a clean pair is exact. On a kick mic and overhead 4.5 ms late and flipped, the sum below 1 kHz gains 1.9 dB, as much as lining them up exactly would.",
+   "settings": "Made-up kick and overhead pair with room and noise · delays 0.3 to 14 ms (Align) and ±9 ms (Fix L/R), both polarities · Tulā’s own lag finder; the sum rendered through the plug-in · build 144",
+   "w": 1400,
+   "h": 750
+  },
+  {
    "src": "img/meas/tula_gain.webp",
    "w": 1200,
    "h": 675,
