@@ -118,12 +118,18 @@
   const measFig = m =>
     `<figure class="meas"><a href="${esc(m.src)}" target="_blank" rel="noopener"><img src="${esc(m.src)}" alt="${esc(m.title)}"${m.w ? ` width="${m.w}" height="${m.h}"` : ""} loading="lazy"></a>
      <figcaption><b>${esc(m.title)}</b><span>${esc(m.caption)}</span><small>${esc(m.settings)} · 48 kHz</small></figcaption></figure>`;
+  // data-pick="tula_listen tula_gain" shows only those plots (by file name), beside the feature they prove;
+  // a grid without data-pick then shows the plots no grid on the page picked.
+  const plotName = src => src.replace(/^.*\//, "").replace(/\.\w+$/, "");
+  const picked = new Set([...document.querySelectorAll("[data-meas][data-pick]")].flatMap(e => e.dataset.pick.split(/\s+/)));
   document.querySelectorAll("[data-meas]").forEach(async el => {
+    const pick = el.dataset.pick ? el.dataset.pick.split(/\s+/) : null;
     try {
-      const items = (await getJson("meas.json"))[el.dataset.meas] || [];
+      let items = (await getJson("meas.json"))[el.dataset.meas] || [];
+      items = pick ? pick.map(p => items.find(m => plotName(m.src) === p)).filter(Boolean) : items.filter(m => !picked.has(plotName(m.src)));
       if (!items.length) throw 0;
       el.innerHTML = items.map(measFig).join("");
-    } catch { drop(el); }
+    } catch { pick ? drop(el, el) : drop(el); }
   });
 
   // Listen: dry / processed A/B players from audio/clips.json; switching keeps the playhead.
