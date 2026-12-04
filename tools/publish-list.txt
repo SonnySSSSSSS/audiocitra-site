@@ -105,6 +105,7 @@ img/meas/tula_auto_gain.png
 img/meas/tula_cpu.png
 img/meas/tula_gain.png
 img/meas/tula_lift.png
+img/meas/tula_listen.png
 img/meas/tula_mono_below.png
 img/meas/tula_pan_shapes.png
 img/meas/tula_switching.png

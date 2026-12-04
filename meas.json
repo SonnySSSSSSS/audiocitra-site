@@ -231,6 +231,14 @@
    "h": 675
   },
   {
+   "src": "img/meas/tula_listen.webp",
+   "title": "Listen lands on the target",
+   "caption": "Press Listen and Trim puts the track on the target, whatever comes in: a steady tone, dense noise, drums, bass or a voice, with any of the four detectors. The largest miss was 0.39 dB.",
+   "settings": "Made-up material at three input levels · Peak −12, RMS, LUFS and Auto −18 · Tulā’s own Listen code · build 144",
+   "w": 1600,
+   "h": 800
+  },
+  {
    "src": "img/meas/tula_gain.webp",
    "w": 1200,
    "h": 675,
