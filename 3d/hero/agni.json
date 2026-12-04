@@ -1,170 +1,121 @@
 {
- "scene": "agni_noir_rack.py",
+ "scene": "agni_noir_rack2.py",
  "kept": [
-  "baked_ember_obsidian",
-  "baked_floor",
-  "Grid",
-  "bezel",
-  "baked_slotfloor",
-  "bezel.001",
-  "bezel.002",
-  "bezel.003",
-  "bezel.004",
-  "bezel.005",
-  "bezel.006",
-  "bezel.007",
-  "bezel.008",
-  "bezel.009",
-  "Cube.011",
-  "Cube.012",
-  "Cube.013",
-  "Cube.014",
-  "Cube.015",
-  "Cube.016",
-  "Cube.017",
-  "baked_seat",
-  "Cylinder.001",
-  "baked_cap_live",
+  "baked_hdr",
+  "rule",
+  "edge",
+  "baked_pcard_lacquer",
+  "hair",
+  "edge.001",
+  "hair.001",
+  "edge.002",
+  "baked_tray",
+  "hair.002",
+  "rib",
+  "rib.001",
+  "rib.002",
+  "rib.003",
+  "rib.004",
+  "gbz",
+  "baked_polished.003",
+  "baked_gfl",
+  "glass",
+  "lip",
+  "baked_wf",
+  "lip.001",
+  "lip.002",
+  "lip.003",
+  "lip.004",
+  "lip.005",
+  "lip.006",
+  "lip.007",
+  "lip.008",
+  "baked_dwell",
+  "baked_amber_glass",
+  "baked_bz",
+  "baked_mark",
   "baked_jewel",
-  "Cylinder.024",
-  "Cylinder.026",
-  "Cylinder.028",
-  "Cylinder.030",
-  "Cylinder.032",
-  "Cylinder.034",
-  "Cylinder.036",
-  "Cylinder.038",
-  "Cylinder.040",
-  "Cylinder.042",
-  "Cylinder.044",
-  "Cylinder.067",
-  "Cylinder.069",
-  "Cylinder.071",
-  "Cylinder.073",
-  "Cylinder.075",
-  "Cylinder.077",
-  "Cylinder.079",
-  "Cylinder.081",
-  "Cylinder.083",
-  "Cylinder.085",
-  "Cylinder.087",
-  "Cylinder.089",
-  "Cylinder.091",
-  "Cylinder.093",
-  "Cylinder.095",
-  "Cylinder.097",
-  "Cylinder.099",
-  "Cylinder.101",
-  "Cylinder.103",
-  "Cylinder.105",
-  "Cylinder.107",
-  "Cylinder.109",
-  "Cylinder.111",
-  "Cylinder.113",
-  "Cylinder.115",
-  "Cylinder.117",
-  "Cylinder.119",
-  "Cylinder.120",
-  "Cylinder.121",
-  "Cylinder.122",
-  "Cylinder.123",
-  "Cylinder.124",
-  "Cylinder.125",
-  "Cylinder.126",
-  "Cylinder.127",
-  "Cylinder.128",
-  "Cylinder.129",
-  "Plane",
-  "Plane.001",
-  "Plane.002",
-  "Plane.003",
-  "baked_hkeym",
-  "baked_hkeym.001",
-  "baked_hkeym.002",
-  "baked_hkeym.003",
-  "baked_hkeym.004",
-  "baked_hkeym.005",
-  "baked_hkeym.006",
-  "baked_hkeym.007",
-  "baked_hkeym.008",
-  "baked_hkeym.009",
-  "baked_hkeym.010",
-  "baked_hkeym.011",
-  "baked_hkeym.012",
-  "baked_hkeym.013",
-  "baked_hkeym.014",
+  "lcup",
+  "lcup.001",
+  "lcup.002",
+  "lcup.003",
+  "lcup.004",
+  "lcup.005",
+  "screw",
+  "screw.001",
+  "screw.002",
+  "screw.003",
+  "live_hero",
+  "baked_blk.001",
+  "baked_steel",
+  "baked_ln",
+  "baked_rim",
+  "baked_ear",
   "baked_hole",
   "baked_rubber",
-  "Cylinder.131",
-  "Cylinder.133",
-  "Cylinder.134",
-  "Cylinder.135",
-  "Sphere.006",
-  "Cylinder.136",
-  "Cylinder.137",
-  "Sphere.007",
-  "Cylinder.138",
-  "Cylinder.140",
-  "Cylinder.142",
-  "Cylinder.143",
-  "Cylinder.144",
-  "Sphere.008",
-  "Cylinder.145",
-  "Cylinder.146",
-  "Sphere.009",
-  "Cylinder.147",
+  "Cylinder.001",
+  "Cylinder.003",
+  "Cylinder.004",
+  "Cylinder.005",
+  "Sphere",
+  "Cylinder.006",
+  "Cylinder.007",
+  "Sphere.001",
+  "Cylinder.008",
+  "Cylinder.010",
+  "Cylinder.012",
+  "Cylinder.013",
+  "Cylinder.014",
+  "Sphere.002",
+  "Cylinder.015",
+  "Cylinder.016",
+  "Sphere.003",
+  "Cylinder.017",
+  "baked_face",
   "baked_crinkle",
-  "Cylinder.148",
-  "Cylinder.149",
-  "Cylinder.150",
-  "Cylinder.151",
-  "Cylinder.152",
-  "Cylinder.153",
-  "Cylinder.154",
-  "Cylinder.155",
-  "Cylinder.156",
-  "baked_ground",
-  "Plane.005",
-  "Plane.006",
-  "Plane.007"
+  "Cylinder.018",
+  "Cylinder.019",
+  "Cylinder.020",
+  "Cylinder.021",
+  "Cylinder.022",
+  "Cylinder.023",
+  "Cylinder.024",
+  "Cylinder.025",
+  "Cylinder.026",
+  "baked_ground.001",
+  "Plane.001",
+  "Plane.002"
  ],
  "materials": {
-  "baked_ember_obsidian": "ok",
-  "baked_floor": "ok",
+  "baked_hdr": "ok",
+  "gun": "lost: Bump,MapRange,MixShader,TexCoord,TexNoise",
+  "baked_pcard_lacquer": "ok",
+  "trim": "lost: Bump,MapRange,MixShader,TexCoord,TexNoise",
+  "baked_tray": "ok",
+  "baked_polished.003": "ok",
+  "baked_gfl": "ok",
   "glass": "ok",
-  "copper": "ok",
-  "baked_slotfloor": "ok",
-  "baked_seat": "ok",
-  "copper_satin": "ok",
-  "baked_cap_live": "ok",
+  "baked_wf": "ok",
+  "baked_dwell": "ok",
+  "baked_amber_glass": "ok",
+  "baked_bz": "ok",
+  "baked_mark": "ok",
   "baked_jewel": "ok",
-  "room": "ok",
-  "live": "ok",
   "LIVE_live_hero": "ok",
-  "live_slots": "ok",
-  "baked_hkeym": "ok",
-  "baked_hkeym.001": "ok",
-  "baked_hkeym.002": "ok",
-  "baked_hkeym.003": "ok",
-  "baked_hkeym.004": "ok",
-  "baked_hkeym.005": "ok",
-  "baked_hkeym.006": "ok",
-  "baked_hkeym.007": "ok",
-  "baked_hkeym.008": "ok",
-  "baked_hkeym.009": "ok",
-  "baked_hkeym.010": "ok",
-  "baked_hkeym.011": "ok",
-  "baked_hkeym.012": "ok",
-  "baked_hkeym.013": "ok",
-  "baked_hkeym.014": "ok",
+  "baked_blk.001": "ok",
+  "baked_steel": "ok",
+  "baked_ln": "ok",
+  "baked_rim": "ok",
+  "baked_ear": "ok",
   "baked_hole": "ok",
   "baked_rubber": "ok",
   "chrome": "ok",
+  "handle": "lost: Bump,MapRange,TexCoord,TexNoise",
+  "baked_face": "ok",
   "baked_crinkle": "ok",
-  "baked_ground": "ok",
+  "baked_ground.001": "ok",
   "card": "ok",
-  "card.001": "ok",
-  "card.002": "ok"
+  "card.001": "ok"
  },
  "camera": {
   "position": [
@@ -191,108 +142,83 @@
  ],
  "bake": "full",
  "baked": {
-  "ember_obsidian": {
-   "objects": 3,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "floor": {
+  "hdr": {
    "objects": 1,
    "metallic": 0.0,
    "peak": 1.0
   },
-  "slotfloor": {
+  "pcard_lacquer": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "tray": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "polished.003": {
+   "objects": 7,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "gfl": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "wf": {
    "objects": 9,
    "metallic": 0.0,
    "peak": 1.0
   },
-  "seat": {
-   "objects": 39,
+  "dwell": {
+   "objects": 2,
    "metallic": 0.0,
    "peak": 1.0
   },
-  "cap_live": {
-   "objects": 39,
+  "amber_glass": {
+   "objects": 2,
    "metallic": 0.0,
-   "peak": 1.0
+   "peak": 1.525
+  },
+  "bz": {
+   "objects": 44,
+   "metallic": 1.0,
+   "peak": 1.188
+  },
+  "mark": {
+   "objects": 8,
+   "metallic": 0.0,
+   "peak": 1.024
   },
   "jewel": {
    "objects": 48,
    "metallic": 0.0,
-   "peak": 1.0
+   "peak": 1.638
   },
-  "hkeym": {
-   "objects": 1,
+  "blk.001": {
+   "objects": 41,
    "metallic": 0.0,
    "peak": 1.0
   },
-  "hkeym.001": {
-   "objects": 1,
-   "metallic": 0.0,
+  "steel": {
+   "objects": 39,
+   "metallic": 1.0,
    "peak": 1.0
   },
-  "hkeym.002": {
-   "objects": 1,
+  "ln": {
+   "objects": 39,
    "metallic": 0.0,
-   "peak": 1.0
+   "peak": 1.292
   },
-  "hkeym.003": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
+  "rim": {
+   "objects": 37,
+   "metallic": 1.0,
+   "peak": 1.453
   },
-  "hkeym.004": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.005": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.006": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.007": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.008": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.009": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.010": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.011": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.012": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.013": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "hkeym.014": {
-   "objects": 1,
+  "ear": {
+   "objects": 2,
    "metallic": 0.0,
    "peak": 1.0
   },
@@ -306,17 +232,22 @@
    "metallic": 0.0,
    "peak": 1.0
   },
+  "face": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
   "crinkle": {
    "objects": 1,
    "metallic": 0.0,
    "peak": 1.0
   },
-  "ground": {
+  "ground.001": {
    "objects": 1,
    "metallic": 0.0,
    "peak": 1.0
   }
  },
  "multi_material_unbaked": [],
- "glb_bytes": 2784588
+ "glb_bytes": 4021508
 }
