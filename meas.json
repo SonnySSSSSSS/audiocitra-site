@@ -203,6 +203,30 @@
    "settings": "Dual-mono log sweep at −12 dBFS · −3 dB law · pan right 25, 50, 75 · lower row: measured minus design",
    "w": 1600,
    "h": 800
+  },
+  {
+   "src": "img/meas/tula_lift.webp",
+   "title": "Lift",
+   "caption": "Height raises the sound: the pan narrows, a presence bell rises near 7 kHz, the air above 11 kHz eases off. Measured on the plug-in, it lands on the design maths within 0.006 dB.",
+   "settings": "Dual-mono log sweep at −12 dBFS · pan shape Lift · pan right 50 · −3 dB law · height 0 to 1 · lower row: measured minus design",
+   "w": 1400,
+   "h": 800
+  },
+  {
+   "src": "img/meas/tula_mono_below.webp",
+   "title": "Mono below",
+   "caption": "Below the crossover the track turns mono; above it nothing moves, and the mono sum keeps its level at every frequency.",
+   "settings": "Log sweep at −12 dBFS, L = −R for the side and L = R for the sum · crossover 40 to 300 Hz, Linkwitz-Riley 24 dB/oct",
+   "w": 1400,
+   "h": 800
+  },
+  {
+   "src": "img/meas/tula_auto_gain.webp",
+   "title": "Auto Gain",
+   "caption": "Turn Trim up 6 dB and the output stays as loud as the input: it measures, locks after 6 s of signal and holds, so the music’s own level changes pass through.",
+   "settings": "Pink noise −18, −30, −6 dBFS RMS · Trim +6 dB, Link off · Auto Gain on, Lock, Loudness",
+   "w": 1200,
+   "h": 675
   }
  ],
  "lahari": [
