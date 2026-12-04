@@ -73,6 +73,9 @@ const PADDLE = {
   token: "live_5dc1e2400900ce0a3dee631fd3d",               // client-side token (test_... for the sandbox, live_... at launch)
   prices: { bundle: "pri_01m5yq92gn6ssy7wtkggy5eybf", spanda: "pri_01m5yqewm8fs88zzsr7w9d4kqb", agni: "pri_01m5yqfs6d7qsn4jj11w6jsnd6", akasa: "pri_01m5yqgk3xcwwymrvv17vq2qg6", shunya: "pri_01m5yqhfpwhy1dpent5ya54b9j", galana: "pri_01m5yqj85ey6h070819pk5r4zc", lahari: "pri_01m5yqcvxvwjthyjhsvs41czxa", tula: "pri_01m5yqb6chmz4fcf0stn0cfxtz" },   // Paddle live price ids
   full: { bundle: 299, spanda: 129, agni: 59, akasa: 99, shunya: 89, galana: 79, lahari: 49, tula: 29 },   // USD list prices
+  // Free for now (owner, 2026-12-04, until a date not yet set): shown as free, checked out with no sale code.
+  // Their Paddle price must be $0 while they are listed here.
+  free: ["tula"],
   // Early-access sale: Paddle discounts EARLY40 (singles) and EARLY30 (bundle) expire on `ends`. Shown only once checkout is live.
   launch: { ends: "2026-12-11", code: "EARLY40", bundleCode: "EARLY30" },
 };
@@ -98,6 +101,7 @@ const PADDLE = {
   const prices = () => {
     document.querySelectorAll("[data-price]").forEach(el => {
       const id = el.dataset.price, full = PADDLE.full[id]; el.textContent = "";
+      if (PADDLE.free.includes(id)) { el.textContent = "Free for now"; return; }
       if (onSale()) { const s = document.createElement("s"), sr = t => Object.assign(document.createElement("span"), { className: "sr", textContent: t }); s.append(sr("Was "), "$" + full); el.append(s, sr(", now "), usd(Math.round(full * off(id) * 100) / 100)); }
       else el.textContent = "$" + full;
     });
@@ -109,10 +113,11 @@ const PADDLE = {
   };
   prices();
   const sel = () => document.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === pick));
-  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { pick = b.dataset.id; sel(); }));
-  sel();
+  const freeNote = () => { if (PADDLE.free.includes(pick)) status.textContent = "Tulā is free for now. Checkout asks for your e-mail and sends the licence, and it's yours to keep, even after Tulā starts costing money."; else if (status.textContent.startsWith("Tulā is free")) status.textContent = ""; };
+  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { pick = b.dataset.id; sel(); freeNote(); }));
+  sel(); freeNote();
   const open = () => Paddle.Checkout.open({ items: [{ priceId: PADDLE.prices[pick], quantity: 1 }], customData: ref ? { ref } : {},
-    ...(onSale() && L.code ? { discountCode: pick === "bundle" ? L.bundleCode : L.code } : {}) });
+    ...(onSale() && L.code && !PADDLE.free.includes(pick) ? { discountCode: pick === "bundle" ? L.bundleCode : L.code } : {}) });
   const fail = () => { failed = true; ready = false; wanted = false; prices(); status.textContent = checkoutBlocked; };
   if (failed) status.textContent = checkoutBlocked;
   else {
@@ -125,7 +130,7 @@ const PADDLE = {
         if (ev.name === "checkout.error")
           status.textContent = "Checkout couldn't open. Try again in a minute, or use the Contact page if it keeps happening.";
         if (ev.name === "checkout.completed")
-          status.textContent = ref ? "Paid, thank you. Go back to the plug-in and click Fetch licence." : "Paid, thank you. Your licence is on its way by e-mail.";
+          { const done = PADDLE.free.includes(pick) ? "Done, thank you." : "Paid, thank you."; status.textContent = ref ? done + " Go back to the plug-in and click Fetch licence." : done + " Your licence is on its way by e-mail."; }
       } });
       ready = true;
       if (wanted) { wanted = false; status.textContent = ""; open(); }  // a click that came before Paddle arrived
