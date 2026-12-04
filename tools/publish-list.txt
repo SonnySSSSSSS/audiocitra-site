@@ -102,6 +102,7 @@ img/meas/spanda_finisher_logos_harmonics.png
 img/meas/spanda_limiter_true_peak.png
 img/meas/tula_pan_laws.png
 img/meas/tula_auto_gain.png
+img/meas/tula_cpu.png
 img/meas/tula_gain.png
 img/meas/tula_lift.png
 img/meas/tula_mono_below.png
