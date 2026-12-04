@@ -37,6 +37,12 @@
   "name": "Tulā",
   "releases": [
    {
+    "date": "2026-12-04",
+    "build": 145,
+    "size": 24530967,
+    "notes": "A big one. The Mix Map shows every Tula in one window, FX hosts up to four VST3 effects in their own process with a level match per slot, Blind A/B keeps score, Auto Gain keeps the level matched, and Align now lands within a twentieth of a millisecond."
+   },
+   {
     "date": "2026-10-29",
     "build": 14,
     "size": 10446012,
