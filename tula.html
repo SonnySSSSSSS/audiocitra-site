@@ -22,11 +22,13 @@
 .tfeat-txt{display:grid;gap:10px;max-width:68ch}
 .tfeat h3{margin:0;font:600 clamp(20px,2.4vw,26px) var(--body)}
 .tfeat p{margin:0;color:var(--mute);font-size:16px}
-.tfeat .spec{margin-top:4px}.mm video{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#25272b}
+.tfeat .spec{margin-top:4px}main{overflow-x:clip}.mm-stage{position:relative;isolation:isolate}.mm-hero{position:absolute;z-index:-1;top:-24px;bottom:-24px;left:calc(50% - 50vw);width:100vw;pointer-events:none;overflow:hidden;-webkit-mask:linear-gradient(#000 0,#000 55%,transparent);mask:linear-gradient(#000 0,#000 55%,transparent)}.mm-hero video{width:100%;height:100%;object-fit:cover;opacity:calc(.5 - var(--hp,0) * .35);filter:saturate(.85) blur(.5px);transform:scale(calc(1.04 + var(--hp,0) * .08));transform-origin:50% 30%}.mm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0,color-mix(in srgb,var(--bg) 40%,transparent) 42%,transparent 75%)}body.pale .mm-hero{display:none}
+.mm video{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#25272b}
 </style>
 </head><body class="projector">
 <main id="main">
-<div class="wrap stage">
+<div class="wrap stage mm-stage">
+  <div class="mm-hero" aria-hidden="true" data-mixmap><video muted loop playsinline preload="none" poster="img/meas/tula_mixmap_hero.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/tula_mixmap_hero.mp4" type="video/mp4"></video></div>
   <header class="hero hero-tight"><span class="eyebrow">Tulā · mix utility · Early access · Free for now</span><h1>Every track, <em>in balance.</em></h1><p>Tulā means scale, as in the kind that balances. It's the little thing I put on every track first. One click stages the whole session. It also hosts your effects in a sandbox and matches their level, lines up the phase between mics, and shows every track in one window, the Mix Map, so you can see what's hiding what.</p>
   <div class="row"><a class="btn solid" href="#features">What's in here</a><a class="btn" href="#skins">Skins</a></div></header>
   <figure class="plate photo" style="margin:0"><img src="img/skins/tula-studio.webp" alt="Tulā editor in the Studio skin" width="1260" height="900"></figure><p class="cap">Studio skin &middot; straight from the plug-in</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 03 · Audio Citra</span><h2>Tulā</h2><p class="kind">Mix utility</p><dl><dt>Status</dt><dd>On display since October 2026</dd><dt>Contents</dt><dd>Listen All · Mix Map · 4-slot FX host · level match · phase tools · pan · 5 skins</dd></dl><p class="note">The smallest thing here. At default settings it's bit-exact: what comes out is what went in.</p></aside>
@@ -58,5 +60,5 @@
 <script src="viewer.js?v=polish1"></script>
 <script src="film.js?v=film10"></script>
 <script src="projector.js?v=p7"></script>
-<script src="mixmap.js?v=mm3" defer></script>
+<script src="mixmap.js?v=mm4" defer></script>
 </body></html>
