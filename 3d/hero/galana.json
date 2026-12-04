@@ -68,8 +68,7 @@
   "Cylinder.060",
   "baked_ground",
   "Plane.006",
-  "Plane.007",
-  "Plane.008"
+  "Plane.007"
  ],
  "materials": {
   "baked_ebony": "ok",
@@ -94,8 +93,7 @@
   "baked_crinkle": "ok",
   "baked_ground": "ok",
   "card": "ok",
-  "card.001": "ok",
-  "card.002": "ok"
+  "card.001": "ok"
  },
  "camera": {
   "position": [
@@ -150,17 +148,17 @@
   "hlampm": {
    "objects": 1,
    "metallic": 0.0,
-   "peak": 1.952
+   "peak": 1.955
   },
   "hlampm.001": {
    "objects": 1,
    "metallic": 0.0,
-   "peak": 1.9
+   "peak": 1.903
   },
   "hlampm.002": {
    "objects": 1,
    "metallic": 0.0,
-   "peak": 1.837
+   "peak": 1.841
   },
   "hole": {
    "objects": 68,
@@ -184,5 +182,5 @@
   }
  },
  "multi_material_unbaked": [],
- "glb_bytes": 1551208
+ "glb_bytes": 1948220
 }
