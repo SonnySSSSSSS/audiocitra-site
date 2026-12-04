@@ -101,6 +101,7 @@ img/meas/spanda_eq_q_family.png
 img/meas/spanda_finisher_logos_harmonics.png
 img/meas/spanda_limiter_true_peak.png
 img/meas/tula_pan_laws.png
+img/meas/tula_pan_shapes.png
 img/meas/tula_transparent.png
 img/meas/tula_width.png
 img/neu-cin.jpg
