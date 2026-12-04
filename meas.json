@@ -243,8 +243,8 @@
    "w": 1400,
    "h": 900,
    "title": "Click-free switching",
-   "caption": "Every switch fades over 20 ms instead of jumping: 46 to 81 dB less click energy than a hard switch.",
-   "settings": "Stereo 997 Hz and 60 Hz tones · each setting switched mid-playback · energy above 3 kHz within 20 ms of the switch"
+   "caption": "Every switch fades over 20 ms on a raised-cosine curve instead of jumping: 72 to 85 dB less click energy than a hard switch.",
+   "settings": "Stereo 997 Hz and 60 Hz tones · each setting switched mid-playback · energy above 3 kHz within 20 ms of the switch · build 144"
   }
  ],
  "lahari": [
