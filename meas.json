@@ -245,6 +245,14 @@
    "title": "Click-free switching",
    "caption": "Every switch fades over 20 ms on a raised-cosine curve instead of jumping: 72 to 85 dB less click energy than a hard switch.",
    "settings": "Stereo 997 Hz and 60 Hz tones · each setting switched mid-playback · energy above 3 kHz within 20 ms of the switch · build 144"
+  },
+  {
+   "src": "img/meas/tula_cpu.webp",
+   "title": "Light enough for every track",
+   "caption": "One instance at 48 kHz takes about 0.2 % of one CPU core on insert and 0.4 % with Auto Gain and the pan tools on. Everything at once, Cohere L/R included, is 1.5 %.",
+   "settings": "Stereo pink noise, 128-sample blocks, offline in a test host · AMD Ryzen 9 9950X3D · build 144",
+   "w": 1200,
+   "h": 675
   }
  ],
  "lahari": [
