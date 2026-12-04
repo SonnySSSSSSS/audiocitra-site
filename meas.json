@@ -181,8 +181,8 @@
   {
    "src": "img/meas/tula_transparent.webp",
    "title": "Transparent on insert",
-   "caption": "Drop it on a track at default settings and nothing changes. The output nulls against the input to −158 dB, which is just float rounding.",
-   "settings": "Defaults: Trim 0, Out 0, Pan centre, Balance law, Width 100 % · log sweep 20 Hz–20 kHz at −12 dBFS"
+   "caption": "Drop it on a track at default settings and nothing changes. The output is bit-exact: identical to the input, no delay.",
+   "settings": "Defaults: Trim 0, Out 0, Pan centre, Balance law, Width 100 % · log sweep 20 Hz–20 kHz, impulse and pink noise · 48 and 96 kHz"
   },
   {
    "src": "img/meas/tula_pan_laws.webp",
@@ -195,6 +195,14 @@
    "title": "Width keeps the mono sum",
    "caption": "Side follows the knob, −6 dB at 50 % and +6 dB at 200 %, while the mono sum doesn’t move at all.",
    "settings": "Independent L/R pink noise at −18 dBFS RMS · mid (L+R) and side (L−R) re input"
+  },
+  {
+   "src": "img/meas/tula_pan_shapes.webp",
+   "title": "Pan shapes A, B and C",
+   "caption": "A darkens the side the pan moves away from, B keeps the lows near the centre, C pans lows at −6 dB and highs at −3 dB. Measured on the plug-in, it lands on the design maths within 0.003 dB.",
+   "settings": "Dual-mono log sweep at −12 dBFS · −3 dB law · pan right 25, 50, 75 · lower row: measured minus design",
+   "w": 1600,
+   "h": 800
   }
  ],
  "lahari": [
