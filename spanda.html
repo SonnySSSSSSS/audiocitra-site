@@ -14,7 +14,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
-<link rel="stylesheet" href="site.css?v=lcp3">
+<link rel="stylesheet" href="site.css?v=bgv2">
 <style>body{--accent:var(--spanda)}</style>
 </head><body class="projector">
 <main id="main">
@@ -37,7 +37,7 @@
   <div class="listen" data-listen="spanda" data-name="Spanda"></div>
 </div></section>
 
-<section id="parts"><div class="wrap">
+<section id="parts" class="bgv-stage"><div class="wrap"><div class="bgv" aria-hidden="true" style="--bgv-w:48%"><video muted loop playsinline preload="none" poster="img/meas/spanda_parts_bg.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/spanda_parts_bg.mp4" type="video/mp4"></video></div>
   <div class="head"><span class="eyebrow">Parts</span><h2>Build the compressor <em>part by part.</em></h2>
     <p class="lede">Ok this is my favourite room in here. Switch Dynamics or EQ to CUSTOM and every stage of the circuit turns into a slot you fill yourself. Each part tells you what it does and what I'd use it on. Go ahead, pick some parts below.. or start from a recipe if you just want to hear something.</p></div>
   <div data-parts></div>
@@ -124,7 +124,7 @@
   <div class="meas-grid" data-meas="spanda"></div>
 </div></section>
 
-<section id="skins"><div class="wrap">
+<section id="skins" class="bgv-stage"><div class="wrap"><div class="bgv" aria-hidden="true" style="--bgv-w:52%"><video muted loop playsinline preload="none" poster="img/meas/spanda_modules_bg.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/spanda_modules_bg.mp4" type="video/mp4"></video></div>
   <div class="head"><span class="eyebrow">Skins</span><h2>Every module, <em>four skins.</em></h2>
     <p class="lede">Pick a module, then a skin. Noir, Cinematic, Clear and Smart.. every module has all four, so pick the one you like looking at.</p></div>
 
@@ -142,7 +142,7 @@
   </div>
 </div></section>
 
-<section id="tone3000"><div class="wrap">
+<section id="tone3000" class="bgv-stage"><div class="wrap"><div class="bgv" aria-hidden="true" style="--bgv-w:44%"><video muted loop playsinline preload="none" poster="img/meas/spanda_captures_bg.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/spanda_captures_bg.mp4" type="video/mp4"></video></div>
   <div class="head"><span class="eyebrow">Tones</span><h2>Captures <em>from TONE3000.</em></h2>
     <p class="lede">The Neural module&#39;s tone browser is powered by TONE3000, a free library of captures made and shared by its community. Sign in right inside Spanda, browse your favourites or what&#39;s trending, and pull a tone straight into your capture library.. the creator and licence come along with it.</p></div>
   <p><a href="https://www.tone3000.com" rel="noopener"><img src="img/tone3000-logo.svg" alt="TONE3000" width="210" height="32" style="height:32px;width:auto"></a></p>
@@ -159,4 +159,5 @@
 <script src="viewer.js?v=polish1"></script>
 <script src="film.js?v=film10"></script>
 <script src="projector.js?v=p7"></script>
+<script src="bgvideo.js?v=1" defer></script>
 </body></html>
