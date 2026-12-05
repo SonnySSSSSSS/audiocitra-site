@@ -133,7 +133,7 @@
   "void": {
    "objects": 1,
    "metallic": 0.0,
-   "peak": 1.025
+   "peak": 1.022
   },
   "well_floor": {
    "objects": 2,
@@ -143,7 +143,7 @@
   "jewel_dark": {
    "objects": 48,
    "metallic": 0.0,
-   "peak": 4.815
+   "peak": 4.606
   },
   "case": {
    "objects": 1,
@@ -178,12 +178,12 @@
   "satin_obsidian": {
    "objects": 9,
    "metallic": 0.0,
-   "peak": 1.645
+   "peak": 1.634
   },
   "pointer": {
    "objects": 9,
    "metallic": 0.0,
-   "peak": 3.714
+   "peak": 3.627
   },
   "desk": {
    "objects": 1,
@@ -192,5 +192,5 @@
   }
  },
  "multi_material_unbaked": [],
- "glb_bytes": 1167096
+ "glb_bytes": 1401896
 }
