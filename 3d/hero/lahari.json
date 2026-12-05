@@ -45,7 +45,14 @@
   "baked_ink_warm",
   "baked_step_key",
   "baked_knurl",
-  "baked_chrome_spun",
+  "baked_capspun_rate",
+  "baked_capspun_depth",
+  "baked_capspun_delay",
+  "baked_capspun_feedback",
+  "baked_capspun_width",
+  "baked_capspun_tone",
+  "baked_capspun_mix",
+  "baked_capspun_output",
   "baked_sel_ring",
   "baked_chrome_spun_sel",
   "baked_lamp_red_off",
@@ -97,7 +104,14 @@
   "baked_ink_warm": "ok",
   "baked_step_key": "ok",
   "baked_knurl": "ok",
-  "baked_chrome_spun": "ok",
+  "baked_capspun_rate": "ok",
+  "baked_capspun_depth": "ok",
+  "baked_capspun_delay": "ok",
+  "baked_capspun_feedback": "ok",
+  "baked_capspun_width": "ok",
+  "baked_capspun_tone": "ok",
+  "baked_capspun_mix": "ok",
+  "baked_capspun_output": "ok",
   "baked_sel_ring": "ok",
   "baked_chrome_spun_sel": "ok",
   "baked_lamp_red_off": "ok",
@@ -153,7 +167,7 @@
   "trim": {
    "objects": 14,
    "metallic": 1.0,
-   "peak": 8.445
+   "peak": 8.436
   },
   "crinkle": {
    "objects": 1,
@@ -300,8 +314,43 @@
    "metallic": 0.0,
    "peak": 1.0
   },
-  "chrome_spun": {
-   "objects": 8,
+  "capspun_rate": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_depth": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_delay": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_feedback": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_width": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_tone": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_mix": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "capspun_output": {
+   "objects": 1,
    "metallic": 1.0,
    "peak": 1.0
   },
@@ -352,5 +401,5 @@
   }
  },
  "multi_material_unbaked": [],
- "glb_bytes": 2184932
+ "glb_bytes": 2720116
 }
