@@ -9,6 +9,11 @@
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap"><a class="logo" href="index.html"><img src="img/logo-nav.webp?v=gold" alt="Audio Citra" width="160" height="160"></a><ul>${
     pages.map(([h,t]) => `<li><a href="${h}"${h===here?' aria-current="page"':""}>${t}</a></li>`).join("")}<li><a href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a></li><li><a href="contact.html"${here==="contact.html"?' aria-current="page"':""}>Contact</a></li></ul></div>`;
   document.body.prepend(nav);
+  // Channel banner (the YouTube one's centre band), above the nav; it scrolls away and the nav stays.
+  const banner = document.createElement("div");
+  banner.className = "ac-banner";
+  banner.innerHTML = '<picture><source media="(max-width: 700px)" srcset="img/banner-narrow.webp"><img src="img/banner.webp" srcset="img/banner-1024.webp 1024w, img/banner.webp 2048w" sizes="100vw" alt="" width="2048" height="338" decoding="async" fetchpriority="high"></picture>';
+  document.body.prepend(banner);
   // Phone layout: the links scroll sideways, so bring the current page's link into view and drop the fade at the end.
   const row = nav.querySelector("ul"), cur = row.querySelector("[aria-current]");
   const atEnd = () => row.classList.toggle("end", row.scrollLeft + row.clientWidth >= row.scrollWidth - 2);

@@ -24,7 +24,7 @@ a{color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:var(--nav-h);padding-block:0;gap:16px}
-.skip{position:absolute;left:12px;top:-80px;z-index:20;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:600 14px var(--body);text-decoration:none}
+.skip{position:fixed;left:12px;top:-80px;z-index:20;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:600 14px var(--body);text-decoration:none}
 .skip:focus{top:8px}
 .logo{text-decoration:none}
 nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px;flex-wrap:nowrap;min-width:0}
@@ -631,3 +631,9 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 .feat.bgv-stage .bgv{height:100%}.feat.bgv-stage .bgv video{object-fit:cover}
 body.pale .bgv{display:none}
 @media (max-width:700px){.bgv{width:100%;height:min(100%,320px)}}
+
+/* channel banner above the nav (YouTube centre band) */
+.ac-banner{background:#0d0c18;line-height:0}
+.ac-banner img{display:block;width:100%;height:clamp(84px,16.5vw,338px);object-fit:cover;object-position:50% 50%}
+@media (max-width:700px){.ac-banner img{height:auto;aspect-ratio:1108/338}}
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
