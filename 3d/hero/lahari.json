@@ -1,160 +1,112 @@
 {
- "scene": "lahari_rack.py",
+ "scene": "lahari_analog2_rack.py",
  "kept": [
-  "baked_panel_edge",
-  "baked_face",
   "disp",
   "mt_l",
   "mt_r",
-  "Cylinder",
-  "baked_knob",
-  "Cylinder.002",
-  "baked_knob.001",
-  "Cylinder.004",
-  "baked_knob.002",
-  "Cylinder.006",
-  "baked_knob.003",
-  "Cylinder.008",
-  "baked_knob.004",
-  "Cylinder.010",
-  "baked_knob.005",
-  "Cylinder.012",
-  "baked_knob.006",
-  "Cylinder.014",
-  "baked_knob.007",
-  "baked_keym",
-  "baked_keym.001",
-  "baked_keym.002",
-  "baked_keym.003",
-  "baked_domem",
-  "baked_domem.001",
-  "baked_ringm",
-  "ring.001",
-  "Sphere.002",
-  "baked_domem.002",
-  "baked_domem.003",
-  "baked_domem.004",
-  "baked_domem.005",
-  "baked_domem.006",
-  "baked_domem.007",
-  "baked_keym.004",
-  "baked_keym.005",
-  "baked_keym.006",
-  "baked_keym.007",
-  "baked_keym.008",
-  "baked_bezel",
-  "baked_bezel.001",
-  "baked_bezel.002",
-  "baked_bezel.003",
-  "Cube.005",
-  "baked_bezel.004",
-  "baked_bezel.005",
-  "baked_bezel.006",
-  "baked_bezel.007",
-  "Cube.010",
-  "baked_keym.009",
-  "baked_keym.010",
-  "baked_keym.011",
-  "baked_keym.012",
-  "baked_keym.013",
-  "baked_keym.014",
-  "baked_keym.015",
-  "baked_keym.016",
+  "Cube",
+  "Cube.001",
+  "Cube.002",
+  "Cube.003",
+  "Cube.004",
   "baked_lacquer",
   "baked_hole",
-  "Cylinder.016",
-  "Cylinder.017",
-  "Cylinder.018",
-  "Cylinder.019",
-  "Sphere.009",
-  "Cylinder.020",
-  "Cylinder.021",
-  "Sphere.010",
-  "Cylinder.022",
-  "Cylinder.023",
-  "Cylinder.024",
-  "Cylinder.025",
-  "Cylinder.026",
-  "Sphere.011",
-  "Cylinder.027",
-  "Cylinder.028",
-  "Sphere.012",
-  "Cylinder.029",
+  "baked_chrome",
+  "baked_trim",
   "baked_crinkle",
-  "baked_rubber",
-  "Plane.001",
+  "baked_rack_rubber",
+  "Plane",
   "baked_ground",
+  "Plane.002",
   "Plane.003",
-  "Plane.004"
+  "baked_side_rail",
+  "baked_graphite_head",
+  "baked_graphite_face",
+  "baked_well",
+  "baked_logo_plate_glass",
+  "baked_logo_disc_rim",
+  "baked_logo_disc",
+  "baked_ivory",
+  "baked_amber_lo",
+  "baked_dark_bezel",
+  "baked_display_glass",
+  "baked_key_gap",
+  "baked_ink_scale",
+  "baked_screw",
+  "baked_meter_housing",
+  "baked_meter_lip",
+  "baked_meter_glass",
+  "baked_led_off",
+  "baked_ink_light",
+  "baked_ink_titles",
+  "baked_ink_lfo",
+  "baked_lfo_rim",
+  "baked_value_window",
+  "baked_ink_warm",
+  "baked_step_key",
+  "baked_knurl",
+  "baked_chrome_spun",
+  "baked_sel_ring",
+  "baked_chrome_spun_sel",
+  "baked_lamp_red_off",
+  "baked_lamp_green_off",
+  "baked_lfo_off",
+  "baked_lamp_off",
+  "baked_key_dark",
+  "baked_key_cream",
+  "baked_pointer_dark"
  ],
  "materials": {
-  "baked_panel_edge": "ok",
-  "baked_face": "ok",
   "LIVE_disp": "ok",
   "LIVE_mt_l": "ok",
   "LIVE_mt_r": "ok",
-  "skirt": "lost: MapRange,TexCoord",
-  "baked_knob": "ok",
-  "skirt.001": "lost: MapRange,TexCoord",
-  "baked_knob.001": "ok",
-  "skirt.002": "lost: MapRange,TexCoord",
-  "baked_knob.002": "ok",
-  "skirt.003": "lost: MapRange,TexCoord",
-  "baked_knob.003": "ok",
-  "skirt.004": "lost: MapRange,TexCoord",
-  "baked_knob.004": "ok",
-  "skirt.005": "lost: MapRange,TexCoord",
-  "baked_knob.005": "ok",
-  "skirt.006": "lost: MapRange,TexCoord",
-  "baked_knob.006": "ok",
-  "skirt.007": "lost: MapRange,TexCoord",
-  "baked_knob.007": "ok",
-  "baked_keym": "ok",
-  "baked_keym.001": "ok",
-  "baked_keym.002": "ok",
-  "baked_keym.003": "ok",
-  "baked_domem": "ok",
-  "baked_domem.001": "ok",
-  "baked_ringm": "ok",
-  "ringm.001": "lost: MapRange,TexCoord",
-  "glass": "ok",
-  "baked_domem.002": "ok",
-  "baked_domem.003": "ok",
-  "baked_domem.004": "ok",
-  "baked_domem.005": "ok",
-  "baked_domem.006": "ok",
-  "baked_domem.007": "ok",
-  "baked_keym.004": "ok",
-  "baked_keym.005": "ok",
-  "baked_keym.006": "ok",
-  "baked_keym.007": "ok",
-  "baked_keym.008": "ok",
-  "baked_bezel": "ok",
-  "baked_bezel.001": "ok",
-  "baked_bezel.002": "ok",
-  "baked_bezel.003": "ok",
-  "baked_bezel.004": "ok",
-  "baked_bezel.005": "ok",
-  "baked_bezel.006": "ok",
-  "baked_bezel.007": "ok",
-  "baked_keym.009": "ok",
-  "baked_keym.010": "ok",
-  "baked_keym.011": "ok",
-  "baked_keym.012": "ok",
-  "baked_keym.013": "ok",
-  "baked_keym.014": "ok",
-  "baked_keym.015": "ok",
-  "baked_keym.016": "ok",
+  "panel_edge": "ok",
   "baked_lacquer": "ok",
   "baked_hole": "ok",
-  "chrome": "ok",
-  "trim": "ok",
+  "baked_chrome": "ok",
+  "baked_trim": "ok",
   "baked_crinkle": "ok",
-  "baked_rubber": "ok",
+  "baked_rack_rubber": "ok",
   "room": "ok",
   "baked_ground": "ok",
   "card": "ok",
-  "card.001": "ok"
+  "card.001": "ok",
+  "baked_side_rail": "ok",
+  "baked_graphite_head": "ok",
+  "baked_graphite_face": "ok",
+  "baked_well": "ok",
+  "baked_logo_plate_glass": "ok",
+  "baked_logo_disc_rim": "ok",
+  "baked_logo_disc": "ok",
+  "baked_ivory": "ok",
+  "baked_amber_lo": "ok",
+  "baked_dark_bezel": "ok",
+  "baked_display_glass": "ok",
+  "baked_key_gap": "ok",
+  "baked_ink_scale": "ok",
+  "baked_screw": "ok",
+  "baked_meter_housing": "ok",
+  "baked_meter_lip": "ok",
+  "baked_meter_glass": "ok",
+  "baked_led_off": "ok",
+  "baked_ink_light": "ok",
+  "baked_ink_titles": "ok",
+  "baked_ink_lfo": "ok",
+  "baked_lfo_rim": "ok",
+  "baked_value_window": "ok",
+  "baked_ink_warm": "ok",
+  "baked_step_key": "ok",
+  "baked_knurl": "ok",
+  "baked_chrome_spun": "ok",
+  "baked_sel_ring": "ok",
+  "baked_chrome_spun_sel": "ok",
+  "baked_lamp_red_off": "ok",
+  "baked_lamp_green_off": "ok",
+  "baked_lfo_off": "ok",
+  "baked_lamp_off": "ok",
+  "baked_key_dark": "ok",
+  "baked_key_cream": "ok",
+  "baked_pointer_dark": "ok"
  },
  "camera": {
   "position": [
@@ -183,226 +135,6 @@
  ],
  "bake": "full",
  "baked": {
-  "panel_edge": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "face": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.001": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.002": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.003": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.004": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.005": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.006": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "knob.007": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.001": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.002": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.003": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem.001": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "ringm": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem.002": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.114
-  },
-  "domem.003": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem.004": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem.005": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem.006": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "domem.007": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.004": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.005": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.006": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.007": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.008": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.001": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.002": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.003": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.004": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.005": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.006": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "bezel.007": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.009": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.010": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.011": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.012": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.013": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.014": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.015": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
-  "keym.016": {
-   "objects": 1,
-   "metallic": 0.0,
-   "peak": 1.0
-  },
   "lacquer": {
    "objects": 2,
    "metallic": 0.0,
@@ -413,12 +145,22 @@
    "metallic": 0.0,
    "peak": 1.0
   },
+  "chrome": {
+   "objects": 4,
+   "metallic": 1.0,
+   "peak": 1.768
+  },
+  "trim": {
+   "objects": 14,
+   "metallic": 1.0,
+   "peak": 8.445
+  },
   "crinkle": {
    "objects": 1,
    "metallic": 0.0,
    "peak": 1.0
   },
-  "rubber": {
+  "rack_rubber": {
    "objects": 4,
    "metallic": 0.0,
    "peak": 1.0
@@ -427,8 +169,188 @@
    "objects": 1,
    "metallic": 0.0,
    "peak": 1.0
+  },
+  "side_rail": {
+   "objects": 2,
+   "metallic": 0.5,
+   "peak": 1.0
+  },
+  "graphite_head": {
+   "objects": 1,
+   "metallic": 0.55,
+   "peak": 1.0
+  },
+  "graphite_face": {
+   "objects": 1,
+   "metallic": 0.55,
+   "peak": 1.0
+  },
+  "well": {
+   "objects": 39,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "logo_plate_glass": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "logo_disc_rim": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.746
+  },
+  "logo_disc": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "ivory": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "amber_lo": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "dark_bezel": {
+   "objects": 5,
+   "metallic": 0.6,
+   "peak": 1.0
+  },
+  "display_glass": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "key_gap": {
+   "objects": 5,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "ink_scale": {
+   "objects": 27,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "screw": {
+   "objects": 4,
+   "metallic": 1.0,
+   "peak": 1.127
+  },
+  "meter_housing": {
+   "objects": 4,
+   "metallic": 0.5,
+   "peak": 1.0
+  },
+  "meter_lip": {
+   "objects": 2,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "meter_glass": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "led_off": {
+   "objects": 56,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "ink_light": {
+   "objects": 14,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "ink_titles": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "ink_lfo": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.01
+  },
+  "lfo_rim": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "value_window": {
+   "objects": 8,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "ink_warm": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "step_key": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "knurl": {
+   "objects": 8,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "chrome_spun": {
+   "objects": 8,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "sel_ring": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.0
+  },
+  "chrome_spun_sel": {
+   "objects": 1,
+   "metallic": 1.0,
+   "peak": 1.153
+  },
+  "lamp_red_off": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "lamp_green_off": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "lfo_off": {
+   "objects": 1,
+   "metallic": 0.0,
+   "peak": 1.007
+  },
+  "lamp_off": {
+   "objects": 4,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "key_dark": {
+   "objects": 3,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "key_cream": {
+   "objects": 2,
+   "metallic": 0.0,
+   "peak": 1.0
+  },
+  "pointer_dark": {
+   "objects": 8,
+   "metallic": 0.0,
+   "peak": 1.0
   }
  },
  "multi_material_unbaked": [],
- "glb_bytes": 1530548
+ "glb_bytes": 2184932
 }
