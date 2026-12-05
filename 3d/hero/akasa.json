@@ -423,7 +423,7 @@
   "alu.001": {
    "objects": 1,
    "metallic": 1.0,
-   "peak": 16.957
+   "peak": 16.958
   },
   "kcink.001": {
    "objects": 1,
@@ -448,7 +448,7 @@
   "scale": {
    "objects": 52,
    "metallic": 0.0,
-   "peak": 1.881
+   "peak": 1.855
   },
   "kcs.002": {
    "objects": 1,
@@ -488,7 +488,7 @@
   "alu.004": {
    "objects": 1,
    "metallic": 1.0,
-   "peak": 2.465
+   "peak": 2.464
   },
   "kcink.004": {
    "objects": 1,
@@ -503,7 +503,7 @@
   "alu.005": {
    "objects": 1,
    "metallic": 1.0,
-   "peak": 1.861
+   "peak": 1.86
   },
   "kcink.005": {
    "objects": 1,
@@ -537,6 +537,5 @@
   }
  },
  "multi_material_unbaked": [],
- "glb_bytes": 4751772,
- "patched": "br, br.001, br.002: base 0.30/0.012/0.02 metallic 0.85 roughness 0.30, clearcoat 1 / 0.04 (tools/glb_mat.py)"
+ "glb_bytes": 4754004
 }
