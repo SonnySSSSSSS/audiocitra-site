@@ -6,6 +6,8 @@
 // cut by its mask (masks.webp: the display's visible part per frame, in the video's own coordinates). The still stays the
 // page's image: the sequence fades in only once its rest frame has drawn, only in the room that is on, and never for reduced
 // motion, without WebGL, or on a slow connection. First the rest frame loads, then the others outward from it.
+// Several displays (Akasa, Lahari): data-seqlive lists their videos (space separated), seq.json has frames[i].Hs (one homography
+// each) and gains, and the mask sprite carries display k in its channel k (R, G, B).
 (() => {
   const rooms = [...document.querySelectorAll(".room[data-heroseq]")]; if (!rooms.length) return;
   const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -14,9 +16,12 @@
   const state = new Map();
 
   const VS = "attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
-  const FS = `precision highp float;varying vec2 u;uniform sampler2D F,V,M;uniform mat3 H;uniform vec2 S,C;uniform float G,K;
-void main(){vec3 f=texture2D(F,u).rgb;vec3 q=H*vec3(u*S,1.);vec2 w=q.xy/q.z;
- if(K>0.&&q.z>0.&&w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float m=texture2D(M,(C+w)/vec2(${"COLS"},${"ROWS"})).r;vec3 v=texture2D(V,w).rgb*G*m;f=1.-(1.-f)*(1.-v);}
+  const CH = ["r", "g", "b"];
+  const FS = nd => `precision highp float;varying vec2 u;uniform sampler2D F,M${CH.slice(0, nd).map((_, k) => ",V" + k).join("")};uniform vec2 S,C;
+${CH.slice(0, nd).map((_, k) => `uniform mat3 H${k};uniform float G${k},K${k};`).join("")}
+void main(){vec3 f=texture2D(F,u).rgb;vec3 q;vec2 w;
+${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
+ if(K${k}>0.&&q.z>0.&&w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float m=texture2D(M,(C+w)/vec2(COLS,ROWS)).${nd > 1 ? c : "r"};vec3 v=texture2D(V${k},w).rgb*G${k}*m;f=1.-(1.-f)*(1.-v);}`).join("\n")}
  gl_FragColor=vec4(f,1.);}`;
 
   function tex(gl) {
@@ -52,26 +57,30 @@ void main(){vec3 f=texture2D(F,u).rgb;vec3 q=H*vec3(u*S,1.);vec2 w=q.xy/q.z;
     if (!gl) { s.dead = true; return s; }
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = s.pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS.replace("COLS", meta.mask.cols.toFixed(1)).replace("ROWS", meta.mask.rows.toFixed(1))));
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); const lives = (room.dataset.seqlive || "").split(/\s+/).filter(Boolean), ND = s.nd = Math.max(1, meta.displays || 1);
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS(ND).replace(/COLS/g, meta.mask.cols.toFixed(1)).replace(/ROWS/g, meta.mask.rows.toFixed(1))));
     gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const al = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
     s.U = n => gl.getUniformLocation(pr, n);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    s.tF = tex(gl); s.tV = tex(gl); s.tM = tex(gl);
-    gl.uniform1i(s.U("F"), 0); gl.uniform1i(s.U("V"), 1); gl.uniform1i(s.U("M"), 2);
-    gl.uniform2f(s.U("S"), meta.size[0], meta.size[1]); gl.uniform1f(s.U("G"), meta.gain || 1);
+    s.tF = tex(gl); s.tM = tex(gl);
+    gl.uniform1i(s.U("F"), 0); gl.uniform1i(s.U("M"), 2);
+    gl.uniform2f(s.U("S"), meta.size[0], meta.size[1]);
+    const unit = k => k ? 2 + k : 1;                                   // video k on texture unit 1, 3, 4
+    s.vids = lives.slice(0, ND).map((src, k) => { const d = { k, src, t: tex(gl), unit: unit(k) }; gl.uniform1i(s.U("V" + k), d.unit);
+      gl.uniform1f(s.U("G" + k), (meta.gains || [])[k] || meta.gain || 1); return d; });
     room.querySelector(":scope > img").after(s.wrap); fit(room, s);
     const name = i => `${base}/f_${String(i).padStart(4, "0")}.webp`;
     const [r0, mk] = await Promise.all([image(name(rest)), image(base + "/masks.webp")]);
     s.frames[rest] = r0;
     gl.activeTexture(gl.TEXTURE2); upload(gl, s.tM, mk);
-    // the live display: its poster first (the video's own first frame), the video once it plays
-    if (room.dataset.seqlive) {
-      const v = s.video = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
-      v.src = room.dataset.seqlive + (v.canPlayType('video/webm; codecs="vp9"') ? ".webm" : ".mp4");
-      image(room.dataset.seqlive + ".png").then(p => { if (!s.vlive) { gl.activeTexture(gl.TEXTURE1); upload(gl, s.tV, p); s.vok = true; s.dirty = true; } }).catch(() => {});
-      v.addEventListener("playing", () => { s.vlive = true; s.vok = true; });
+    // the live displays: each its poster first (the video's own first frame), the video once it plays
+    for (const d of s.vids) {
+      const v = d.video = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+      v.src = d.src + (v.canPlayType('video/webm; codecs="vp9"') ? ".webm" : ".mp4");
+      image(d.src + ".png").then(p => { if (!d.live) { gl.activeTexture(gl.TEXTURE0 + d.unit); upload(gl, d.t, p); d.ok = true; s.dirty = true; } }).catch(() => {});
+      v.addEventListener("playing", () => { d.live = true; d.ok = true; });
     }
     draw(s, true);
     s.ready = true; if (room.classList.contains("on")) on(room);
@@ -90,14 +99,17 @@ void main(){vec3 f=texture2D(F,u).rgb;vec3 q=H*vec3(u*S,1.);vec2 w=q.xy/q.z;
   }
   function draw(s, force) {
     const gl = s.gl, i = pick(s); if (i < 0) return;
-    const vid = s.vlive && s.video && !s.video.paused && s.video.readyState >= 2;
-    if (!force && i === s.cur && !s.dirty && !vid) return;
+    const vids = s.vids.filter(d => d.live && !d.video.paused && d.video.readyState >= 2);
+    if (!force && i === s.cur && !s.dirty && !vids.length) return;
     gl.viewport(0, 0, s.cv.width, s.cv.height);
     if (i !== s.cur || s.dirty) { gl.activeTexture(gl.TEXTURE0); upload(gl, s.tF, s.frames[i]); }
-    if (vid) { gl.activeTexture(gl.TEXTURE1); upload(gl, s.tV, s.video); }
-    const f = s.meta.frames[i], c = s.meta.mask.cols;
-    gl.uniformMatrix3fv(s.U("H"), false, f.H);                      // column-major: frame pixels -> video uv
-    gl.uniform2f(s.U("C"), i % c, Math.floor(i / c)); gl.uniform1f(s.U("K"), s.vok ? 1 : 0);
+    for (const d of vids) { gl.activeTexture(gl.TEXTURE0 + d.unit); upload(gl, d.t, d.video); }
+    const f = s.meta.frames[i], c = s.meta.mask.cols, Hs = f.Hs || [f.H];
+    for (const d of s.vids) {
+      gl.uniformMatrix3fv(s.U("H" + d.k), false, Hs[d.k]);         // column-major: frame pixels -> video uv
+      gl.uniform1f(s.U("K" + d.k), d.ok ? 1 : 0);
+    }
+    gl.uniform2f(s.U("C"), i % c, Math.floor(i / c));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     s.cur = i; s.dirty = false;
   }
@@ -119,11 +131,11 @@ void main(){vec3 f=texture2D(F,u).rgb;vec3 q=H*vec3(u*S,1.);vec2 w=q.xy/q.z;
 
   function on(room) {
     const s = state.get(room); if (!s || !s.ready || s.dead || !room.classList.contains("on")) return;
-    s.wrap.classList.add("live"); if (s.video) s.video.play().catch(() => {}); kick();
+    s.wrap.classList.add("live"); for (const d of s.vids) d.video.play().catch(() => {}); kick();
   }
   function off(room) {
     const s = state.get(room); if (!s || !s.wrap) return;
-    s.wrap.classList.remove("live"); if (s.video) s.video.pause();
+    s.wrap.classList.remove("live"); for (const d of s.vids || []) d.video.pause();
     if (s.meta) s.pos = s.goal = (s.meta.n - 1) / 2;
   }
 
