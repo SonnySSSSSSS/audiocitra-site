@@ -127,9 +127,10 @@ section{padding-block:88px;border-top:1px solid var(--line)}
 .td-layer.img{background:#000}
 .td-layer img{width:100%;height:100%;object-fit:cover}
 .td-layer svg{width:100%;height:100%;display:block;font:500 8.5px var(--mono);letter-spacing:.08em;fill:currentColor}  /* drawing units: scales with the plate */
-.td-layer svg text{fill:currentColor;opacity:.75;stroke:none}
+.td-layer svg text{fill:currentColor;opacity:.95;stroke:none}
 .td-tag{position:absolute;left:10px;top:8px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:#000a;padding:3px 7px;border-radius:999px}
-.td.stepping .td-layer{opacity:.38;filter:saturate(.4)}
+.td.stepping .td-layer{opacity:.5;filter:saturate(.4)}
+.td.stepping .td-layer:not(.on) .td-tag{opacity:0}   /* the stacked tags collided; the step list names the layers */
 .td.stepping .td-layer.above{opacity:.12;--open:.9}
 .td.stepping .td-layer.on{opacity:1;filter:none;--lift:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 48px -8px var(--accent)}
 body.pale .td-layer{background:color-mix(in srgb,#fff 94%,var(--accent));box-shadow:0 20px 40px -24px #0005}
@@ -143,9 +144,8 @@ body.pale .td-layer.img{background:#000}
   .td-list{display:flex;flex-wrap:nowrap;gap:6px;border:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .td-list::-webkit-scrollbar{display:none}
   .td-list li{border:0;flex:0 0 auto}
-  .td-list button{grid-template-columns:auto auto;padding:5px 9px;border:1px solid var(--line);border-radius:999px;width:auto}
+  .td-list button{grid-template-columns:auto auto;padding:5px 12px;border:1px solid var(--line);border-radius:999px;width:auto;min-height:44px}
   .td-list .td-plus{display:none}
-  .td-list .td-name{display:none}
   .td-list button[aria-current="true"]{border-color:var(--accent)}
   .td-list button[aria-current="true"] .td-name{display:inline}
   .td-detail{min-height:0}
@@ -252,7 +252,7 @@ footer a:hover{color:var(--fg)}
 .cta .say{justify-self:center}
 .faq .say{margin-top:40px}
 .say .bubble{position:relative;display:inline-block;margin:6px 0 0;padding:12px 18px 12px;background:var(--paper);color:var(--ink);border-radius:1px;transform:rotate(-1.2deg);
-  box-shadow:0 10px 18px -10px #000c,0 1px 2px #0006;font:400 24px/1.12 "Reenie Beanie",cursive}
+  box-shadow:0 10px 18px -10px #000c,0 1px 2px #0006;font:400 24px/1.28 "Reenie Beanie",cursive}
 .say .bubble::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:rgba(236,226,196,.82);box-shadow:0 1px 2px #0004;transform:rotate(-3deg)}
 .cta .say .bubble{transform:rotate(1deg)}
 @media (max-width:520px){.say .bubble{font-size:21px}}
@@ -265,7 +265,7 @@ footer a:hover{color:var(--fg)}
 .placard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .placard .no{display:block;font:400 17px "Reenie Beanie",cursive;color:var(--note-ink)}
-.placard h2{margin:2px 0 0;font:400 34px/1 "Reenie Beanie",cursive;letter-spacing:0;color:#22306a}
+.placard h2{margin:2px 0 0;font:400 34px/1.12 "Reenie Beanie",cursive;letter-spacing:0;color:#22306a}
 .placard .kind{margin:0 0 6px;color:#3b4a80}
 .placard dl{display:grid;grid-template-columns:auto 1fr;gap:0 10px;margin:0;padding:4px 0}
 .placard dt{font:400 18px "Reenie Beanie",cursive;color:var(--note-ink)}
@@ -521,7 +521,7 @@ body.projector .stage .hero{padding-block:0}
   body.projector .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
   body.projector .stage .hero{grid-column:1;grid-row:1 / span 2}
   body.projector .stage>.plate.photo{grid-column:2;grid-row:1;align-self:end;padding-bottom:72px}
-  body.projector .stage>.cap{grid-column:2;grid-row:2;align-self:start;margin:-80px 0 0}
+  body.projector .stage>.cap{grid-column:2;grid-row:2;align-self:start;margin:-72px 0 0}   /* a little air under the picture, still on the paper lip */
   body.projector .stage>.placard{grid-column:1;grid-row:3;margin:0}
   body.projector .stage .hero h1{font-size:clamp(36px,4.2vw,62px)}
   body.projector .stage .hero p{font-size:16px}
@@ -562,7 +562,7 @@ html.proj-open{overflow:hidden}
 .proj-n{font:500 12px var(--mono);letter-spacing:.12em;color:var(--accent)}
 .proj-title{margin:0;font:700 22px var(--display);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .proj-nav{display:flex;gap:8px}
-.proj-nav button{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:999px;font-size:17px;color:var(--fg)}
+.proj-nav button{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:999px;font-size:17px;color:var(--fg)}
 .proj-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (hover:hover){.proj-nav button:hover{border-color:var(--accent);color:var(--accent)}}
 .proj-body{overflow:auto;overflow-x:hidden;overscroll-behavior:contain;position:relative;z-index:1}
@@ -580,6 +580,7 @@ html.proj-open{overflow:hidden}
 .proj-pane.td{height:auto;border-top:0;padding-block:0}
 .proj-pane .td-pin{position:static;height:auto;padding:20px 0 26px;overflow:visible}
 .proj-pane .td-stage{height:min(62vh,620px)}
+.proj-pane .td-stack{width:68%;--lift-x:18%}   /* the lifted sheet stays inside the pane at 1024 and up */
 @media (max-width:800px){
   .proj-beam{display:none}
   .proj-screen{margin:0;width:100%;height:100vh;height:100dvh;border:0;border-radius:0}
@@ -704,3 +705,10 @@ body.pale .logo .wordmark{color:#7f6128;border-left-color:#8a6a2e}
 .hero-credits summary{cursor:pointer;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);width:max-content}
 .hero-credits summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .hero-credits p{margin:8px 0 0;font-size:14px}
+/* feature grids: the photo print's tape clears the last row of cards; the loop behind a card's words stays quiet */
+.feats:has(+.plate.photo){margin-bottom:64px}
+.feat.bgv-stage .bgv video{opacity:calc(.26 - var(--hp,0) * .18)}
+.feat.bgv-stage>:not(.bgv){text-shadow:0 1px 2px var(--bg),0 0 14px var(--bg)}
+/* plots in the projector pane: one per row, so the axis labels can be read */
+.proj-pane .meas-grid{grid-template-columns:minmax(0,1fr)}
+.feats:has(>.feat:nth-child(9):last-child){grid-template-columns:repeat(auto-fit,minmax(max(220px,28%),1fr))}   /* nine cards: three rows of three, no orphan */
