@@ -30,7 +30,7 @@
     ["akasa.html", ".hero", "fun-akasa", "Echo.. echo.. echo.. Coloured reverbs, built from the papers up."],
     ["galana.html", ".hero", "fun-galana", "Twelve filters, and I'm their number one fan."],
     ["agni.html", ".hero", "fun-agni", "Careful, this one runs hot. Two engines, ten shapes."],
-    ["shunya.html", ".hero", "fun-shunya", "Shunya means zero. No saturation, no drive.. just space."],
+    ["shunya.html", ".hero", "fun-shunya", "Clean by default. Your sound, just somewhere bigger."],
     ["lahari.html", ".hero", "fun-lahari", "Lahari means wave. Chorus, flanger, phaser.. surf's up."],
     ["spanda.html", ".hero", "welcome", "Welcome to Spanda! Seven modules in one strip.. scroll down and take it apart."],
     ["buy.html", ".hero", "thumbs", "One licence covers all your own computers. No account, no dongle, no activation server."],
@@ -39,7 +39,7 @@
     ["*", "#listen .head", "listen", "Grab some headphones. This is the part I actually care about."],
     ["*", "#parts .head", "tinker", "Not sure where to start? Load a recipe, then swap one part at a time and listen."],
     ["*", "#skins .head", "paint", "Same sound, different paint job. Pick whichever one makes you want to mix."],
-    ["*", ".cta", "point", document.querySelector(".soon-banner") ? "Not out yet.. I'm still finishing it. It'll be right here when it's ready." : here === "tula.html" ? "It's free, so put it on every track. That's what it's for." : "Put the trial on a real track. If it doesn't click, no hard feelings."],
+    ["*", ".cta", "point", document.querySelector(".soon-banner") ? "While you wait.. Tulā is out, and it's free." : here === "tula.html" ? "It's free, so put it on every track. That's what it's for." : "Put the trial on a real track. If it doesn't click, no hard feelings."],
   ];
   const product = pages.some(([h]) => h === here);
   SAY.filter(([pg]) => pg === here || (pg === "*" && product)).forEach(([, sel, pose, line]) => {
@@ -65,7 +65,7 @@
     if (id) document.querySelectorAll(`a[href="#${id}"]`).forEach(a => { a.hidden = true; });
   };
   // data files carry a version so a deploy never meets a cached copy: bump DATA_V when any JSON changes
-  const DATA_V = "data3";
+  const DATA_V = "data4";
   const getJson = async url => { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "v=" + DATA_V); if (!r.ok) throw new Error(r.status); return r.json(); };
 
   // Pressed-button groups (parts, skins, dry/processed, part families): one Tab stop per group, the pressed button,

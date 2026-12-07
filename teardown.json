@@ -228,18 +228,18 @@
   "schematic": true,
   "layers": [
    {
-    "name": "No colour",
+    "name": "Clean",
     "draw": "flat",
-    "head": "No grain added",
-    "body": "Shunya's units add no saturation, drive or converter grain of their own. That's what I mean by transparent: the space, with nothing layered on top.",
-    "spec": "No drive · no grain"
+    "head": "Clean by default",
+    "body": "As it comes, no unit adds saturation, drive or converter grain. That's what I mean by transparent: the space, with nothing layered on top. Chakra's drive and the wet bus's fidelity control are there if you ask for them.",
+    "spec": "Clean by default"
    },
    {
     "name": "Units",
     "draw": "tail",
-    "head": "Six units, fitted to analysis",
-    "body": "Each unit is my own reverb, fitted to the analyzed behaviour of a classic reverb: Mandapa, Vistara, Taranga, Dhvani, Kosha and Chatur. Some add motion or a chorus, and Dhvani and Kosha can feed theirs into the reverb. And the FIT switch lets you compare the original fit with my newer refit of the late reverb, done from analysis.",
-    "spec": "Mandapa · Vistara · Taranga · Dhvani · Kosha · Chatur"
+    "head": "Eight units, all my own",
+    "body": "Every unit is my own design, built from published reverb research: Mandapa, Vistara, Taranga, Kosha, Dhvani, Chatur, Chakra and Mridu. Each has its own character, from natural modern halls to rooms that duck with the playing, and its own controls on top of the shared ones.",
+    "spec": "Mandapa · Vistara · Taranga · Kosha · Dhvani · Chatur · Chakra · Mridu"
    },
    {
     "name": "Decay",
@@ -256,15 +256,15 @@
     "name": "Slots",
     "draw": "early",
     "head": "Three slots in a row",
-    "body": "Early, Mid and Late each hold any unit and feed the next, so you can chain a room into a hall.",
+    "body": "Early, Mid and Late each hold any unit and feed the next, so you can chain a room into a hall. Every slot has pre-delay, width, low and high cuts, shimmer and freeze. Late is always on; Early and Mid start switched off.",
     "spec": "Early · Mid · Late"
    },
    {
-    "name": "Wet EQ",
+    "name": "Wet bus",
     "draw": "eq",
     "head": "Shape the wet signal",
-    "body": "A four-band wet EQ after the slots, with presets and A/B to compare settings.",
-    "spec": "Wet EQ · presets · A/B"
+    "body": "After the slots: a four-band wet EQ, ducking, chorus and a fidelity control, with presets and A/B so you can compare settings.",
+    "spec": "Wet EQ · ducking · chorus · A/B"
    }
   ]
  },
