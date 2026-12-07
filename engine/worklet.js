@@ -19,7 +19,9 @@ class EngineProcessor extends AudioWorkletProcessor {
       const d = e.data; if (!this.ready) return;
       if ("preset" in d) this.load(this.h, d.preset);   // Akasa rebuilds (the tail restarts, as in the plug-in); Lahari also applies the preset's own Mix
       if ("mix" in d) this.mix(this.h, d.mix);
+      if ("gain" in d) this.gainTo = d.gain;            // the loudness match (tryit.js): wet only, glided so a change never clicks
     };
+    this.gain = 1; this.gainTo = 1;
   }
   process(inputs, outputs) {
     const out = outputs[0]; if (!out || !out.length) return true;
@@ -34,11 +36,14 @@ class EngineProcessor extends AudioWorkletProcessor {
     this.proc(this.h, this.pL, this.pR, n);
     heap = heapNow();                                             // memory may have grown
     const oL = out[0], oR = out[1] || out[0];
+    let g = this.gain; const gt = this.gainTo, glide = 1 - Math.exp(-1 / (0.05 * sampleRate));
     for (let k = 0; k < n; k++) {                                // hard ceiling at -1 dBFS: nothing louder ever leaves the page
-      const a = heap[l + k], b = heap[r + k];
+      g += (gt - g) * glide;
+      const a = heap[l + k] * g, b = heap[r + k] * g;
       oL[k] = a > 0.891 ? 0.891 : a < -0.891 ? -0.891 : a;
       oR[k] = b > 0.891 ? 0.891 : b < -0.891 ? -0.891 : b;
     }
+    this.gain = g;
     return true;
   }
 }

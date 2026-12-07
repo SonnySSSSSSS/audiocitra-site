@@ -69,7 +69,7 @@
   {
    "src": "img/meas/galana_filter_hp24_cutoff.webp",
    "title": "HP 24 across the range",
-   "caption": "A 24 dB/oct high-pass at full level.",
+   "caption": "A 24 dB/oct high-pass from 100 Hz to 10 kHz.",
    "settings": "Drive type, resonance 0 · −30 dBFS sweep",
    "w": 1200,
    "h": 675
@@ -84,7 +84,7 @@
   },
   {
    "src": "img/meas/galana_filter_types_compared.webp",
-   "title": "Three of twelve filters",
+   "title": "Three of the classic filters",
    "caption": "Same knob settings, three different shapes.",
    "settings": "Drive, Ladder and Cascade · LP 24, 1 kHz, resonance 96",
    "w": 1200,
