@@ -65,7 +65,7 @@ img/fin-noir.jpg
 img/galana-crt.jpg
 img/galana-hero.jpg
 img/galana-knobs.jpg
-img/lahari-hero-loop.jpg
+img/lahari-hero-hw.jpg
 img/lahari-hero-pedal.jpg
 img/lim-cin.jpg
 img/lim-clr.jpg
