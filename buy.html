@@ -38,8 +38,6 @@
     <p>Every released plug-in runs fully for 14 days first, so only buy what you're already using. One licence covers all your own computers.</p>
     <p>Everything on sale here is in early access (beta): working and supported, still being finished. Every update is free, including 1.0 and all the 1.x updates after it.</p></header>
   <div class="picks" id="picks">
-    <button class="pick" data-id="spanda" type="button" style="--bg:url(img/con-noir-hero.webp)"><b>Spanda</b><span>Channel strip</span><span class="pr" data-price="spanda"></span></button>
-    <button class="pick" data-id="akasa" type="button" style="--bg:url(img/akasa-oxblood-hero.webp)"><b>Ākāśa</b><span>Reverb</span><span class="pr" data-price="akasa"></span></button>
     <button class="pick" data-id="tula" type="button" style="--bg:url(img/tula-citra.webp)"><b>Tulā</b><span>Mix utility: level, match, pan, align</span><span class="pr" data-price="tula"></span></button>
   </div>
   <p class="tax-note">Prices are in US dollars, before tax. Checkout adds the sales tax or VAT for your country.</p>
@@ -84,18 +82,18 @@ const PADDLE = {
   // ref comes from the plug-in's Buy button; the webhook uses it so Fetch licence works.
   const ref = /^[0-9a-f]{32}$/.test(q.get("ref") || "") ? q.get("ref") : "";
   // Not on sale singly until released: their pages say coming soon and they have no pick above.
-  const held = { agni: "Agni", galana: "Gālana", lahari: "Lahari", shunya: "Shunya" };
+  const held = { spanda: "Spanda", akasa: "Ākāśa", agni: "Agni", galana: "Gālana", lahari: "Lahari", shunya: "Shunya" };
   const asked = q.get("product");
   // The bundle is off sale until it is repriced for what is out. Its Paddle price stays in PADDLE.prices.
-  const onSaleNow = ["spanda", "akasa", "tula"];
-  let pick = onSaleNow.includes(asked) ? asked : "spanda";
+  const onSaleNow = ["tula"];
+  let pick = onSaleNow.includes(asked) ? asked : "tula";
   const status = document.getElementById("status"), go = document.getElementById("go");
   // Paddle loads in the background so it never holds up the page. Prices show at once as if checkout will work;
   // if Paddle can't load (an ad or script blocker), they fall back to list prices and the blocked message.
   let ready = false, failed = !PADDLE.token, wanted = false;
   const checkoutBlocked = "Checkout couldn't load. If you use an ad or script blocker, allow cdn.paddle.com and reload, or use the Contact page.";
   const L = PADDLE.launch, saleDate = !!L.ends && new Date() <= new Date(L.ends + "T23:59:59");
-  const onSale = () => !failed && saleDate;
+  const onSale = () => !failed && saleDate && onSaleNow.some(id => !PADDLE.free.includes(id));
   const off = id => id === "bundle" ? 0.7 : 0.6, usd = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
   const sale = document.getElementById("sale");
   const prices = () => {
