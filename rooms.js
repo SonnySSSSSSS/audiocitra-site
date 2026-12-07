@@ -68,7 +68,7 @@
   const players = [];
   function stopSound() { players.forEach(p => p.stop()); }
   const hears = [...box.querySelectorAll(".room-hear[data-clip]")];
-  if (hears.length) fetch("audio/clips.json?v=data6").then(r => r.ok ? r.json() : []).then(all => hears.forEach(el => {
+  if (hears.length) fetch("audio/clips.json?v=data7").then(r => r.ok ? r.json() : []).then(all => hears.forEach(el => {
     const c = all.find(x => x.id === el.dataset.clip); if (!c) { el.remove(); return; }
     const plug = name(el.closest(".room")) === "Home" ? c.plugin.replace("Akasa", "Ākāśa").replace("Galana", "Gālana") : name(el.closest(".room"));
     const title = c.title.replace(/\s+\S\s+/, " · ");

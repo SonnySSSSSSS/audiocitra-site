@@ -3,7 +3,7 @@
 // does not set it), no export or download. The file is decoded and played in this browser; it is never uploaded.
 (() => {
   const box = document.querySelector("[data-tryit]"); if (!box) return;
-  const MAX_S = 15, MAX_MB = 25, V = "?v=try10";
+  const MAX_S = 15, MAX_MB = 25, V = "?v=try11";
   // built-in sources (audio/try/, tools/make_tryit_samples.py, from Splice packs). Each engine lists the ones that suit it, most typical first.
   const SAMPLES = { "guitar-riff": "Guitar chords", "guitar-line": "Guitar line", "guitar-clean": "Clean guitar arp", nylon: "Nylon guitar",
     bass: "Bass", "synth-bass": "Synth bass", drums: "Drums", "rock-drums": "Rock drums", "synth-lead": "Synth lead", wurlitzer: "Wurlitzer",
@@ -31,7 +31,7 @@
       [9, "Guitar", "Classic Fuzz"], [11, "Guitar", "Metal Rhythm"], [13, "Guitar", "Push Overdrive"], [14, "Keys & Synth", "Rhodes Bark"],
       [16, "Keys & Synth", "Wurli Tape"], [18, "Sound Design", "Feedback Drone"], [21, "Vocals", "Megaphone"], [23, "Vocals", "Vocal Warmth"]] },
     // a Lahari preset sets its own Mix (part of the sound), so its player has no Mix slider
-    lahari: { mod: "LahariModule", samples: ["guitar-clean", "rhodes", "pad", "synth-lead", "vocal", "nylon"], mix: false, name: "Lahari", presets: [
+    lahari: { mod: "LahariModule", samples: ["guitar-clean", "bass", "rhodes", "pad", "vocal", "drums"], mix: false, name: "Lahari", presets: [
       [0, "Guitar", "Soft Stream"], [1, "Guitar", "Thick Ensemble"], [2, "Guitar", "Jet Sweep"], [3, "Guitar", "Spiral Funk"],
       [5, "Bass", "Bass Chorus"], [8, "Keys & Synth", "Wide Ripple"], [10, "Keys & Synth", "Ensemble Pad"], [13, "Keys & Synth", "Whirl Rotor"],
       [16, "Vocals", "Vocal Doubler"], [18, "Drums", "Hat Phaser"], [21, "Sound Design", "Metal Comb"], [24, "Sound Design", "Dark Celeste"]] },
