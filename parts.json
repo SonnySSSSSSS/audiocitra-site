@@ -1021,7 +1021,7 @@
     ]
    }
   ],
-  "note": "Frequency, Gain, Q and the shelf switches stay on the panel. Each band takes its own part, so go wild.",
+  "note": "Frequency, Gain, Q and the shelf switches stay on the panel. Each band takes its own part, so go wild. One recipe, Passive ends, driven, also sets the output ceiling to +1.7 dBFS, which isn't shown here.",
   "default": [
    0,
    0,
@@ -1053,6 +1053,15 @@
      2,
      1,
      1,
+     2
+    ]
+   ],
+   [
+    "Passive ends, driven",
+    [
+     2,
+     0,
+     0,
      2
     ]
    ],

@@ -44,7 +44,7 @@
     const rows = [];
     if (modSeg) rows.push(el("div", { className: "vw-row" }, [modSeg]));
     rows.push(el("div", { className: "vw-row" }, [skinSeg, cmp]), vsRow);
-    box.append(frame, ...rows, note); draw();
+    box.append(...rows, frame, note); draw();   // the pickers above the picture, so they are on screen with it
   });
 
   // gallery: tabs over thumbnail grids, lightbox with arrows / swipe / Esc

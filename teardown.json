@@ -25,8 +25,8 @@
    {
     "name": "Neural",
     "img": "img/smart-neural.webp",
-    "head": "Bring your own captures",
-    "body": "Swap the Console's built-in saturation for a neural capture. Load .nam or .json files through the tone browser, or import files and packs. Drive sets how hard you hit the capture, Mix blends it against the Console's own saturation. Heads up: I don't include any captures, so bring your favourites.",
+    "head": "Bring your own captures (beta)",
+    "body": "Swap the Console's built-in saturation for a neural capture. Load .nam or .json files through the tone browser, or import files and packs. Drive sets how hard you hit the capture, Mix blends it against the Console's own saturation. Captures need to be mono and trained at 48 kHz. Heads up: I don't include any captures, so bring your favourites, and it's still in beta.",
     "spec": "Drive · Mix · .nam / .json",
     "w": 1600,
     "h": 840
@@ -61,7 +61,7 @@
     "name": "Finisher",
     "img": "img/smart-finisher.webp",
     "head": "Colour, tape and clipping",
-    "body": "Lysium is preamp-style colour: even or odd harmonics, low-end weight, and treble that softens as you push it. Logos is a tube-style saturator, A-Roll is tape (15 or 30 IPS, with a heat control), Tarus is a clipper, and Kill is a clipper at the very end. Nerd note: Lysium, Logos, Tarus and Kill oversample up to 16x.. tape doesn't.",
+    "body": "Lysium is preamp-style colour: even or odd harmonics, low-end weight, and treble that softens as you push it. Logos is a tube-style saturator, A-Roll is tape (five machine models at 15 or 30 IPS), Tarus is a clipper, and Kill is a clipper at the very end. Nerd note: the colour and clipping run oversampled, up to 16x.",
     "spec": "Lysium · Logos · A-Roll · Tarus · Kill",
     "w": 1600,
     "h": 840

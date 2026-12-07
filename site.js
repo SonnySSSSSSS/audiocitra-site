@@ -37,7 +37,7 @@
     ["buy.html", ".faq", "think", "Stuck on something? Use the Contact page, it comes straight to me."],
     ["*", "#measurements .head", "measure", "This is me most nights.. squinting at curves until they look right."],
     ["*", "#listen .head", "listen", "Grab some headphones. This is the part I actually care about."],
-    ["*", "#parts .head", "tinker", "Not sure where to start? Load a recipe, then swap one part at a time and listen."],
+    ["*", "#parts .head", "tinker", "Not sure where to start? Load a recipe, then swap one part at a time and read what changes."],
     ["*", "#skins .head", "paint", "Same sound, different paint job. Pick whichever one makes you want to mix."],
     ["*", ".cta", "point", document.querySelector(".soon-banner") ? "While you wait.. Tulā is out, and it's free." : here === "tula.html" ? "It's free, so put it on every track. That's what it's for." : "Put the trial on a real track. If it doesn't click, no hard feelings."],
   ];
@@ -65,7 +65,7 @@
     if (id) document.querySelectorAll(`a[href="#${id}"]`).forEach(a => { a.hidden = true; });
   };
   // data files carry a version so a deploy never meets a cached copy: bump DATA_V when any JSON changes
-  const DATA_V = "data8";
+  const DATA_V = "data9";
   const getJson = async url => { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "v=" + DATA_V); if (!r.ok) throw new Error(r.status); return r.json(); };
 
   // Pressed-button groups (parts, skins, dry/processed, part families): one Tab stop per group, the pressed button,
