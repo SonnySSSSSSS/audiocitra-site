@@ -34,7 +34,7 @@
   for (const it of items) { it.el.classList.add("proj-pane"); it.el.hidden = true; body.append(it.el); }
   // A released plug-in's page has a Download in its CTA: every pane ends with it, and the bar carries it too, so the
   // deepest readers are never stranded. Coming-soon pages have none, so nothing is added there.
-  const get = document.querySelector(".cta a.btn.solid[href]");
+  const get = document.querySelector('.cta a.btn.solid[href*="/download/"]');
   if (get) {
     const pill = get.cloneNode(true); pill.className = "btn solid proj-get"; pill.textContent = "Download";
     dlg.querySelector(".proj-nav").prepend(pill);

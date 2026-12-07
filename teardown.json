@@ -185,26 +185,26 @@
  },
  "akasa": {
   "eyebrow": "Taken apart",
-  "title": "Six units, <em>three slots.</em>",
+  "title": "Eight units, <em>three slots.</em>",
   "schematic": true,
   "layers": [
    {
     "name": "Units",
     "draw": "tail",
-    "head": "Six units, fitted to analysis",
-    "body": "Each unit is my own reverb, fitted to the analyzed decay and colour of a classic digital reverb: Megha, Guha, Vayu, Dvaya, Valuka and Adi. The plots below show their reverb time band by band. And the FIT switch lets you compare the original fit with my newer refit of the late reverb, done from analysis.",
-    "spec": "Megha · Guha · Vayu · Dvaya · Valuka · Adi",
+    "head": "Eight units, all my own",
+    "body": "Every unit is my own design, built from published reverb research: Megha, Guha, Vayu, Dvaya, Valuka, Adi, Kundala and Mridu. Each has its own character, from dark vintage halls to 12-bit drum boxes, and its own controls on top of the shared ones.",
+    "spec": "Megha · Guha · Vayu · Dvaya · Valuka · Adi · Kundala · Mridu",
     "link": [
      "#measurements",
      "See the analysis"
     ]
    },
    {
-    "name": "Converters",
+    "name": "Grain",
     "draw": "conv",
-    "head": "Optional vintage converters",
-    "body": "Set Converters to Vintage and a unit adds the word length, word noise, idle floor and DC of old converters, so quiet tails fade into a floor instead of into nothing. It's on Megha (on by default), Valuka and Adi (off by default).",
-    "spec": "Converters: Off · Vintage"
+    "head": "Grain and grit, per unit",
+    "body": "The old units sounded the way they did partly because of their converters. Megha has a Vintage Grain control, and Guha, Dvaya, Valuka and Adi have their own grit, so a tail can fade into a warm, grainy floor. Turn it to zero and it's clean.",
+    "spec": "Vintage Grain · Grit"
    },
    {
     "name": "Slots",
