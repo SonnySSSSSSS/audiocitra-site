@@ -28,7 +28,7 @@
   // Cartoon me, narrating a line or two per page. [page, selector, pose, line]; "*" = every product page.
   const SAY = [
     ["akasa.html", ".hero", "fun-akasa", "Echo.. echo.. echo.. Coloured reverbs, built from the papers up."],
-    ["galana.html", ".hero", "fun-galana", "Twelve filters, and I'm their number one fan."],
+    ["galana.html", ".hero", "fun-galana", "Twenty-two filters, and I'm their number one fan."],
     ["agni.html", ".hero", "fun-agni", "Careful, this one runs hot. Two engines, ten shapes."],
     ["shunya.html", ".hero", "fun-shunya", "Clean by default. Your sound, just somewhere bigger."],
     ["lahari.html", ".hero", "fun-lahari", "Lahari means wave. Chorus, flanger, phaser.. surf's up."],
@@ -65,7 +65,7 @@
     if (id) document.querySelectorAll(`a[href="#${id}"]`).forEach(a => { a.hidden = true; });
   };
   // data files carry a version so a deploy never meets a cached copy: bump DATA_V when any JSON changes
-  const DATA_V = "data7";
+  const DATA_V = "data8";
   const getJson = async url => { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "v=" + DATA_V); if (!r.ok) throw new Error(r.status); return r.json(); };
 
   // Pressed-button groups (parts, skins, dry/processed, part families): one Tab stop per group, the pressed button,

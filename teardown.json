@@ -85,15 +85,15 @@
    {
     "name": "Filter types",
     "draw": "lp",
-    "head": "Twelve filters I designed myself",
-    "body": "Drive, Bite, Comb +, Comb −, Formant, Twin, Wave, Fold, Square, Crush, Ladder and Cascade. A Movement section (envelope, LFO and follower) sweeps the cutoff around.",
-    "spec": "12 filter types · Movement"
+    "head": "Twenty-two filters I designed myself",
+    "body": "Twelve on the main page, from Drive and Bite to Ladder and Cascade, and ten more on the EXOTIC page: Terrace, Pinch, Serrate, Chord, Spiral, Chirp, Prism, Drip, Pipe and Shepard. A Movement section (envelope, LFO and follower) sweeps the cutoff around.",
+    "spec": "22 filter types · Movement"
    },
    {
     "name": "Modes",
     "draw": "io",
     "head": "Eight modes",
-    "body": "Drive, Bite, Twin and Wave give you LP 24, LP 12, BP 12, HP 12, HP 24, BP 24, Notch and All-pass. Nerd note: Bite builds its 24 dB modes from two stacked state-variable stages, with a clipped resonance.",
+    "body": "Drive, Bite, Twin and Wave give you LP 24, LP 12, BP 12, HP 12, HP 24, BP 24, Notch and All-pass; Ladder and Cascade give LP 24 and LP 12. Nerd note: Bite builds its 24 dB modes from two stacked state-variable stages, with a clipped resonance.",
     "spec": "LP · HP · BP · Notch · All-pass"
    },
    {
@@ -111,22 +111,22 @@
     "name": "Comb ±",
     "draw": "comb",
     "head": "Two combs in one",
-    "body": "Crossfade from a feedforward comb into a feedback comb. I put a soft ceiling in the feedback loop so it stays under control.. mostly.",
-    "spec": "FF → FB · soft ceiling"
+    "body": "Crossfade from a feedforward comb into a feedback comb. I put a soft ceiling in the feedback loop so it stays under control.. mostly. And you can put Fold, Crush or Wobble inside the loop.",
+    "spec": "FF → FB · soft ceiling · loop inserts"
    },
    {
     "name": "Stage order",
     "draw": "slots",
     "head": "Six orders",
-    "body": "Filter, Chorus and Delay run in one of six orders, picked from a list. Chorus has four styles, and the delay works in note lengths, with feedback, tone and ping-pong.",
+    "body": "Filter, Chorus and Delay run in one of six orders, picked from a list. Chorus has four styles, and the delay works in note lengths, with feedback, tone, ping-pong, a loop of its own and Freeze.",
     "spec": "6 stage orders · 4 chorus styles"
    },
    {
     "name": "Drive",
     "draw": "shape",
-    "head": "Drive and a soft ceiling",
-    "body": "Drive pushes the signal into one of nine saturation curves. The output ends in a soft ceiling, with an optional Auto Gain. Filter oversampling goes Off, 2x, 4x or 8x.",
-    "spec": "9 curves · soft ceiling · Auto Gain"
+    "head": "Drive, a ceiling and a preamp",
+    "body": "Drive pushes the signal into one of nine saturation curves. The output ends in a soft ceiling, with an optional Auto Gain, and a measured preamp (Tape, Console or FET) can sit before the filter or after everything. Filter oversampling goes Off, 2x, 4x or 8x.",
+    "spec": "9 curves · soft ceiling · preamp"
    }
   ]
  },
