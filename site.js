@@ -1,6 +1,6 @@
 // Shared nav/footer, Spanda module tabs, listen players, teardown, parts builder.
 (() => {
-  const pages = [["spanda.html","Spanda"],["akasa.html","Ākāśa"],["tula.html","Tulā"],["galana.html","Gālana"],["agni.html","Agni"],["shunya.html","Shunya"],["lahari.html","Lahari"]];
+  const pages = [["tula.html","Tulā"],["spanda.html","Spanda"],["akasa.html","Ākāśa"],["galana.html","Gālana"],["agni.html","Agni"],["shunya.html","Shunya"],["lahari.html","Lahari"]];
   // "" and "/" are the index, "spanda" or "spanda/" are spanda.html
   let here = location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html";
   if (!/\./.test(here)) here += ".html";
