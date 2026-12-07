@@ -3,7 +3,7 @@
 // does not set it), no export or download. The file is decoded and played in this browser; it is never uploaded.
 (() => {
   const box = document.querySelector("[data-tryit]"); if (!box) return;
-  const MAX_S = 15, MAX_MB = 25, V = "?v=try12";
+  const MAX_S = 15, MAX_MB = 25, V = "?v=try13";
   // built-in sources (audio/try/, tools/make_tryit_samples.py, from Splice packs). Each engine lists the ones that suit it, most typical first.
   const SAMPLES = { "guitar-riff": "Guitar chords", "guitar-line": "Guitar line", "guitar-clean": "Clean guitar arp", nylon: "Nylon guitar",
     bass: "Bass", "synth-bass": "Synth bass", drums: "Drums", "rock-drums": "Rock drums", "synth-lead": "Synth lead", wurlitzer: "Wurlitzer",
