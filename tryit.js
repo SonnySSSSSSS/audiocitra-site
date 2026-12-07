@@ -3,7 +3,7 @@
 // does not set it), no export or download. The file is decoded and played in this browser; it is never uploaded.
 (() => {
   const box = document.querySelector("[data-tryit]"); if (!box) return;
-  const MAX_S = 15, MAX_MB = 25, V = "?v=try8";
+  const MAX_S = 15, MAX_MB = 25, V = "?v=try9";
   // built-in sources (audio/try/, tools/make_tryit_samples.py, from Splice packs). Each engine lists the ones that suit it, most typical first.
   const SAMPLES = { "guitar-riff": "Guitar chords", "guitar-line": "Guitar line", "guitar-clean": "Clean guitar arp", nylon: "Nylon guitar",
     bass: "Bass", "synth-bass": "Synth bass", drums: "Drums", "rock-drums": "Rock drums", "synth-lead": "Synth lead", wurlitzer: "Wurlitzer",
@@ -11,14 +11,14 @@
   // per engine: the glue's factory, the C API prefix, and twelve presets [index in the engine's table, category, name].
   const ENGINES = {
     akasa: { mod: "AkasaModule", samples: ["vocal", "sax", "drums", "cello", "nylon", "rhodes"], mix: true, name: "Ākāśa", presets: [
-      [0, "Halls", "Grand Hall"], [5, "Halls", "Hall (Vayu)"], [6, "Rooms", "Studio Room"], [10, "Chambers", "Stone Chamber"],
-      [13, "Plates", "Steel Sheet"], [17, "Plates", "Deep Sheet"], [21, "Ambience", "Short Ambience"], [23, "Creative", "Ensemble Echo"],
-      [26, "Creative", "Backward Room"], [29, "Creative", "Shimmer Hall"], [33, "Creative", "Slap Echo (Vayu)"], [38, "Layered", "Room, Sheet, Hall"]] },
-    // Shunya: the Akasa engine built as Shunya (synthlab #34), Mandapa left out; presets keep Mix as Akasa's do
+      [56, "Halls", "Smooth Hall (Mridu)"], [6, "Halls", "Vintage Hall (Megha)"], [11, "Plates", "Velvet Vocal Plate (Megha)"], [26, "Rooms", "80s Live Room (Guha)"],
+      [9, "Chambers", "Dark Chamber (Megha)"], [33, "Plates", "Mid Bark Plate (Dvaya)"], [0, "Creative", "Classic Spring (Kundala)"], [14, "Creative", "Synth Wash (Vayu)"],
+      [41, "Creative", "Shimmer Halo (Valuka)"], [29, "Creative", "Backward Vocal Rise (Guha)"], [48, "Rooms", "12-Bit Drum Box (Adi)"], [67, "Layered", "80s Slam Into Plate"]] },
+    // Shunya: the clean engine built as Shunya (akasa-clean web/), Mandapa left out; presets keep Mix as Akasa's do
     shunya: { mod: "AkasaModule", samples: ["vocal", "cello", "nylon", "sax", "flute", "drums"], prefix: "akasa", mix: true, name: "Shunya", presets: [
-      [0, "Halls", "Hall (Chatur)"], [1, "Halls", "Hall A (Kosha)"], [3, "Halls", "Concert Hall (Vistara)"], [6, "Halls", "Cathedral (Vistara)"],
-      [20, "Rooms", "Compact Room (Chatur)"], [22, "Rooms", "Chamber A (Kosha)"], [29, "Plates", "Sheet (Kosha)"], [30, "Plates", "Classic Plate (Vistara)"],
-      [38, "Plates", "Vocal Plate (Vistara)"], [48, "Ambience", "Vast Air (Vistara)"], [52, "Creative", "Echo (Kosha)"], [57, "Creative", "Car Park (Vistara)"]] },
+      [0, "Halls", "Concert Hall (Vistara)"], [34, "Halls", "Glass Hall (Dhvani)"], [18, "Halls", "Studio Hall (Taranga)"], [44, "Halls", "Ducked Hall (Chatur)"],
+      [26, "Rooms", "Wood Booth (Kosha)"], [59, "Rooms", "Bright Room (Mridu)"], [30, "Chambers", "Live Chamber (Kosha)"], [12, "Plates", "Classic Plate (Vistara)"],
+      [13, "Plates", "Vocal Plate (Vistara)"], [16, "Ambience", "Wide Air (Vistara)"], [51, "Creative", "Tape Echo (Chakra)"], [66, "Layered", "Stage Into Cathedral"]] },
     // Galana: no global Mix (each preset sets its stages' mixes); its web Mix is a blend after the engine that a preset resets
     // to 100 %, so no slider. Square Pluck Bass (11) is left out: it parts from the plug-in in wasm (galana #5).
     galana: { mod: "GalanaModule", samples: ["synth-lead", "synth-bass", "drums", "guitar-clean", "pad", "pluck"], mix: false, name: "Gālana", presets: [
