@@ -32,8 +32,22 @@
   document.body.append(dlg);
   const body = dlg.querySelector(".proj-body"), nEl = dlg.querySelector(".proj-n"), tEl = dlg.querySelector(".proj-title");
   for (const it of items) { it.el.classList.add("proj-pane"); it.el.hidden = true; body.append(it.el); }
+  // A released plug-in's page has a Download in its CTA: every pane ends with it, and the bar carries it too, so the
+  // deepest readers are never stranded. Coming-soon pages have none, so nothing is added there.
+  const get = document.querySelector(".cta a.btn.solid[href]");
+  if (get) {
+    const pill = get.cloneNode(true); pill.className = "btn solid proj-get"; pill.textContent = "Download";
+    dlg.querySelector(".proj-nav").prepend(pill);
+    for (const it of items) {
+      const end = document.createElement("div"); end.className = "wrap proj-end";
+      const dl = get.cloneNode(true);
+      const lic = document.querySelector('.cta a.btn[href^="buy.html"]')?.cloneNode(true);
+      end.append(dl); if (lic) end.append(lic);
+      it.el.append(end);
+    }
+  }
 
-  let cur = -1, pushed = false;
+  let cur = -1, pushed = false, opener = null;
   const quiet = pane => {
     pane.querySelectorAll("audio,video").forEach(a => a.pause());
     pane.querySelectorAll(".walk").forEach(w => w.dispatchEvent(new Event("walk-stop")));  // YouTube players: put the poster back
@@ -46,7 +60,7 @@
     nEl.textContent = `${String(i + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
     tEl.textContent = it.name;
     reel.querySelectorAll(".slide").forEach((a, k) => a.toggleAttribute("aria-current", k === i));
-    if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add("proj-open"); }
+    if (!dlg.open) { opener = document.activeElement; dlg.showModal(); document.documentElement.classList.add("proj-open"); dispatchEvent(new Event("proj-toggle")); }
     dlg.scrollTop = 0; dlg.querySelector(".proj-screen").scrollTop = 0;
     body.scrollTop = 0;
     dlg.classList.remove("flash"); void dlg.offsetWidth; if (!reduce) dlg.classList.add("flash");
@@ -60,12 +74,14 @@
     dlg.close();
   }
   dlg.addEventListener("close", () => {
-    document.documentElement.classList.remove("proj-open");
+    document.documentElement.classList.remove("proj-open"); dispatchEvent(new Event("proj-toggle"));
     const was = cur; cur = -1;
     if (was >= 0) { quiet(items[was].el); items[was].el.hidden = true; }  // Esc and Back close without close(); else the next slide opens with this pane still showing above it
     reel.querySelectorAll(".slide").forEach(a => a.removeAttribute("aria-current"));
     if (pushed) { pushed = false; history.back(); }
-    if (was >= 0) reel.querySelectorAll(".slide")[was]?.focus({ preventScroll: true });
+    // focus goes back to what opened the screen (a hero button, a slide); the slide if that is gone
+    const back = opener && opener !== document.body && opener.isConnected ? opener : reel.querySelectorAll(".slide")[was];
+    if (was >= 0 || back) back?.focus({ preventScroll: true }); opener = null;
   });
   addEventListener("popstate", () => {
     const k = items.findIndex(it => "#" + it.id === location.hash);

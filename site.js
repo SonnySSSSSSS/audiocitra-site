@@ -7,7 +7,8 @@
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Main");
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap"><a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a><ul>${
-    pages.map(([h,t]) => `<li><a href="${h}"${h===here?' aria-current="page"':""}>${t}</a></li>`).join("")}<li><a href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a></li><li><a href="contact.html"${here==="contact.html"?' aria-current="page"':""}>Contact</a></li></ul></div>`;
+    pages.map(([h,t]) => `<li><a href="${h}"${h===here?' aria-current="page"':""}>${t}</a></li>`).join("")}<li class="nav-buy-li"><a href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a></li><li class="nav-contact-li"><a href="contact.html"${here==="contact.html"?' aria-current="page"':""}>Contact</a></li></ul></div>`;
+  nav.querySelector(".wrap").insertAdjacentHTML("beforeend", `<a class="nav-buy" href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a>`);
   document.body.prepend(nav);
   // Phone layout: the links scroll sideways, so bring the current page's link into view and drop the fade at the end.
   const row = nav.querySelector("ul"), cur = row.querySelector("[aria-current]");
@@ -15,17 +16,22 @@
   if (cur && row.scrollWidth > row.clientWidth) row.scrollLeft = cur.parentElement.offsetLeft - row.offsetLeft - 8;
   row.addEventListener("scroll", atEnd, { passive: true }); addEventListener("resize", atEnd); atEnd();
   const foot = document.createElement("footer");
-  foot.innerHTML = `<div class="wrap"><span>Audio Citra · VST3 · Windows</span><span><a href="about.html">About</a> · <a href="buy.html">Buy</a> · <a href="install.html">Install</a> · <a href="changes.html">Changes</a> · <a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a></span></div>`;
+  foot.innerHTML = `<div class="wrap"><span>Audio Citra · VST3 · Windows</span><span><a href="about.html">About</a> · <a href="buy.html">Buy</a> · <a href="install.html">Install</a> · <a href="changes.html">Changes</a> · <a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a> · <button type="button" class="motion-toggle" aria-pressed="false">Pause motion</button></span></div>`;
   document.body.append(foot);
+  {
+    const root = document.documentElement, mt = foot.querySelector(".motion-toggle");
+    const set = on => { root.classList.toggle("still", on); mt.setAttribute("aria-pressed", on); mt.textContent = on ? "Play motion" : "Pause motion"; };
+    try { set(localStorage.getItem("ac-still") === "1"); } catch {}
+    mt.addEventListener("click", () => { const on = !root.classList.contains("still"); set(on); try { localStorage.setItem("ac-still", on ? "1" : "0"); } catch {} dispatchEvent(new Event("motion-toggle")); });
+  }
 
   // Cartoon me, narrating a line or two per page. [page, selector, pose, line]; "*" = every product page.
   const SAY = [
-    ["akasa.html", ".hero", "fun-akasa", "Echo.. echo.. echo.. Six reverbs fitted to classic digital units."],
+    ["akasa.html", ".hero", "fun-akasa", "Echo.. echo.. echo.. Coloured reverbs, built from the papers up."],
     ["galana.html", ".hero", "fun-galana", "Twelve filters, and I'm their number one fan."],
     ["agni.html", ".hero", "fun-agni", "Careful, this one runs hot. Two engines, ten shapes."],
     ["shunya.html", ".hero", "fun-shunya", "Shunya means zero. No saturation, no drive.. just space."],
     ["lahari.html", ".hero", "fun-lahari", "Lahari means wave. Chorus, flanger, phaser.. surf's up."],
-    ["tula.html", ".hero", "fun-tula", "Tulā means scale, the kind that balances. Every track, nice and level."],
     ["spanda.html", ".hero", "welcome", "Welcome to Spanda! Seven modules in one strip.. scroll down and take it apart."],
     ["buy.html", ".hero", "thumbs", "One licence covers all your own computers. No account, no dongle, no activation server."],
     ["buy.html", ".faq", "think", "Stuck on something? Use the Contact page, it comes straight to me."],
@@ -33,7 +39,7 @@
     ["*", "#listen .head", "listen", "Grab some headphones. This is the part I actually care about."],
     ["*", "#parts .head", "tinker", "Not sure where to start? Load a recipe, then swap one part at a time and listen."],
     ["*", "#skins .head", "paint", "Same sound, different paint job. Pick whichever one makes you want to mix."],
-    ["*", ".cta", "point", document.querySelector(".soon-banner") ? "Not out yet.. I'm still finishing it. It'll be right here when it's ready." : "Put the trial on a real track. If it doesn't click, no hard feelings."],
+    ["*", ".cta", "point", document.querySelector(".soon-banner") ? "Not out yet.. I'm still finishing it. It'll be right here when it's ready." : here === "tula.html" ? "It's free, so put it on every track. That's what it's for." : "Put the trial on a real track. If it doesn't click, no hard feelings."],
   ];
   const product = pages.some(([h]) => h === here);
   SAY.filter(([pg]) => pg === here || (pg === "*" && product)).forEach(([, sel, pose, line]) => {

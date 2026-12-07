@@ -590,7 +590,8 @@ body.pale .slide{background:#fff}
 body.pale .slide::before,body.pale .slide::after{background-image:radial-gradient(circle at 5px 3px,var(--line) 2px,transparent 2.6px)}
 @media (prefers-reduced-motion:reduce){.proj-grain{animation:none}}
 @media (min-width:1280px){
-  body.projector .stage .plate.photo~.placard{width:230px;right:-26px;bottom:-14px;padding:12px 13px 11px;font-size:16px}
+  body.projector .stage .plate.photo~.placard{width:230px;right:-26px;bottom:15px;padding:12px 13px 11px;font-size:16px}
+  body.projector .wrap.stage:has(>.plate.photo~.placard){padding-bottom:100px}   /* the note sits on the print's paper lip, below the picture, clear of the reel */
   body.projector .stage .plate.photo~.placard h2{font-size:24px}
   body.projector .stage .plate.photo~.placard .note{display:none}
 }
@@ -651,7 +652,8 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 /* in a narrow card (galana.html .feat) the loop fills the card instead of a thin strip at its top */
 .feat.bgv-stage .bgv{height:100%}.feat.bgv-stage .bgv video{object-fit:cover}
 body.pale .bgv{display:none}
-@media (max-width:700px){.bgv{width:100%;height:min(100%,320px)}}
+/* Phone: the loop sits above its words in the flow, never behind them (words beside the gear, DESIGN.md). */
+@media (max-width:700px){.bgv,.feat.bgv-stage .bgv{position:relative;z-index:0;width:100%;height:200px;margin-bottom:12px}.bgv video,.feat.bgv-stage .bgv video{object-fit:contain;object-position:center}}
 
 /* slim header in the Architectural Tantra style: banner lotus | wordmark, warm glow behind it, crescent caps, gold hairline */
 :root{--gold:#d8b878}
@@ -670,3 +672,22 @@ nav .wrap{position:relative}
 body.pale nav{background:color-mix(in srgb,var(--bg) 85%,transparent)}
 body.pale .logo img{filter:brightness(.42) saturate(2.2)}
 body.pale .logo .wordmark{color:#8a6a2e;border-left-color:#8a6a2e}
+
+/* Phone nav: Buy keeps its own pill beside the scrolling row, so it is never off-screen; Contact lives in the footer there. */
+.nav-buy{display:none}
+@media (max-width:700px){
+  nav .nav-buy-li,nav .nav-contact-li{display:none}
+  .nav-buy{display:flex;align-items:center;flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:var(--accent,var(--fg));color:var(--on-accent);font:500 13px var(--body);text-decoration:none}
+  body.home .nav-buy{background:var(--tula)}
+}
+.nav-buy:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* site-wide Pause motion (footer) and the Mix Map's own pause */
+.motion-toggle{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.motion-toggle:hover{color:var(--fg)}.motion-toggle:focus-visible{outline:2px solid var(--accent,var(--fg));outline-offset:2px}
+.meas.mm{position:relative}
+.mm-pause{position:absolute;top:10px;right:10px;z-index:2;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:500 12px var(--mono);cursor:pointer}
+.mm-pause:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* projector: the way out to the download (released plug-ins only) */
+.proj-get{min-height:42px;padding:0 18px;display:inline-flex;align-items:center;font-size:14px}
+.proj-end{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding-block:40px 56px;border-top:1px solid var(--line);margin-top:48px}
+@media (max-width:700px){.proj-get{display:none}}
