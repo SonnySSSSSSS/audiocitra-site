@@ -312,6 +312,22 @@ footer a:hover{color:var(--fg)}
 .room-strip button::after{content:"";display:block;height:3px;background:rgba(255,255,255,.25)}
 .room-strip button[aria-current=true]{color:var(--fg)}
 .room-strip button[aria-current=true]::after{background:var(--c)}
+.room-strip button[data-status=out]{color:var(--fg)}
+.room-strip button[data-status=out]::after{background:var(--c)}
+.room-strip button[data-status=soon]:not([aria-current=true])::after{background:rgba(255,255,255,.12)}
+/* Hear it: one dry / processed clip per room, in the room's colour */
+.room-hear{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.room-hear:empty{display:none}
+.hear-play{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+.hear-play svg{width:15px;height:15px}
+.room-hear.playing .hear-play{background:var(--c);color:var(--on-accent)}
+.hear-t{font:13px var(--mono);color:var(--mute);min-width:0}
+.hear-t b{font-weight:500;color:var(--fg);margin-right:6px}
+.room-hear .seg button{padding:7px 13px;font-size:12px}
+.room-hear .seg button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--on-accent)}
+.hear-play:focus-visible,.room-hear .seg button:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.room-trust{font:12px/1.6 var(--mono);color:var(--mute);max-width:520px;margin:0}
+.room .room-trust{font-size:12px;color:var(--mute)}
 .room-arrow:focus-visible,.room-strip button:focus-visible,.room-peek:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.rooms.ready .room,.rooms.ready .room.on{transition:none}}
 /* Phone: picture on top, words below, a thin peek of the next room, dots instead of names. */
@@ -581,30 +597,35 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 /* Desktop rooms: the picture sits on the right and fades in from the dark; the words keep their own column on the left,
    never on top of the gear. Phone keeps picture-above, words-below (max-width:700px block above). */
 @media (min-width:701px){
-  .room{background:#000}
-  .room>img,.room .film-halo{left:auto;width:62%;object-position:60% 50%;
-    -webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 38%);mask-image:linear-gradient(90deg,transparent 4%,#000 38%)}
+  /* The copy column's left edge and width; the picture starts after it, so no width puts words on the gear. */
+  .room{background:#000;--copy-l:max(16px,calc((100cqw - 1200px) / 2 + 16px));--copy-w:min(560px,34cqw);--copy-gap:40px}
+  #home{--copy-w:min(620px,38cqw)}
+  .room>img,.room .film-halo{left:calc(var(--copy-l) + var(--copy-w) + var(--copy-gap));width:calc(100% - var(--copy-l) - var(--copy-w) - var(--copy-gap));object-position:60% 50%;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
   .room::after{background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 22%)}
-  .room-copy{max-width:min(560px,34cqw)}
-  #home .room-copy{max-width:min(620px,38cqw)}
-  .room h2{font-size:clamp(52px,6.4cqw,104px)}
+  .room-copy,#home .room-copy{max-width:var(--copy-w)}
+  .room h2{font-size:clamp(52px,6.4cqw,104px);overflow-wrap:anywhere}
 }
+/* Mid widths: no peek (the arrows and strip still step), so the picture keeps a usable width beside the words. */
 @media (min-width:701px) and (max-width:1099px){
-  .room>img,.room .film-halo{width:52%}
-  .room-copy,#home .room-copy{max-width:50cqw;gap:12px;padding-bottom:104px}
-  .room h2{font-size:clamp(44px,7cqw,72px)}
+  .room,#home{--copy-w:44cqw;--copy-gap:24px}
+  :is(.rooms.js,html.js .rooms) .room{right:0}
+  .room-peek{display:none}
+  .room-bar{right:16px}
+  .room-copy{gap:12px;padding-bottom:104px}
+  .room h2{font-size:clamp(44px,6.4cqw,72px)}
   .home-why span{font-size:15px;line-height:1.4}
 }
 /* Phone rooms: the picture keeps its 16:9 shape on top and the words follow it in normal flow, so they can never run up
    over the picture whatever the screen height. The active room sets the stage height; the others stay stacked, hidden. */
 @media (max-width:700px){
-  :is(.rooms.js,html.js .rooms){height:auto;min-height:0}
-  :is(.rooms.js,html.js .rooms) .room{justify-content:flex-start}
-  :is(.rooms.js,html.js .rooms) .room.on{position:relative}
+  :is(.rooms.js,html.js .rooms){height:calc(100svh - var(--nav-h));min-height:480px}
+  :is(.rooms.js,html.js .rooms) .room{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+  .room-bar{left:0;right:0;bottom:0;padding:28px 16px 14px;background:linear-gradient(180deg,transparent,#000 45%)}
   .room>img{position:relative;inset:auto;flex:none;width:calc(100% - 28px);height:auto;aspect-ratio:16/9;
     -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent)}
   .room::after{display:none}
-  .room-copy{padding:6px 16px 104px}
+  .room-copy{padding:6px 16px 112px}
   .room-peek{bottom:auto;height:calc((100cqw - 28px) * 9 / 16)}
 }
 
