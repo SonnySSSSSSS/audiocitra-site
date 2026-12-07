@@ -13,7 +13,8 @@ import subprocess
 REPO = "SonnySSSSSSS/audiocitra-releases"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # release id -> (site page id, display name)
-PRODUCTS = {"spanda": ("spanda", "Spanda"), "akasa": ("akasa", "Ākāśa"), "acfree": ("tula", "Tulā")}
+# Only released plug-ins (owner, 2026-12-07: Tulā first; Spanda and Ākāśa held back).
+PRODUCTS = {"acfree": ("tula", "Tulā")}
 
 
 def gh(*args):

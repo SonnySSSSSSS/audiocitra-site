@@ -1,38 +1,4 @@
 {
- "spanda": {
-  "name": "Spanda",
-  "releases": [
-   {
-    "date": "2026-11-19",
-    "build": 1790,
-    "size": 305057007,
-    "notes": "Internal unit-reference switches no longer appear in the DAW's parameter list."
-   },
-   {
-    "date": "2026-11-19",
-    "build": 1789,
-    "size": 305056699,
-    "notes": "The Neural tone browser is powered by TONE3000, plus everything built since ALPHA n5."
-   },
-   {
-    "date": "2026-10-25",
-    "build": 1605,
-    "size": 233419330,
-    "notes": "Updates now come from the Audio Citra release repository."
-   }
-  ]
- },
- "akasa": {
-  "name": "Ākāśa",
-  "releases": [
-   {
-    "date": "2026-11-05",
-    "build": 319,
-    "size": 31300305,
-    "notes": "Skin polish on all four skins, and a smaller, cleaner build that holds only Akasa's own units."
-   }
-  ]
- },
  "tula": {
   "name": "Tulā",
   "releases": [
