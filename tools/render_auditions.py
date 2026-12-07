@@ -16,7 +16,7 @@ except Exception:
 
 SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
-STEMS = r"D:\AI\Spanda_Audition_Stems"
+STEMS = r"D:\AI\_archive\Spanda_Audition_Stems"
 TMP = os.path.join(HERE, "_tmp")
 AUDIO = os.path.join(os.path.dirname(HERE), "audio")
 TARGET = -16.0
@@ -73,56 +73,36 @@ CLIPS = {
    "Stage A Rectify shape, 10 dB drive, 10 kHz post low-pass, 60 % mix; capture and cab off", None),
  ],
  "Akasa": [
-  # Factory presets (SynthLab akasa-vst/src/Presets.h): a preset resets everything but Input, Mix and Wet out, then sets its values,
-  # which is what render_plugin does (defaults, then these). Titles name the preset as the menu shows it, "Category / Name".
-  ("akasa-1", "Vocal · Halls / Grand Hall", "Vocal - Song (a cappella).wav", 11, 2.5,
-   dict(unit="Megha", megha_program="Grand Hall", mix=25.0, input_db=0.0),
-   "Factory preset Halls / Grand Hall (Megha, Vintage converters on, as the preset leaves them), mix 25 %", None),
-  ("akasa-2", "Drums · Rooms / Studio Room", "Drums - Acoustic (Groove).wav", 11, 2,
-   dict(unit="Megha", megha_program="Studio Room", mix=22.0, input_db=0.0),
-   "Factory preset Rooms / Studio Room (Megha), mix 22 %", CC_BY_DRUMS),
-  ("akasa-3", "Male vocal · Chambers / Velvet Chamber", "Vocal - Male (lead).wav", 11, 2.5,
-   dict(unit="Megha", megha_program="Velvet Chamber", mix=25.0, input_db=0.0),
-   "Factory preset Chambers / Velvet Chamber (Megha), mix 25 %", '"Growing" by mykleanthony (ccmixter.org/files/mykleanthony/29576), CC BY 3.0'),
-  ("akasa-4", "Electric piano · Plates / Deep Sheet", "Keys - Electric Piano.wav", 11, 2.5,
-   dict(unit="Megha", megha_program="Deep Sheet", mix=28.0, input_db=0.0),
-   "Factory preset Plates / Deep Sheet (Megha), mix 28 %", None),
-  ("akasa-5", "Drums · Plates / Steel Sheet", "Drums - Acoustic (Groove).wav", 11, 2,
-   dict(unit="Megha", megha_program="Steel Sheet", mix=20.0, input_db=0.0),
-   "Factory preset Plates / Steel Sheet (Megha), mix 20 %", CC_BY_DRUMS),
-  ("akasa-6", "Synth lead · Creative / Ensemble Echo", "Lead - Synth.wav", 11, 2.5,
-   dict(unit="Megha", megha_program="Ensemble Echo", mix=30.0, input_db=0.0),
-   "Factory preset Creative / Ensemble Echo (Megha), mix 30 %", None),
-  ("akasa-7", "Pad · Halls / Hall (Vayu)", "Pad - Warm.wav", 11, 3,
-   dict(unit="Vayu", vayu_size="Hall", vayu_decay=70.0, vayu_damping=0.0, vayu_color=64.0, vayu_mode="Reverb", vayu_feedback=0.0, vayu_predelay_ms=0.0, mix=35.0, input_db=0.0),
-   "Factory preset Halls / Hall (Vayu): Hall size, decay 70, damping 0, colour 64; mix 35 %", None),
-  ("akasa-8", "Plucked arp · Creative / Slap Echo (Vayu)", "Pluck - Arp.wav", 11, 2.5,
-   dict(unit="Vayu", vayu_size="Large", vayu_decay=30.0, vayu_damping=40.0, vayu_color=64.0, vayu_mode="Reverb + Feedback 1", vayu_feedback=55.0, vayu_predelay_ms=140.0, mix=30.0, input_db=0.0),
-   "Factory preset Creative / Slap Echo (Vayu): Large, decay 30, damping 40, feedback mode 1 at 55, 140 ms pre-delay; mix 30 %", None),
-  ("akasa-9", "Vocal · Creative / Shimmer Hall", "Vocal - Song (a cappella).wav", 11, 3,
-   dict(unit="Megha", megha_program="Grand Hall", shimmer=30.0, shimmer_pitch_st=12.0, megha_rt=130.0, mix=25.0, input_db=0.0),
-   "Factory preset Creative / Shimmer Hall: Megha Grand Hall, decay 130 %, shimmer 30 % at +12 st; mix 25 %", None),
-  # The other units' own program menus (Dvaya's are named presets too); picked by name in the unit.
-  ("akasa-10", "Electronic drums · Guha program Room One", "Drums - Electronic.wav", 11, 2,
-   dict(unit="Guha", guha_program="Room One", mix=25.0, input_db=0.0),
-   "Guha unit, program Room One, mix 25 %", None),
-  ("akasa-11", "Electric piano · Dvaya preset Ensemble + Sheet", "Keys - Electric Piano.wav", 11, 2.5,
-   dict(unit="Dvaya", dvaya_preset="Effects + Reverb: Ensemble + Sheet", mix=35.0, input_db=0.0),
-   "Dvaya unit, preset Effects + Reverb: Ensemble + Sheet, mix 35 %", None),
-  ("akasa-12", "Electronic drums · Valuka program Gate Snap 150 ms", "Drums - Electronic.wav", 11, 1.5,
-   dict(unit="Valuka", valuka_program="Gate Snap 150 ms", mix=30.0, input_db=0.0),
-   "Valuka unit, program Gate Snap 150 ms, mix 30 %", None),
-  ("akasa-13", "Vocal · Adi program Mid Mellow 1.4 s", "Vocal - Female (dry).wav", 11, 2.5,
-   dict(unit="Adi", adi_program="Mid Mellow 1.4 s", mix=25.0, input_db=0.0),
-   "Adi unit, program Mid Mellow 1.4 s, mix 25 %", None),
+  # Factory presets of the clean build (akasa-clean src/Presets.h), set through the plug-in's own saved state: preset_state() below
+  # gives every parameter the value the editor's preset load gives it (akasa-clean web/out/akasa_presets.json, web/build.sh --dump;
+  # null-tested against the plug-in). Mix is the clip's own; Input stays at its default, as a preset leaves it.
+  ("akasa-1", "Vocal · Halls / Vintage Hall (Megha)", "Vocal - Song (a cappella).wav", 11, 2.5,
+   dict(preset="Halls / Vintage Hall (Megha)", mix=25.0), "Factory preset Halls / Vintage Hall (Megha), mix 25 %", None),
+  ("akasa-2", "Drums · Rooms / 80s Live Room (Guha)", "Drums - Acoustic (Groove).wav", 11, 2,
+   dict(preset="Rooms / 80s Live Room (Guha)", mix=22.0), "Factory preset Rooms / 80s Live Room (Guha), mix 22 %", CC_BY_DRUMS),
+  ("akasa-3", "Male vocal · Plates / Velvet Vocal Plate (Megha)", "Vocal - Male (lead).wav", 11, 2.5,
+   dict(preset="Plates / Velvet Vocal Plate (Megha)", mix=25.0), "Factory preset Plates / Velvet Vocal Plate (Megha), mix 25 %",
+   '"Growing" by mykleanthony (ccmixter.org/files/mykleanthony/29576), CC BY 3.0'),
+  ("akasa-4", "Electric piano · Plates / Mid Bark Plate (Dvaya)", "Keys - Electric Piano.wav", 11, 2.5,
+   dict(preset="Plates / Mid Bark Plate (Dvaya)", mix=28.0), "Factory preset Plates / Mid Bark Plate (Dvaya), mix 28 %", None),
+  ("akasa-5", "Electronic drums · Rooms / 12-Bit Drum Box (Adi)", "Drums - Electronic.wav", 11, 1.5,
+   dict(preset="Rooms / 12-Bit Drum Box (Adi)", mix=25.0), "Factory preset Rooms / 12-Bit Drum Box (Adi), mix 25 %", None),
+  ("akasa-6", "Synth lead · Creative / Classic Spring (Kundala)", "Lead - Synth.wav", 11, 2.5,
+   dict(preset="Creative / Classic Spring (Kundala)", mix=30.0), "Factory preset Creative / Classic Spring (Kundala), mix 30 %", None),
+  ("akasa-7", "Pad · Creative / Synth Wash (Vayu)", "Pad - Warm.wav", 11, 3,
+   dict(preset="Creative / Synth Wash (Vayu)", mix=35.0), "Factory preset Creative / Synth Wash (Vayu), mix 35 %", None),
+  ("akasa-8", "Plucked arp · Creative / Shimmer Halo (Valuka)", "Pluck - Arp.wav", 11, 3,
+   dict(preset="Creative / Shimmer Halo (Valuka)", mix=30.0), "Factory preset Creative / Shimmer Halo (Valuka), mix 30 %", None),
+  ("akasa-9", "Vocal · Halls / Smooth Hall (Mridu)", "Vocal - Female (dry).wav", 11, 3,
+   dict(preset="Halls / Smooth Hall (Mridu)", mix=25.0), "Factory preset Halls / Smooth Hall (Mridu), mix 25 %", None),
+  ("akasa-10", "Drums · Layered / 80s Slam Into Plate", "Drums - Acoustic (Groove).wav", 11, 2,
+   dict(preset="Layered / 80s Slam Into Plate", mix=22.0), "Factory preset Layered / 80s Slam Into Plate (three slots), mix 22 %", CC_BY_DRUMS),
  ],
  "Shunya": [
-  ("shunya-1", "Vocal · Mandapa", "Vocal - Female (dry).wav", 11, 2.5,
-   dict(unit="Mandapa", pre_delay_ms=20.0, low_cut_hz=120.0, mix=25.0, input_db=0.0),
-   "Mandapa unit, short hall (1.6 s), 20 ms pre-delay, 120 Hz low cut, 25 % mix", None),
-  ("shunya-2", "Electric piano · Vistara plate", "Keys - Electric Piano.wav", 11, 2.5,
-   dict(unit="Vistara", vistara_algorithm="Plate", mix=25.0, input_db=0.0),
-   "Vistara unit, Plate algorithm, default time, 25 % mix", None),
+  ("shunya-1", "Vocal · Halls / Short Hall (Mandapa)", "Vocal - Female (dry).wav", 11, 2.5,
+   dict(preset="Halls / Short Hall (Mandapa)", mix=25.0), "Factory preset Halls / Short Hall (Mandapa), mix 25 %", None),
+  ("shunya-2", "Electric piano · Plates / Classic Plate (Vistara)", "Keys - Electric Piano.wav", 11, 2.5,
+   dict(preset="Plates / Classic Plate (Vistara)", mix=25.0), "Factory preset Plates / Classic Plate (Vistara), mix 25 %", None),
  ],
  # Lahari: unit and program as the menus name them; Mix set, every other control at default
  "Lahari": [
@@ -145,13 +125,26 @@ CLIPS = {
 # Clip id -> the measurement plot it sits next to on the page (proof cards).
 PLOTS = {
  # only where the plot was measured on exactly the clip's program
- "akasa-1": "img/meas/akasa_megha_decay_per_octave.png",
+ # (Ākāśa's plots are redrawn from the clean build by make_meas.py; none is linked to a clip until one is measured on its preset)
 }
 
 
 def load_plugin_inner(name):
     from pedalboard import load_plugin
     return load_plugin(f"E:/VST3/{name}.vst3/Contents/x86_64-win/{name}.vst3")
+
+
+AKASA_WEB = "D:/AI/akasa-clean/web"
+
+
+def preset_state(p, name, preset, mix):
+    """The plug-in's saved state with a factory preset applied as its editor applies it, and Mix set (Akasa, Shunya)."""
+    sys.path.insert(0, os.path.join(AKASA_WEB, "tools"))
+    import juce_state as js
+    d = json.load(open(os.path.join(AKASA_WEB, "out", f"{name.lower()}_presets.json"), encoding="utf-8"))
+    v = dict(next(b for b in d["bank"] if b["name"] == preset)["values"]); v["mix"] = float(mix)
+    props = {k: d["units"][int(v[u])] for k, u in (("earlyUnitId", "e_unit"), ("midUnitId", "m_unit"), ("unitId", "unit"))}
+    return js.with_xml(p.raw_state, js.set_values(js.state_xml(p.raw_state), v, props))
 
 
 def pick_window(x, secs):
@@ -175,12 +168,18 @@ def render_plugin(name, smoke):
     if smoke: return
     os.makedirs(TMP, exist_ok=True)
     defaults = {k: v.raw_value for k, v in p.parameters.items()}
+    fresh = p.raw_state
     for cid, title, stem, secs, tail, settings, summary, credit in CLIPS[name]:
-        for k, v in defaults.items():
-            try: p.parameters[k].raw_value = v
-            except Exception: pass
-        for k, v in settings.items():
-            setattr(p, k, v)
+        if "preset" in settings:          # Akasa, Shunya: the preset through the saved state, then a warm-up so every engine is built
+            p.raw_state = fresh
+            p.raw_state = preset_state(p, name, settings["preset"], settings["mix"])
+            p.process(noise, SR, reset=True)
+        else:
+            for k, v in defaults.items():
+                try: p.parameters[k].raw_value = v
+                except Exception: pass
+            for k, v in settings.items():
+                setattr(p, k, v)
         x, sr = sf.read(os.path.join(STEMS, stem), dtype="float32", always_2d=True)
         assert sr == SR
         x = x.T
@@ -193,6 +192,9 @@ def render_plugin(name, smoke):
         wet = p.process(seg, SR, reset=True)[:, pre:]
         dry = seg[:, pre:]
         assert np.all(np.isfinite(wet))
+        # a pass-through (an ended trial, a setting that did not take) passes the smoke test: the wet render must differ from the dry
+        res = 10 * np.log10(np.mean((wet - dry) ** 2) / max(np.mean(dry ** 2), 1e-20))
+        assert res > -30, f"{cid}: the render is the dry input ({res:.1f} dB residual)"
         sf.write(os.path.join(TMP, f"{cid}-dry.wav"), dry.T, SR, subtype="FLOAT")
         sf.write(os.path.join(TMP, f"{cid}-wet.wav"), wet.T, SR, subtype="FLOAT")
         print(cid, "rendered, start", round(s / SR, 1), "s, raw wet peak", float(np.abs(wet).max()), flush=True)

@@ -25,16 +25,7 @@ SEL = {
   ('agni_harmonic_spectra', 'Harmonics', 'Odd harmonics from the symmetric shapes, even and odd from Tube and Germanium.', 'Drive +12 dB · 1 kHz at −6 dBFS'),
   ('agni_aliasing_1x_vs_8x', 'Oversampling', 'The worst alias falls from −24 dBFS at 1x to −82 dBFS at 8x.', 'Hard shape, drive +24 dB · 7 kHz tone at −6 dBFS'),
  ],
- 'akasa': [
-  ('akasa_rt60_per_octave', 'Six units, six decays', 'Reverb time per octave for every unit, measured.', 'Default programs · T20 per octave'),
-  ('akasa_wet_response_per_unit', 'Each unit\u2019s colour', 'The wet spectrum of all six units.', 'Default programs · 1/3-octave smoothed'),
-  ('akasa_megha_decay_per_octave', 'Megha: decay per octave', 'The highs die away faster than the lows, as in a real hall. With the default Vintage converters, quiet tails end at the 16-bit floor, as the original does.', 'Grand Hall, defaults · −6 dBFS impulse'),
- ],
- 'shunya': [
-  ('shunya_rt60_per_octave', 'Reverb time per octave', 'Every unit\u2019s decay across the spectrum.', 'Default programs · T20 per octave'),
-  ('shunya_wet_response_per_unit', 'Wet response per unit', 'No tone stage of its own: what you see is each space\u2019s air, its highs fading like a real room.', 'Default programs · 1/3-octave smoothed'),
-  ('shunya_kosha_decay_per_octave', 'Kosha: decay per octave', 'A smooth, even decay in every band.', 'Hall B, defaults'),
- ],
+ # Ākāśa and Shunya are drawn from the clean build by tools/make_reverb_plots.py: their meas.json entries are kept as they are
 }
 out = {}
 for plug, items in SEL.items():
@@ -45,6 +36,7 @@ for plug, items in SEL.items():
         Image.open(os.path.join(d, name + '.png')).save(os.path.join(d, name + '.webp'), 'WEBP', lossless=True)  # the site serves the WebP
         out[plug].append({'src': 'img/meas/%s.webp' % name, 'title': title, 'caption': cap, 'settings': settings})
 # Tulā's plots come from AudioCitraFree/tools/meas/tula_meas.py and tula_charts.py and are already in img/meas: keep them
-out['tula'] = json.load(open(os.path.join(W, 'meas.json'), encoding='utf-8')).get('tula', [])
+keep = json.load(open(os.path.join(W, 'meas.json'), encoding='utf-8'))
+for k in ('tula', 'akasa', 'shunya'): out[k] = keep.get(k, [])
 json.dump(out, open(os.path.join(W, 'meas.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('ok', sum(len(v) for v in out.values()))
