@@ -18,7 +18,7 @@
   // the reel
   const reel = document.createElement("nav"); reel.className = "reel"; reel.setAttribute("aria-label", "Sections");
   reel.innerHTML = `<div class="wrap"><ol>${items.map(it => `<li><a class="slide" href="#${it.id}" data-i="${it.i}">
-    <span class="slide-n">${String(it.i + 1).padStart(2, "0")}</span><span class="slide-name">${it.name}</span></a></li>`).join("")}</ol></div>`;
+    <span class="slide-n">${String(it.i + 1).padStart(2, "0")}</span><span class="slide-name">${it.name.replace("Walkthrough", "Walk&shy;through")}</span></a></li>`).join("")}</ol></div>`;
   stageWrap.after(reel);
 
   // the screen

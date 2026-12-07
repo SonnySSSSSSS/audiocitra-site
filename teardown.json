@@ -146,15 +146,15 @@
     "name": "Engine B",
     "draw": "shape2",
     "head": "The same ten shapes, picked independently",
-    "body": "Engine B has the same ten shapes as Engine A, with its own selector and controls. A couple of my favourite details: Diode bends harder on one side than the other, and Rectify slides from half-wave to full-wave as you raise Bias.",
+    "body": "Engine B has the same ten shapes as Engine A, with its own selector and controls. A couple of my favourite details: Diode bends harder on one side than the other, and Rectify slides from half-wave to full-wave as you raise Bias. And each engine has its own Lab: a second shape, a curve you draw yourself, or circuit parts swapped in.",
     "spec": "Same 10 shapes · own controls"
    },
    {
     "name": "Routing",
     "draw": "routing",
-    "head": "Five ways to wire them",
-    "body": "Serial, Parallel, Stereo (A left, B right), Mid/Side (A mid, B side) or Band Split (A low, B high), with a feedback loop wrapped around the pair.",
-    "spec": "5 routings · feedback"
+    "head": "Six ways to wire them",
+    "body": "Serial, Parallel, Stereo (A left, B right), Mid/Side (A mid, B side), Band Split (A low, B high) or Transient (A on the pick attack, B on the sustain), with a feedback loop wrapped around the pair.",
+    "spec": "6 routings · feedback"
    },
    {
     "name": "Oversampling",
@@ -171,7 +171,7 @@
     "name": "Capture",
     "draw": "capture",
     "head": "A capture after the engines",
-    "body": "Load a neural capture (.nam) of an amp or pedal after the two engines, with a gate and a tight, mid or bright voicing in front of it.",
+    "body": "Load a neural capture (.nam) of an amp or pedal after the two engines, with a gate and Tight, Mid and Bright controls in front of it.",
     "spec": "Capture slot · amp front end"
    },
    {
