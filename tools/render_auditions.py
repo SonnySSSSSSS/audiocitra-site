@@ -21,6 +21,12 @@ TMP = os.path.join(HERE, "_tmp")
 AUDIO = os.path.join(os.path.dirname(HERE), "audio")
 TARGET = -16.0
 TP_CAP = -1.0
+PACKS = "F:/Samples/Samples/packs/"
+# sources outside STEMS (the owner's Splice packs, lossless; the same files as the try-it guitar samples, make_tryit_samples.py)
+STEM_PATHS = {
+ "Guitar - Chords.wav": PACKS + "Universal Pop and Vocals/Audentity_Records_-_Universal_Pop_&_Vocals_repack/loops/Instrumental_Loops/guitar_loops/AU_UPV_Answer_Guitar_Loop_98_Gmaj_Dry.wav",
+ "Guitar - Line.wav": PACKS + "Guitar Addict/Guitar_Addict_-_Zenhiser/GUITARADDICT_-_Guitar_Lines_-_Dry/058_Guitar_Line__Dry__Amajor_128bpm_-_GUITARADDICT_Zenhiser.wav",
+}
 CC_BY_DRUMS = ('"Chill Groove Multitrack Drums" by boxboy333 (ccmixter.org/files/boxboy333/41488), CC BY 3.0')
 
 # id, title, stem, clip length s, tail s, settings, summary, credit
@@ -62,15 +68,22 @@ CLIPS = {
    "Ladder filter, LP 24, 350 Hz cutoff, resonance 95, +6 dB drive, envelope 40 with 220 ms decay, chorus and delay off", None),
  ],
  "Agni": [
+  # Agni's current build (Transient routing, the Lab) is not installed yet: AUDITION_VST_AGNI points at a VST3 built from Agni main.
+  ("agni-4", "Guitar · Overdrive pedal", "Guitar - Chords.wav", 9, 0,
+   dict(a_on=True, a_pedal_model="Overdrive", a_pedal_drive=6.5, a_pedal_tone=6.0, a_pedal_level=5.0, b_on=False, nam_on=False, cab_on=False, mix=100.0),
+   "Engine A as the Overdrive pedal, Drive 6.5, Tone 6, Level 5; Engine B, capture and cab off", None),
+  ("agni-5", "Guitar · Transient routing", "Guitar - Line.wav", 8, 0,
+   dict(a_on=True, a_shape="Hard", a_drive_db=20.0, b_on=True, b_shape="Tube", b_drive_db=10.0, routing="Transient", nam_on=False, cab_on=False, mix=100.0),
+   "Transient routing: Engine A Hard at 20 dB drive on the pick attack, Engine B Tube at 10 dB on the sustain; capture and cab off", None),
   ("agni-1", "Bass · Tube", "Bass - Saw.wav", 12, 0,
    dict(a_on=True, a_shape="Tube", a_drive_db=18.0, a_post_lp_hz=9000.0, b_on=False, nam_on=False, cab_on=False, mix=100.0),
-   "Stage A Tube shape, 18 dB drive, 9 kHz post low-pass, 100 % wet; capture and cab off", None),
+   "Engine A Tube shape, 18 dB drive, 9 kHz post low-pass; Engine B, capture and cab off", None),
   ("agni-2", "Drums · Germanium", "Drums - Electronic.wav", 12, 0,
    dict(a_on=True, a_shape="Germanium", a_drive_db=14.0, a_post_lp_hz=12000.0, b_on=False, nam_on=False, cab_on=False, mix=65.0),
-   "Stage A Germanium shape, 14 dB drive, 12 kHz post low-pass, 65 % mix (parallel); capture and cab off", None),
+   "Engine A Germanium shape, 14 dB drive, 12 kHz post low-pass, Mix 65 % (parallel); Engine B, capture and cab off", None),
   ("agni-3", "Synth lead · Rectify", "Lead - Synth.wav", 12, 0,
    dict(a_on=True, a_shape="Rectify", a_drive_db=10.0, a_post_lp_hz=10000.0, b_on=False, nam_on=False, cab_on=False, mix=60.0),
-   "Stage A Rectify shape, 10 dB drive, 10 kHz post low-pass, 60 % mix; capture and cab off", None),
+   "Engine A Rectify shape, 10 dB drive, 10 kHz post low-pass, Mix 60 % (parallel); Engine B, capture and cab off", None),
  ],
  "Akasa": [
   # Factory presets of the clean build (akasa-clean src/Presets.h), set through the plug-in's own saved state: preset_state() below
@@ -132,7 +145,8 @@ PLOTS = {
 
 def load_plugin_inner(name):
     from pedalboard import load_plugin
-    return load_plugin(f"E:/VST3/{name}.vst3/Contents/x86_64-win/{name}.vst3")
+    alt = os.environ.get(f"AUDITION_VST_{name.upper()}")   # a build not yet installed (say so in the report)
+    return load_plugin(alt or f"E:/VST3/{name}.vst3/Contents/x86_64-win/{name}.vst3")
 
 
 AKASA_WEB = "D:/AI/akasa-clean/web"
@@ -181,9 +195,14 @@ def render_plugin(name, smoke):
                 except Exception: pass
             for k, v in settings.items():
                 setattr(p, k, v)
-        x, sr = sf.read(os.path.join(STEMS, stem), dtype="float32", always_2d=True)
-        assert sr == SR
+        x, sr = sf.read(STEM_PATHS.get(stem, os.path.join(STEMS, stem)), dtype="float32", always_2d=True)
         x = x.T
+        if sr != SR:
+            from math import gcd
+            from scipy.signal import resample_poly
+            g = gcd(SR, sr); x = resample_poly(x, SR // g, sr // g, axis=1).astype(np.float32)
+        if x.shape[1] < (secs + 2) * SR:   # a short loop: played twice, so there is a pre-roll
+            x = np.concatenate([x, x], axis=1)
         s = pick_window(x, secs); pre = min(2 * SR, s)
         n = int(secs * SR)
         seg = x[:, s - pre: s + n].copy()

@@ -65,7 +65,7 @@
     if (id) document.querySelectorAll(`a[href="#${id}"]`).forEach(a => { a.hidden = true; });
   };
   // data files carry a version so a deploy never meets a cached copy: bump DATA_V when any JSON changes
-  const DATA_V = "data4";
+  const DATA_V = "data6";
   const getJson = async url => { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "v=" + DATA_V); if (!r.ok) throw new Error(r.status); return r.json(); };
 
   // Pressed-button groups (parts, skins, dry/processed, part families): one Tab stop per group, the pressed button,
@@ -334,7 +334,8 @@
     };
     const tick = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
     // On a projector page the teardown sits on the screen, not in the scroll: it opens exploded and the list steps it.
-    if (el.closest(".proj-pane")) {
+    // decided from the page, not from .proj-pane: teardown.json can arrive before projector.js has moved the section
+    if (el.closest(".proj-pane") || (document.body.classList.contains("projector") && el.closest("main > [id]"))) {
       stack.style.setProperty("--e", "1"); lastE = "1";
       new ResizeObserver(measure).observe(stage); measure(); show(0);
       btns.forEach((b, i) => b.addEventListener("click", () => show(i)));
