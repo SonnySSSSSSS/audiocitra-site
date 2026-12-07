@@ -125,7 +125,8 @@ CLIPS = {
 # Clip id -> the measurement plot it sits next to on the page (proof cards).
 PLOTS = {
  # only where the plot was measured on exactly the clip's program
- # (Ākāśa's plots are redrawn from the clean build by make_meas.py; none is linked to a clip until one is measured on its preset)
+ # make_reverb_plots.py measures Megha on Halls / Vintage Hall (Megha), the preset of akasa-1
+ "akasa-1": "img/meas/akasa_megha_decay_per_octave.webp",
 }
 
 

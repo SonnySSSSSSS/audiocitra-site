@@ -1,4 +1,5 @@
 404.html
+about.html
 agni.html
 akasa.html
 audio/agni-1-dry.mp3
@@ -9,8 +10,24 @@ audio/agni-3-dry.mp3
 audio/agni-3-wet.mp3
 audio/akasa-1-dry.mp3
 audio/akasa-1-wet.mp3
+audio/akasa-10-dry.mp3
+audio/akasa-10-wet.mp3
 audio/akasa-2-dry.mp3
 audio/akasa-2-wet.mp3
+audio/akasa-3-dry.mp3
+audio/akasa-3-wet.mp3
+audio/akasa-4-dry.mp3
+audio/akasa-4-wet.mp3
+audio/akasa-5-dry.mp3
+audio/akasa-5-wet.mp3
+audio/akasa-6-dry.mp3
+audio/akasa-6-wet.mp3
+audio/akasa-7-dry.mp3
+audio/akasa-7-wet.mp3
+audio/akasa-8-dry.mp3
+audio/akasa-8-wet.mp3
+audio/akasa-9-dry.mp3
+audio/akasa-9-wet.mp3
 audio/clips.json
 audio/galana-1-dry.mp3
 audio/galana-1-wet.mp3
@@ -18,6 +35,18 @@ audio/galana-2-dry.mp3
 audio/galana-2-wet.mp3
 audio/galana-3-dry.mp3
 audio/galana-3-wet.mp3
+audio/lahari-1-dry.mp3
+audio/lahari-1-wet.mp3
+audio/lahari-2-dry.mp3
+audio/lahari-2-wet.mp3
+audio/lahari-3-dry.mp3
+audio/lahari-3-wet.mp3
+audio/lahari-4-dry.mp3
+audio/lahari-4-wet.mp3
+audio/lahari-5-dry.mp3
+audio/lahari-5-wet.mp3
+audio/lahari-6-dry.mp3
+audio/lahari-6-wet.mp3
 audio/shunya-1-dry.mp3
 audio/shunya-1-wet.mp3
 audio/shunya-2-dry.mp3
@@ -28,222 +57,330 @@ audio/spanda-2-dry.mp3
 audio/spanda-2-wet.mp3
 audio/spanda-3-dry.mp3
 audio/spanda-3-wet.mp3
+bgvideo.js
 buy.html
 changes.html
 contact.html
 credits.html
+film.js
 galana.html
-img/agni-engine.jpg
+hero3d.js
+heroseq.js
+img/agni-engine.webp
 img/agni-hero.jpg
-img/agni-master.jpg
+img/agni-hero.webp
+img/agni-master.webp
 img/akasa-oxblood-hero.jpg
-img/aroll-noir-detail.jpg
-img/aroll-noir-hero.jpg
-img/aroll-noir-right.jpg
-img/avatar/welcome.webp
-img/con-cin.jpg
-img/con-clr.jpg
-img/con-noir-fan.jpg
-img/con-noir-hero.jpg
-img/con-noir-right.jpg
-img/con-noir.jpg
-img/dyn-cin.jpg
-img/dyn-clr.jpg
+img/akasa-oxblood-hero.webp
+img/aroll-noir-detail.webp
+img/aroll-noir-hero.webp
+img/aroll-noir-right.webp
+img/con-cin.webp
+img/con-clr.webp
+img/con-noir-fan.webp
+img/con-noir-hero.webp
+img/con-noir-right.webp
+img/con-noir.webp
+img/dyn-cin.webp
+img/dyn-clr.webp
 img/dyn-noir-hero.jpg
-img/dyn-noir-right.jpg
-img/dyn-noir-scope.jpg
-img/dyn-noir.jpg
-img/eq-cin.jpg
-img/eq-clr.jpg
-img/eq-noir-detail.jpg
-img/eq-noir-hero.jpg
-img/eq-noir-right.jpg
-img/eq-noir.jpg
-img/fin-cin.jpg
-img/fin-clr.jpg
-img/fin-noir.jpg
-img/galana-crt.jpg
+img/dyn-noir-hero.webp
+img/dyn-noir-right.webp
+img/dyn-noir-scope.webp
+img/dyn-noir.webp
+img/eq-cin.webp
+img/eq-clr.webp
+img/eq-noir-detail.webp
+img/eq-noir-hero.webp
+img/eq-noir-right.webp
+img/eq-noir.webp
+img/favicon.png
+img/fin-cin.webp
+img/fin-clr.webp
+img/fin-noir.webp
+img/galana-crt.webp
 img/galana-hero.jpg
-img/galana-knobs.jpg
+img/galana-hero.webp
+img/galana-knobs.webp
 img/lahari-hero-hw.jpg
-img/lahari-hero-pedal.jpg
-img/lim-cin.jpg
-img/lim-clr.jpg
+img/lahari-hero-hw.webp
+img/lahari-hero-pedal.webp
+img/lim-cin.webp
+img/lim-clr.webp
 img/lim-noir-hero.jpg
-img/lim-noir-right.jpg
-img/lim-noir-vfd.jpg
-img/lim-noir.jpg
-img/logos-noir-detail.jpg
-img/logos-noir-hero.jpg
-img/logos-noir-right.jpg
-img/lys-noir-detail.jpg
-img/lys-noir-hero.jpg
-img/lys-noir-right.jpg
-img/meas/agni_aliasing_1x_vs_8x.png
-img/meas/agni_harmonic_spectra.png
-img/meas/agni_transfer_curves.png
-img/meas/akasa_megha_decay_per_octave.png
-img/meas/akasa_rt60_per_octave.png
-img/meas/akasa_wet_response_per_unit.png
-img/meas/galana_comb_plus.png
-img/meas/galana_filter_bp24_cutoff.png
-img/meas/galana_filter_hp24_cutoff.png
-img/meas/galana_filter_lp24_cutoff.png
-img/meas/galana_filter_lp24_resonance.png
-img/meas/galana_filter_types_compared.png
-img/meas/shunya_kosha_decay_per_octave.png
-img/meas/shunya_rt60_per_octave.png
-img/meas/shunya_wet_response_per_unit.png
-img/meas/spanda_dynamics_static_curve.png
-img/meas/spanda_dynamics_step_response.png
-img/meas/spanda_eq_curves.png
-img/meas/spanda_eq_q_family.png
-img/meas/spanda_finisher_logos_harmonics.png
-img/meas/spanda_limiter_true_peak.png
-img/meas/tula_pan_laws.png
-img/meas/tula_auto_gain.png
-img/meas/tula_cpu.png
-img/meas/tula_gain.png
-img/meas/tula_lift.png
-img/meas/tula_listen.png
-img/meas/tula_mono_below.png
-img/meas/tula_pan_shapes.png
-img/meas/tula_switching.png
-img/meas/tula_transparent.png
-img/meas/tula_width.png
-img/neu-cin.jpg
-img/neu-clr.jpg
-img/neu-noir-detail.jpg
-img/neu-noir-hero.jpg
-img/neu-noir-right.jpg
-img/neu-noir.jpg
-img/parts/comp_colour_0.jpg
-img/parts/comp_colour_1.jpg
-img/parts/comp_colour_2.jpg
-img/parts/comp_colour_3.jpg
-img/parts/comp_colour_4.jpg
-img/parts/comp_colour_5.jpg
-img/parts/comp_colour_6.jpg
-img/parts/comp_colour_7.jpg
-img/parts/comp_curve_0.jpg
-img/parts/comp_curve_1.jpg
-img/parts/comp_curve_2.jpg
-img/parts/comp_curve_3.jpg
-img/parts/comp_curve_4.jpg
-img/parts/comp_curve_5.jpg
-img/parts/comp_curve_6.jpg
-img/parts/comp_driver_0.jpg
-img/parts/comp_driver_1.jpg
-img/parts/comp_driver_2.jpg
-img/parts/comp_driver_3.jpg
-img/parts/comp_grab_0.jpg
-img/parts/comp_grab_1.jpg
-img/parts/comp_grab_2.jpg
-img/parts/comp_grab_3.jpg
-img/parts/comp_grab_4.jpg
-img/parts/comp_letgo_0.jpg
-img/parts/comp_letgo_1.jpg
-img/parts/comp_letgo_2.jpg
-img/parts/comp_letgo_3.jpg
-img/parts/comp_letgo_4.jpg
-img/parts/comp_place_0.jpg
-img/parts/comp_place_1.jpg
-img/parts/comp_sense_0.jpg
-img/parts/comp_sense_1.jpg
-img/parts/comp_sense_2.jpg
-img/parts/comp_sense_3.jpg
-img/parts/eq_high_0.jpg
-img/parts/eq_high_1.jpg
-img/parts/eq_high_2.jpg
-img/parts/eq_high_3.jpg
-img/parts/eq_high_4.jpg
-img/parts/eq_high_5.jpg
-img/parts/eq_highmid_0.jpg
-img/parts/eq_highmid_1.jpg
-img/parts/eq_highmid_2.jpg
-img/parts/eq_highmid_3.jpg
-img/parts/eq_highmid_4.jpg
-img/parts/eq_highmid_5.jpg
-img/parts/eq_highmid_6.jpg
-img/parts/eq_low_0.jpg
-img/parts/eq_low_1.jpg
-img/parts/eq_low_2.jpg
-img/parts/eq_low_3.jpg
-img/parts/eq_low_4.jpg
-img/parts/eq_low_5.jpg
-img/parts/eq_lowmid_0.jpg
-img/parts/eq_lowmid_1.jpg
-img/parts/eq_lowmid_2.jpg
-img/parts/eq_lowmid_3.jpg
-img/parts/eq_lowmid_4.jpg
-img/parts/eq_lowmid_5.jpg
-img/parts/eq_lowmid_6.jpg
-img/rail-cin.jpg
-img/rail-clr.jpg
-img/rail-noir-detail.jpg
-img/rail-noir-hero.jpg
-img/rail-noir-right.jpg
-img/rail-noir.jpg
-img/shunya-crt.jpg
+img/lim-noir-hero.webp
+img/lim-noir-right.webp
+img/lim-noir-vfd.webp
+img/lim-noir.webp
+img/logo-lotus.webp
+img/logos-noir-detail.webp
+img/logos-noir-hero.webp
+img/logos-noir-right.webp
+img/lys-noir-detail.webp
+img/lys-noir-hero.webp
+img/lys-noir-right.webp
+img/meas/agni_aliasing_1x_vs_8x.webp
+img/meas/agni_cab_bg.mp4
+img/meas/agni_cab_bg.webp
+img/meas/agni_engines_bg.mp4
+img/meas/agni_engines_bg.webp
+img/meas/agni_harmonic_spectra.webp
+img/meas/agni_routing_bg.mp4
+img/meas/agni_routing_bg.webp
+img/meas/agni_transfer_curves.webp
+img/meas/akasa_gain_bg.mp4
+img/meas/akasa_gain_bg.webp
+img/meas/akasa_megha_decay_per_octave.webp
+img/meas/akasa_rooms_bg.mp4
+img/meas/akasa_rooms_bg.webp
+img/meas/akasa_rt60_per_octave.webp
+img/meas/akasa_wet_response_per_unit.webp
+img/meas/galana_comb_plus.webp
+img/meas/galana_filter_bp24_cutoff.webp
+img/meas/galana_filter_hp24_cutoff.webp
+img/meas/galana_filter_lp24_cutoff.webp
+img/meas/galana_filter_lp24_resonance.webp
+img/meas/galana_filter_types_compared.webp
+img/meas/galana_movement_bg.mp4
+img/meas/galana_movement_bg.webp
+img/meas/galana_orders_bg.mp4
+img/meas/galana_orders_bg.webp
+img/meas/galana_types_bg.mp4
+img/meas/galana_types_bg.webp
+img/meas/lahari_chakra_bg.mp4
+img/meas/lahari_chakra_bg.webp
+img/meas/lahari_controls_bg.mp4
+img/meas/lahari_controls_bg.webp
+img/meas/lahari_sweeps.webp
+img/meas/lahari_units_bg.mp4
+img/meas/lahari_units_bg.webp
+img/meas/lahari_units_pitch.webp
+img/meas/shunya_gain_bg.mp4
+img/meas/shunya_gain_bg.webp
+img/meas/shunya_rooms_bg.mp4
+img/meas/shunya_rooms_bg.webp
+img/meas/shunya_rt60_per_octave.webp
+img/meas/shunya_vistara_decay_per_octave.webp
+img/meas/shunya_wet_response_per_unit.webp
+img/meas/spanda_captures_bg.mp4
+img/meas/spanda_captures_bg.webp
+img/meas/spanda_dynamics_static_curve.webp
+img/meas/spanda_dynamics_step_response.webp
+img/meas/spanda_eq_curves.webp
+img/meas/spanda_eq_q_family.webp
+img/meas/spanda_finisher_logos_harmonics.webp
+img/meas/spanda_limiter_true_peak.webp
+img/meas/spanda_modules_bg.mp4
+img/meas/spanda_modules_bg.webp
+img/meas/spanda_parts_bg.mp4
+img/meas/spanda_parts_bg.webp
+img/meas/tula_align.webp
+img/meas/tula_auto_gain.webp
+img/meas/tula_cpu.webp
+img/meas/tula_gain.webp
+img/meas/tula_lift.webp
+img/meas/tula_listen.webp
+img/meas/tula_listenall_bg.mp4
+img/meas/tula_listenall_bg.webp
+img/meas/tula_mixmap.mp4
+img/meas/tula_mixmap.webp
+img/meas/tula_mixmap_hero.mp4
+img/meas/tula_mixmap_hero.webp
+img/meas/tula_mono_below.webp
+img/meas/tula_pan_laws.webp
+img/meas/tula_pan_shapes.webp
+img/meas/tula_phase_bg.mp4
+img/meas/tula_phase_bg.webp
+img/meas/tula_switching.webp
+img/meas/tula_transparent.webp
+img/meas/tula_width.webp
+img/nav-moon-l.svg
+img/nav-moon-r.svg
+img/neu-cin.webp
+img/neu-clr.webp
+img/neu-noir-detail.webp
+img/neu-noir-hero.webp
+img/neu-noir-right.webp
+img/neu-noir.webp
+img/parts/comp_colour_0.webp
+img/parts/comp_colour_1.webp
+img/parts/comp_colour_10.webp
+img/parts/comp_colour_2.webp
+img/parts/comp_colour_3.webp
+img/parts/comp_colour_4.webp
+img/parts/comp_colour_5.webp
+img/parts/comp_colour_6.webp
+img/parts/comp_colour_7.webp
+img/parts/comp_colour_8.webp
+img/parts/comp_colour_9.webp
+img/parts/comp_curve_0.webp
+img/parts/comp_curve_1.webp
+img/parts/comp_curve_2.webp
+img/parts/comp_curve_3.webp
+img/parts/comp_curve_4.webp
+img/parts/comp_curve_5.webp
+img/parts/comp_curve_6.webp
+img/parts/comp_curve_7.webp
+img/parts/comp_curve_8.webp
+img/parts/comp_driver_0.webp
+img/parts/comp_driver_1.webp
+img/parts/comp_driver_2.webp
+img/parts/comp_driver_3.webp
+img/parts/comp_grab_0.webp
+img/parts/comp_grab_1.webp
+img/parts/comp_grab_2.webp
+img/parts/comp_grab_3.webp
+img/parts/comp_grab_4.webp
+img/parts/comp_grab_5.webp
+img/parts/comp_letgo_0.webp
+img/parts/comp_letgo_1.webp
+img/parts/comp_letgo_2.webp
+img/parts/comp_letgo_3.webp
+img/parts/comp_letgo_4.webp
+img/parts/comp_place_0.webp
+img/parts/comp_place_1.webp
+img/parts/comp_sense_0.webp
+img/parts/comp_sense_1.webp
+img/parts/comp_sense_2.webp
+img/parts/comp_sense_3.webp
+img/parts/comp_sense_4.webp
+img/parts/comp_sense_5.webp
+img/parts/comp_sense_6.webp
+img/parts/comp_sense_7.webp
+img/parts/eq_high_0.webp
+img/parts/eq_high_1.webp
+img/parts/eq_high_2.webp
+img/parts/eq_high_3.webp
+img/parts/eq_high_4.webp
+img/parts/eq_high_5.webp
+img/parts/eq_highmid_0.webp
+img/parts/eq_highmid_1.webp
+img/parts/eq_highmid_2.webp
+img/parts/eq_highmid_3.webp
+img/parts/eq_highmid_4.webp
+img/parts/eq_highmid_5.webp
+img/parts/eq_highmid_6.webp
+img/parts/eq_low_0.webp
+img/parts/eq_low_1.webp
+img/parts/eq_low_2.webp
+img/parts/eq_low_3.webp
+img/parts/eq_low_4.webp
+img/parts/eq_low_5.webp
+img/parts/eq_lowmid_0.webp
+img/parts/eq_lowmid_1.webp
+img/parts/eq_lowmid_2.webp
+img/parts/eq_lowmid_3.webp
+img/parts/eq_lowmid_4.webp
+img/parts/eq_lowmid_5.webp
+img/parts/eq_lowmid_6.webp
+img/rail-cin.webp
+img/rail-clr.webp
+img/rail-noir-detail.webp
+img/rail-noir-hero.webp
+img/rail-noir-right.webp
+img/rail-noir.webp
+img/room-aroll.webp
+img/room-clr-aroll.webp
+img/room-clr-con.webp
+img/room-clr-dyn.webp
+img/room-clr-eq.webp
+img/room-clr-lim.webp
+img/room-clr-logos.webp
+img/room-clr-lys.webp
+img/room-clr-neu.webp
+img/room-clr-rail.webp
+img/room-clr-tarus.webp
+img/room-con.webp
+img/room-dyn-clr-crop.webp
+img/room-dyn-clr-three.webp
+img/room-dyn.webp
+img/room-eq.webp
+img/room-lys.webp
+img/room-neu.webp
+img/room-rail.webp
+img/room-tarus.webp
+img/shunya-crt.webp
 img/shunya-hero.jpg
-img/shunya-knobs.jpg
-img/skins/agni-citra.jpg
-img/skins/agni-forge.jpg
-img/skins/agni-pyre.jpg
-img/skins/agni-slate.jpg
-img/skins/agni-valve.jpg
-img/skins/akasa-noir.jpg
-img/skins/akasa-orb.jpg
-img/skins/akasa-oxblood.jpg
-img/skins/akasa-watercolor.jpg
-img/skins/galana-aether.jpg
-img/skins/galana-brutalist.jpg
-img/skins/galana-console.jpg
-img/skins/galana-field-radio.jpg
-img/skins/galana-hud.jpg
-img/skins/galana-obsidian.jpg
-img/skins/lahari-analog.jpg
-img/skins/lahari-clean.jpg
-img/skins/lahari-creative.jpg
-img/skins/lahari-fantasy.jpg
-img/skins/lahari-pedal.jpg
-img/skins/shunya-blueprint.jpg
-img/skins/shunya-eclipse.jpg
-img/skins/shunya-graticule.jpg
-img/skins/shunya-washi.jpg
-img/skins/tula-citra.jpg
-img/skins/tula-console.jpg
-img/skins/tula-paper.jpg
-img/skins/tula-rack.jpg
+img/shunya-hero.webp
+img/shunya-knobs.webp
+img/skins/agni-citra.webp
+img/skins/agni-forge.webp
+img/skins/agni-pyre.webp
+img/skins/agni-slate.webp
+img/skins/agni-valve.webp
+img/skins/akasa-noir.webp
+img/skins/akasa-orb.webp
+img/skins/akasa-oxblood.webp
+img/skins/akasa-watercolor.webp
+img/skins/galana-brutalist.webp
+img/skins/galana-console.webp
+img/skins/galana-field-radio.webp
+img/skins/galana-hud.webp
+img/skins/galana-lavafire.webp
+img/skins/galana-obsidian.webp
+img/skins/lahari-analog.webp
+img/skins/lahari-clean.webp
+img/skins/lahari-creative.webp
+img/skins/lahari-fantasy.webp
+img/skins/lahari-pedal.webp
+img/skins/shunya-blueprint.webp
+img/skins/shunya-eclipse.webp
+img/skins/shunya-graticule.webp
+img/skins/shunya-washi.webp
+img/skins/tula-citra.webp
+img/skins/tula-console.webp
+img/skins/tula-paper.webp
+img/skins/tula-rack.webp
 img/skins/tula-studio.jpg
-img/smart-console.jpg
-img/smart-dynamics.jpg
-img/smart-eq.jpg
-img/smart-finisher.jpg
-img/smart-limiter.jpg
-img/smart-neural.jpg
-img/smart-rail.jpg
-img/tarus-noir-detail.jpg
-img/tarus-noir-hero.jpg
-img/tarus-noir-right.jpg
-img/tula-citra.jpg
-img/walk/agni.jpg
-img/walk/akasa.jpg
-img/walk/galana.jpg
-img/walk/mixer.jpg
-img/walk/parts.jpg
-img/walk/shunya.jpg
-img/walk/spanda.jpg
-img/walk/support.jpg
+img/skins/tula-studio.webp
+img/smart-console.webp
+img/smart-dynamics.webp
+img/smart-eq.webp
+img/smart-finisher.webp
+img/smart-limiter.webp
+img/smart-neural.webp
+img/smart-rail.webp
+img/tarus-noir-detail.webp
+img/tarus-noir-hero.webp
+img/tarus-noir-right.webp
+img/tone3000-logo.svg
+img/tula-citra.webp
+img/w/agni-hero-1280.webp
+img/w/agni-hero-640.webp
+img/w/akasa-oxblood-hero-1280.webp
+img/w/akasa-oxblood-hero-640.webp
+img/w/con-noir-hero-1280.webp
+img/w/con-noir-hero-640.webp
+img/w/galana-hero-1280.webp
+img/w/galana-hero-640.webp
+img/w/lahari-hero-hw-1280.webp
+img/w/lahari-hero-hw-640.webp
+img/w/lim-noir-hero-1280.webp
+img/w/lim-noir-hero-640.webp
+img/w/shunya-hero-1280.webp
+img/w/shunya-hero-640.webp
+img/w/tula-citra-1280.webp
+img/w/tula-citra-640.webp
+img/walk/agni.webp
+img/walk/akasa.webp
+img/walk/galana.webp
+img/walk/mixer.webp
+img/walk/parts.webp
+img/walk/shunya.webp
+img/walk/spanda.webp
+img/walk/support.webp
 index.html
 install.html
 lahari.html
 meas.json
+mixmap.js
 parts.json
 privacy.html
+projector.js
 refund.html
 releases.json
 robots.txt
+rooms.js
 shunya.html
 site.css
 site.js
@@ -251,21 +388,250 @@ sitemap.xml
 spanda.html
 teardown.json
 terms.html
+tryit.js
 tula.html
+viewer.js
 
 # EXCLUDED (not published): *.py scripts, .claude/, and unreferenced images:
-# img/avatar/fun-agni.webp
-# img/avatar/fun-akasa.webp
-# img/avatar/fun-galana.webp
-# img/avatar/fun-lahari.webp
-# img/avatar/fun-shunya.webp
-# img/avatar/fun-tula.webp
-# img/avatar/listen.webp
-# img/avatar/measure.webp
-# img/avatar/paint.webp
-# img/avatar/point.webp
-# img/avatar/think.webp
-# img/avatar/thumbs.webp
-# img/avatar/tinker.webp
-# img/avatar/wave.webp
-# img/neu-noir-lens.jpg
+# img/agni-engine.jpg
+# img/agni-master.jpg
+# img/akasa-b-detail.jpg
+# img/akasa-b-detail.webp
+# img/aroll-noir-detail.jpg
+# img/aroll-noir-hero.jpg
+# img/aroll-noir-right.jpg
+# img/con-cin.jpg
+# img/con-clr.jpg
+# img/con-noir-fan.jpg
+# img/con-noir-hero.jpg
+# img/con-noir-right.jpg
+# img/con-noir.jpg
+# img/dyn-cin.jpg
+# img/dyn-clr.jpg
+# img/dyn-noir-right.jpg
+# img/dyn-noir-scope.jpg
+# img/dyn-noir.jpg
+# img/eq-cin.jpg
+# img/eq-clr.jpg
+# img/eq-noir-detail.jpg
+# img/eq-noir-hero.jpg
+# img/eq-noir-right.jpg
+# img/eq-noir.jpg
+# img/fin-cin.jpg
+# img/fin-clr.jpg
+# img/fin-noir.jpg
+# img/galana-crt.jpg
+# img/galana-knobs.jpg
+# img/lahari-hero-loop.jpg
+# img/lahari-hero-loop.webp
+# img/lahari-hero-pedal.jpg
+# img/lim-cin.jpg
+# img/lim-clr.jpg
+# img/lim-noir-right.jpg
+# img/lim-noir-vfd.jpg
+# img/lim-noir.jpg
+# img/logo-full.png
+# img/logo-nav.webp
+# img/logos-noir-detail.jpg
+# img/logos-noir-hero.jpg
+# img/logos-noir-right.jpg
+# img/lys-noir-detail.jpg
+# img/lys-noir-hero.jpg
+# img/lys-noir-right.jpg
+# img/meas/agni_aliasing_1x_vs_8x.png
+# img/meas/agni_harmonic_spectra.png
+# img/meas/agni_transfer_curves.png
+# img/meas/akasa_fit_bg.mp4
+# img/meas/akasa_fit_bg.webp
+# img/meas/akasa_megha_decay_per_octave.png
+# img/meas/akasa_rt60_per_octave.png
+# img/meas/akasa_wet_response_per_unit.png
+# img/meas/galana_comb_plus.png
+# img/meas/galana_filter_bp24_cutoff.png
+# img/meas/galana_filter_hp24_cutoff.png
+# img/meas/galana_filter_lp24_cutoff.png
+# img/meas/galana_filter_lp24_resonance.png
+# img/meas/galana_filter_types_compared.png
+# img/meas/lahari_sweeps.png
+# img/meas/lahari_units_pitch.png
+# img/meas/shunya_fit_bg.mp4
+# img/meas/shunya_fit_bg.webp
+# img/meas/shunya_rt60_per_octave.png
+# img/meas/shunya_vistara_decay_per_octave.png
+# img/meas/shunya_wet_response_per_unit.png
+# img/meas/spanda_dynamics_static_curve.png
+# img/meas/spanda_dynamics_step_response.png
+# img/meas/spanda_eq_curves.png
+# img/meas/spanda_eq_q_family.png
+# img/meas/spanda_finisher_logos_harmonics.png
+# img/meas/spanda_limiter_true_peak.png
+# img/meas/tula_align.png
+# img/meas/tula_auto_gain.png
+# img/meas/tula_cpu.png
+# img/meas/tula_gain.png
+# img/meas/tula_lift.png
+# img/meas/tula_listen.png
+# img/meas/tula_mono_below.png
+# img/meas/tula_pan_laws.png
+# img/meas/tula_pan_shapes.png
+# img/meas/tula_switching.png
+# img/meas/tula_transparent.png
+# img/meas/tula_width.png
+# img/nav-moon-r.webp
+# img/nav-moon.webp
+# img/neu-cin.jpg
+# img/neu-clr.jpg
+# img/neu-noir-detail.jpg
+# img/neu-noir-hero.jpg
+# img/neu-noir-right.jpg
+# img/neu-noir.jpg
+# img/parts/comp_colour_0.jpg
+# img/parts/comp_colour_1.jpg
+# img/parts/comp_colour_10.jpg
+# img/parts/comp_colour_2.jpg
+# img/parts/comp_colour_3.jpg
+# img/parts/comp_colour_4.jpg
+# img/parts/comp_colour_5.jpg
+# img/parts/comp_colour_6.jpg
+# img/parts/comp_colour_7.jpg
+# img/parts/comp_colour_8.jpg
+# img/parts/comp_colour_9.jpg
+# img/parts/comp_curve_0.jpg
+# img/parts/comp_curve_1.jpg
+# img/parts/comp_curve_2.jpg
+# img/parts/comp_curve_3.jpg
+# img/parts/comp_curve_4.jpg
+# img/parts/comp_curve_5.jpg
+# img/parts/comp_curve_6.jpg
+# img/parts/comp_curve_7.jpg
+# img/parts/comp_curve_8.jpg
+# img/parts/comp_driver_0.jpg
+# img/parts/comp_driver_1.jpg
+# img/parts/comp_driver_2.jpg
+# img/parts/comp_driver_3.jpg
+# img/parts/comp_grab_0.jpg
+# img/parts/comp_grab_1.jpg
+# img/parts/comp_grab_2.jpg
+# img/parts/comp_grab_3.jpg
+# img/parts/comp_grab_4.jpg
+# img/parts/comp_grab_5.jpg
+# img/parts/comp_letgo_0.jpg
+# img/parts/comp_letgo_1.jpg
+# img/parts/comp_letgo_2.jpg
+# img/parts/comp_letgo_3.jpg
+# img/parts/comp_letgo_4.jpg
+# img/parts/comp_place_0.jpg
+# img/parts/comp_place_1.jpg
+# img/parts/comp_sense_0.jpg
+# img/parts/comp_sense_1.jpg
+# img/parts/comp_sense_2.jpg
+# img/parts/comp_sense_3.jpg
+# img/parts/comp_sense_4.jpg
+# img/parts/comp_sense_5.jpg
+# img/parts/comp_sense_6.jpg
+# img/parts/comp_sense_7.jpg
+# img/parts/eq_high_0.jpg
+# img/parts/eq_high_1.jpg
+# img/parts/eq_high_2.jpg
+# img/parts/eq_high_3.jpg
+# img/parts/eq_high_4.jpg
+# img/parts/eq_high_5.jpg
+# img/parts/eq_highmid_0.jpg
+# img/parts/eq_highmid_1.jpg
+# img/parts/eq_highmid_2.jpg
+# img/parts/eq_highmid_3.jpg
+# img/parts/eq_highmid_4.jpg
+# img/parts/eq_highmid_5.jpg
+# img/parts/eq_highmid_6.jpg
+# img/parts/eq_low_0.jpg
+# img/parts/eq_low_1.jpg
+# img/parts/eq_low_2.jpg
+# img/parts/eq_low_3.jpg
+# img/parts/eq_low_4.jpg
+# img/parts/eq_low_5.jpg
+# img/parts/eq_lowmid_0.jpg
+# img/parts/eq_lowmid_1.jpg
+# img/parts/eq_lowmid_2.jpg
+# img/parts/eq_lowmid_3.jpg
+# img/parts/eq_lowmid_4.jpg
+# img/parts/eq_lowmid_5.jpg
+# img/parts/eq_lowmid_6.jpg
+# img/rail-cin.jpg
+# img/rail-clr.jpg
+# img/rail-noir-detail.jpg
+# img/rail-noir-hero.jpg
+# img/rail-noir-right.jpg
+# img/rail-noir.jpg
+# img/room-aroll.jpg
+# img/room-clr-aroll.jpg
+# img/room-clr-con.jpg
+# img/room-clr-dyn.jpg
+# img/room-clr-eq.jpg
+# img/room-clr-lim.jpg
+# img/room-clr-logos.jpg
+# img/room-clr-lys.jpg
+# img/room-clr-neu.jpg
+# img/room-clr-rail.jpg
+# img/room-clr-tarus.jpg
+# img/room-con.jpg
+# img/room-dyn-clr-crop.jpg
+# img/room-dyn-clr-three.jpg
+# img/room-dyn.jpg
+# img/room-eq.jpg
+# img/room-lys.jpg
+# img/room-neu.jpg
+# img/room-rail.jpg
+# img/room-tarus.jpg
+# img/shunya-crt.jpg
+# img/shunya-knobs.jpg
+# img/skins/agni-citra.jpg
+# img/skins/agni-forge.jpg
+# img/skins/agni-pyre.jpg
+# img/skins/agni-slate.jpg
+# img/skins/agni-valve.jpg
+# img/skins/akasa-noir.jpg
+# img/skins/akasa-orb.jpg
+# img/skins/akasa-oxblood.jpg
+# img/skins/akasa-watercolor.jpg
+# img/skins/galana-brutalist.jpg
+# img/skins/galana-console.jpg
+# img/skins/galana-field-radio.jpg
+# img/skins/galana-hud.jpg
+# img/skins/galana-lavafire.jpg
+# img/skins/galana-obsidian.jpg
+# img/skins/lahari-analog.jpg
+# img/skins/lahari-clean.jpg
+# img/skins/lahari-creative.jpg
+# img/skins/lahari-fantasy.jpg
+# img/skins/lahari-pedal.jpg
+# img/skins/shunya-blueprint.jpg
+# img/skins/shunya-eclipse.jpg
+# img/skins/shunya-graticule.jpg
+# img/skins/shunya-washi.jpg
+# img/skins/tula-citra.jpg
+# img/skins/tula-console.jpg
+# img/skins/tula-paper.jpg
+# img/skins/tula-rack.jpg
+# img/smart-console.jpg
+# img/smart-dynamics.jpg
+# img/smart-eq.jpg
+# img/smart-finisher.jpg
+# img/smart-limiter.jpg
+# img/smart-neural.jpg
+# img/smart-rail.jpg
+# img/tarus-noir-detail.jpg
+# img/tarus-noir-hero.jpg
+# img/tarus-noir-right.jpg
+# img/tula-citra.jpg
+# img/w/akasa-b-detail-1280.webp
+# img/w/akasa-b-detail-640.webp
+# img/w/lahari-hero-loop-1280.webp
+# img/w/lahari-hero-loop-640.webp
+# img/walk/agni.jpg
+# img/walk/akasa.jpg
+# img/walk/galana.jpg
+# img/walk/mixer.jpg
+# img/walk/parts.jpg
+# img/walk/shunya.jpg
+# img/walk/spanda.jpg
+# img/walk/support.jpg
