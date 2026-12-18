@@ -72,12 +72,12 @@
     const c = all.find(x => x.id === el.dataset.clip); if (!c) { el.remove(); return; }
     const plug = name(el.closest(".room")) === "Home" ? c.plugin.replace("Akasa", "Ākāśa").replace("Galana", "Gālana") : name(el.closest(".room"));
     const title = c.title.replace(/\s+\S\s+/, " · ");
-    el.innerHTML = `<button class="hear-play" type="button" aria-label="Play ${title}">${ICON.play}</button>
-      <span class="hear-t"><b>Hear it</b> ${title}</span>
+    el.innerHTML = `<button class="hear-play" type="button" aria-label="Play ${plug} · ${title}">${ICON.play}</button>
+      <span class="hear-t"><b>Hear ${plug}</b> ${title}</span>
       <span class="seg" role="group" aria-label="Dry or ${plug}"><button type="button" aria-pressed="true" data-k="dry">Dry</button><button type="button" aria-pressed="false" data-k="wet">${plug}</button></span>
       <audio preload="none" src="audio/${c.dry}"></audio><audio preload="none" src="audio/${c.wet}"></audio>`;
     const [dry, wet] = el.querySelectorAll("audio"), btn = el.querySelector(".hear-play"); let cur = dry;
-    const look = on => { btn.innerHTML = on ? ICON.pause : ICON.play; btn.setAttribute("aria-label", `${on ? "Pause" : "Play"} ${title}`); el.classList.toggle("playing", on); };
+    const look = on => { btn.innerHTML = on ? ICON.pause : ICON.play; btn.setAttribute("aria-label", `${on ? "Pause" : "Play"} ${plug} · ${title}`); el.classList.toggle("playing", on); };
     const p = { stop() { dry.pause(); wet.pause(); look(false); } }; players.push(p);
     btn.addEventListener("click", () => {
       if (cur.paused) { stopSound(); dry.preload = wet.preload = "auto"; cur.play().then(() => look(true), () => look(false)); }

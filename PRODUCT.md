@@ -12,7 +12,7 @@ Home and project-studio producers and mixers on Windows. They're tired of plug-i
 ## Product Purpose
 audiocitra.com presents and sells Audio Citra's VST3 plug-ins for Windows. Success means a visitor understands what a plug-in does and how it sounds, tries it, and keeps it.
 
-What's on sale changes. `buy.html` is the source of truth. As of 2026-12-07, only Tulā (mix utility) is out, in early access and free for now. Ākāśa and Shunya are "coming Q1 2027"; Spanda, Gālana, Agni and Lahari are "coming soon".
+What's on sale changes. `buy.html` is the source of truth. As of 2026-12-18, only Tulā (mix utility) is out, in early access and permanently free. The planned $10 USD one-time Pro upgrade adds preamp modes. Keep purchase controls off until the downloadable build and licence issuer both support the tiers. Ākāśa and Shunya are "coming Q1 2027"; Spanda, Gālana, Agni and Lahari are "coming soon".
 
 ## Positioning
 Plug-ins that sound like the gear, not just act like it. Parts are fitted to analysis of real hardware units, then checked by ear, and visitors can hear the result in before/after clips. Built with AI, said openly.

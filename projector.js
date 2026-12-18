@@ -41,7 +41,7 @@
     for (const it of items) {
       const end = document.createElement("div"); end.className = "wrap proj-end";
       const dl = get.cloneNode(true);
-      const lic = document.querySelector('.cta a.btn[href^="buy.html"]')?.cloneNode(true);
+      const lic = document.querySelector('.cta a.btn[href^="buy.html"], .cta a.btn[href*="/claim/"]')?.cloneNode(true);
       end.append(dl); if (lic) end.append(lic);
       it.el.append(end);
     }

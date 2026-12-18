@@ -3,6 +3,12 @@
   "name": "Tulā",
   "releases": [
    {
+    "date": "2026-12-05",
+    "build": 154,
+    "size": 24683960,
+    "notes": "Cohere keeps hits sharp and the kit wide: a new linear-phase engine (about 90 ms of latency, compensated by your DAW) turns the bands without smearing them, turns only a stereo track's middle, and settles in seconds on Follow. Align works on loops of 1.5 s or more, picks the best reference itself and says what it did in the Phase panel. Listen All: a second run no longer leaves the first track busy, Stop says what was set, and running it twice in a row no longer sets an RMS track low."
+   },
+   {
     "date": "2026-12-04",
     "build": 145,
     "size": 24530967,

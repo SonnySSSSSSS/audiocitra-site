@@ -1,7 +1,7 @@
 /* Audio Citra site: dark lacquer base; each product page sets --accent (Shunya flips to a pale room) */
 :root{
   /* fixed: stay dark on light (body.pale) pages too */
-  --night:#0c0b10; --night-fg:#ece9f2; --night-mute:#8d8899;
+  --night:#0c0b10; --night-fg:#ece9f2; --night-mute:#b9b5c3;
   /* polaroid paper and handwriting ink; warm projector light for the film effects */
   --paper:#f4f1ea; --ink:#2b2830; --film-warm:#fff3dc;
   /* blue ballpoint on the yellow sticky notes */
@@ -274,12 +274,6 @@ footer a:hover{color:var(--fg)}
 .placard dd{margin:0}
 .placard .note{margin:6px 0 0}
 @media (max-width:640px){.placard{margin:22px auto 16px 0}}
-
-/* Phone nav: the link row scrolls sideways. A fade on the right says there is more, until the end is reached. */
-@media (max-width:600px){
-  nav ul{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
-  nav ul.end{-webkit-mask-image:none;mask-image:none}
-}
 
 /* Homepage rooms: one plug-in per screen, stepped sideways (rooms.js). Without JS they stack. */
 .rooms{position:relative;--c:var(--fg);container-type:inline-size}
@@ -681,14 +675,6 @@ body.pale nav{background:color-mix(in srgb,var(--bg) 85%,transparent)}
 body.pale .logo img{filter:brightness(.42) saturate(2.2)}
 body.pale .logo .wordmark{color:#7f6128;border-left-color:#8a6a2e}
 
-/* Phone nav: Buy keeps its own pill beside the scrolling row, so it is never off-screen; Contact lives in the footer there. */
-.nav-buy{display:none}
-@media (max-width:700px){
-  nav .nav-buy-li,nav .nav-contact-li{display:none}
-  .nav-buy{display:flex;align-items:center;flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:var(--accent,var(--fg));color:var(--on-accent);font:500 13px var(--body);text-decoration:none}
-  body.home .nav-buy{background:var(--tula)}
-}
-.nav-buy:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 /* site-wide Pause motion (footer) and the Mix Map's own pause */
 .motion-toggle{all:unset;cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:700px){.motion-toggle{display:inline-flex;align-items:center;min-height:44px}}
@@ -715,3 +701,43 @@ body.pale .logo .wordmark{color:#7f6128;border-left-color:#8a6a2e}
 .feats:has(>.feat:nth-child(9):last-child){grid-template-columns:repeat(auto-fit,minmax(max(220px,28%),1fr))}   /* nine cards: three rows of three, no orphan */
 
 @media(min-width:601px) and (max-width:960px){body>nav ul{gap:12px;font-size:13px;overflow-x:auto}}
+
+.gear-caption{position:absolute;z-index:2;right:24px;bottom:20px;padding:10px 12px;font:13px var(--mono);background:#09080cdb;color:var(--night-fg);text-decoration:none}
+.gear-caption:hover{text-decoration:underline}
+@media(max-width:700px){.gear-caption{top:8px;right:8px;bottom:auto;font-size:11px}}
+@media(max-width:1350px){body>nav[aria-label="Main"]::before{display:none}}
+/* The collection stays reachable without a sideways scroll. */
+.menu-open,.phone-free{display:none}
+body>nav ul{gap:clamp(12px,1.4vw,20px)}
+#collection{box-sizing:border-box;position:fixed;inset:0 0 0 auto;margin:0;width:min(385px,94vw);height:100dvh;max-height:100dvh;max-width:100%;background:var(--night);color:var(--night-fg);border:none;border-left:1px solid var(--line);padding:12px 22px 36px;overscroll-behavior:contain}
+#collection::backdrop{background:#000b}
+#collection a,#collection button,.menu-open,.phone-free{min-height:44px;align-items:center;color:inherit;font:500 16px var(--body);text-decoration:none}
+#collection a,#collection button{display:flex}
+#collection button,.menu-open{border:0;background:none;cursor:pointer;padding:0}
+#collection button{margin-left:auto;color:var(--gold)}
+#collection a:hover,#collection [aria-current]{color:var(--gold)}
+.menu-plugins{display:grid;grid-template-columns:1fr 1fr;padding-block:10px;margin-block:10px;border-block:1px solid #453f39}
+body:has(#collection[open]){overflow:hidden}
+@media(max-width:1060px){
+  body>nav[aria-label="Main"] ul{display:none}
+  .menu-open,.phone-free{display:flex;font-size:14px}
+  .phone-free{margin-left:auto;padding-inline:8px;font-weight:600}
+}
+.home-why em,.room .room-trust,.room-hear .hear-t{color:#ccc9d0}
+.home-why,.room .room-trust,.room-hear .hear-t{text-shadow:0 1px 4px #000}
+.room-pos,.room-peek{display:none}
+:is(.rooms.js,html.js .rooms) .room{right:0}
+@media(min-width:701px){.room-bar{right:max(16px,calc((100cqw - 1200px) / 2 + 16px))}}
+@media(max-width:700px){
+  .rooms.js .room,html.js .rooms .room{bottom:62px}
+  .room-bar{height:62px;padding:8px 12px;background:var(--night);border-top:1px solid var(--line)}
+  .room-copy{padding-bottom:28px}
+  .room>img{width:100%}
+  .home-why span{font-size:15px}
+  .room-copy .btn{padding:11px 14px;font-size:14px}
+}
+
+@media(min-width:701px){
+  :is(.rooms.js,html.js .rooms) .room{bottom:92px;overflow-y:auto;align-items:flex-start}
+  .room-copy{margin-block:auto;padding-block:22px}
+}

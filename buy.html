@@ -1,149 +1,77 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buy · Audio Citra</title>
-<meta name="description" content="Audio Citra plug-ins: Tulā is out now, with more on the way. 14-day trial and 14-day refunds.">
+<title>Tulā Free and Pro · Audio Citra</title>
+<meta name="description" content="Get Tulā free for Windows. The optional $10 Pro upgrade adds preamps.">
 <link rel="canonical" href="https://audiocitra.com/buy.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Audio Citra">
-<meta property="og:title" content="Buy · Audio Citra">
-<meta property="og:description" content="Audio Citra plug-ins: Tulā is out now, with more on the way. 14-day trial and 14-day refunds.">
-<meta property="og:image" content="https://audiocitra.com/img/lim-noir-hero.jpg">
+<meta property="og:title" content="Tulā Free and Pro · Audio Citra">
+<meta property="og:description" content="Get Tulā free for Windows. The optional $10 Pro upgrade adds preamps.">
+<meta property="og:image" content="https://audiocitra.com/img/skins/tula-studio.jpg">
 <meta property="og:url" content="https://audiocitra.com/buy.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
-<link rel="stylesheet" href="site.css?v=workshop1">
-<style>body{--accent:var(--spanda)}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:8px 0 24px}
-.pick{display:block;text-align:left;padding:18px;border:1px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.pick[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.pick b{display:block;font-size:20px;margin-bottom:4px}.pick span{color:var(--mute);font-size:14px}.pick .pr{display:block;margin-top:10px;font:500 15px var(--mono);color:var(--fg)}
-.pick.all{grid-column:1/-1}
-.pick{position:relative;overflow:hidden;isolation:isolate;min-height:150px;background:#0c0b10}
-.pick::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bg) center/cover no-repeat;opacity:.55}
-.pick::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(12,11,16,.95) 0%,rgba(12,11,16,.82) 45%,rgba(12,11,16,.35) 100%)}
-.pick span{color:#c9c5d3}.pick b,.pick .pr{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.pick.all{min-height:180px}
-.pick .pr s{color:var(--mute);margin-right:8px;font-weight:400}
-.tax-note{color:var(--mute);font-size:14px;margin:-12px 0 16px}
-.sale{color:var(--accent);margin:0 0 16px}
-#status{color:var(--mute);margin-top:14px;min-height:1.5em}
-.faq{max-width:60ch;margin-top:56px}.faq h2{font-size:1.25rem;margin:28px 0 8px}.faq p{color:var(--mute);line-height:1.6;margin:0}
-</style>
-</head><body>
-<main id="main">
-<div class="wrap">
-  <header class="hero hero-tight"><span class="eyebrow">Buy</span><h1>Pick what you <em>want to keep.</em></h1>
-    <p>Every released plug-in runs fully for 14 days first, so only buy what you're already using. One licence covers all your own computers.</p>
-    <p>Everything on sale here is in early access (beta): working and supported, still being finished. Every update is free, including 1.0 and all the 1.x updates after it.</p></header>
-  <div class="picks" id="picks">
-    <button class="pick" data-id="tula" type="button" style="--bg:url(img/skins/tula-studio.webp)"><b>Tulā</b><span>Mix utility: level, match, pan, align</span><span class="pr" data-price="tula"></span></button>
+<link rel="stylesheet" href="site.css?v=editions1">
+<style>
+body{--accent:var(--tula)}
+.editions{max-width:1020px;padding-block:clamp(32px,6vw,84px)}
+.editions h1{font-size:clamp(48px,7vw,92px);line-height:1.15;margin:12px 0 30px}
+.free-edition{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px}
+.free-edition img{width:100%;height:auto}
+.editions p{max-width:60ch;color:#ccc7cf;margin:12px 0 20px}
+.editions h2{font-size:clamp(24px,3vw,34px);line-height:1.25}
+.editions .row{gap:10px}
+.editions .solid{background:var(--accent);border-color:var(--accent)}
+#pro,.faq{border-top:1px solid var(--line);margin-top:42px;padding:36px 0 0;scroll-margin-top:72px}
+#pro .eyebrow{color:var(--accent)}
+#pro h2{margin-top:10px}
+.faq h2{font-size:21px}
+@media(max-width:720px){.free-edition{grid-template-columns:1fr;gap:24px}.editions .btn{padding:12px 14px}}
+</style></head><body>
+<main id="main" class="wrap editions">
+<span class="eyebrow">Windows 10/11 · 64-bit VST3 · Early access</span>
+<h1>Get Tulā.</h1>
+<div class="free-edition">
+  <div>
+    <h2>Free forever</h2>
+    <p>Gain staging, level matching, Mix Map, phase tools and four FX slots. One licence covers all your own computers.</p>
+    <div class="row"><a class="btn solid" href="https://support.audiocitra.com/download/tula">1 · Download Tulā</a>
+    <a class="btn" id="claim" href="https://support.audiocitra.com/claim/tula">2 · Get free licence</a></div>
+    <p>Enter your name and email, then save the licence or paste it into Tulā. <a href="install.html">Installation guide</a></p>
+    <p id="notice" hidden></p>
   </div>
-  <p class="tax-note">Prices are in US dollars, before tax. Checkout adds the sales tax or VAT for your country.</p>
-  <p id="sale" class="sale" hidden></p>
-  <a class="btn solid" id="go" href="#" role="button">Checkout</a>
-  <p id="status" role="status"></p>
-
-  <div class="faq">
-    <h2>How do I get the licence?</h2>
-    <p>It's e-mailed to you right after checkout. If you clicked Buy inside the plug-in, you can also just click <b>Fetch licence</b> there and it installs itself.</p>
-    <h2>Who handles the payment?</h2>
-    <p>Paddle, my reseller and merchant of record. They take the card or PayPal, add the right sales tax or VAT for your country, and send the receipt. I never see card details.</p>
+  <a href="tula.html"><img width="1260" height="822" src="img/skins/tula-studio.webp" alt="Explore Tulā in the Studio skin"></a>
+</div>
+<section id="pro">
+  <span class="eyebrow">Coming soon · Optional upgrade</span>
+  <h2>Tulā Pro · $10 USD once</h2>
+  <p>The preamp update will include Console for free. Pro will add Tape, FET, Biz and Biz Dual. The mixing tools stay free.</p>
+  <a href="changes.html">Release notes</a>
+</section>
+<div class="faq">
+    <h2>Why does the plug-in say trial?</h2>
+    <p>You can run Tulā for 14 days without a licence. Add your free licence to keep processing audio after that.</p>
     <h2>What do I need?</h2>
     <p>Windows 10 or 11, 64-bit, and a DAW that loads VST3 (Studio One, Ableton Live, Reaper, FL Studio, Cubase and others). Mac isn't supported yet.</p>
     <h2>How do I install it?</h2>
     <p>It's a folder you copy into your VST3 folder. <a href="install.html">Here's how</a>.</p>
     <h2>How many computers?</h2>
     <p>All the computers you personally use. The licence is a file checked offline: no activation server, no dongle, no account.</p>
-    <h2>Can I get a refund?</h2>
-    <p>Yes, within 14 days, for any reason. See the <a href="refund.html">refund policy</a>.</p>
-    <h2>Are updates free?</h2>
-    <p>Yes. Buy during early access and every update is free, including 1.0 and all the 1.x updates after it. I expect a new major version of each plug-in about every year and a half, though that's a plan, not a promise. The plug-ins tell you when an update is out. See the <a href="terms.html">terms</a> for the rest.</p>
-  </div>
-</div>
-</main>
-<script src="site.js?v=workshop1"></script>
+</div></main>
+<script src="site.js?v=editions1"></script>
 <script>
-// Fill these from the Paddle dashboard. Until `token` is set the page says checkout opens at launch.
-const PADDLE = {
-  env: "production",       // the account has no sandbox; checkout opens once the token is set and the domain is approved
-  token: "live_5dc1e2400900ce0a3dee631fd3d",               // client-side token (test_... for the sandbox, live_... at launch)
-  prices: { bundle: "pri_01m5yq92gn6ssy7wtkggy5eybf", spanda: "pri_01m5yqewm8fs88zzsr7w9d4kqb", agni: "pri_01m5yqfs6d7qsn4jj11w6jsnd6", akasa: "pri_01m5yqgk3xcwwymrvv17vq2qg6", shunya: "pri_01m5yqhfpwhy1dpent5ya54b9j", galana: "pri_01m5yqj85ey6h070819pk5r4zc", lahari: "pri_01m5yqcvxvwjthyjhsvs41czxa", tula: "pri_01m5yqb6chmz4fcf0stn0cfxtz" },   // Paddle live price ids
-  full: { bundle: 299, spanda: 129, agni: 59, akasa: 99, shunya: 89, galana: 79, lahari: 49, tula: 29 },   // USD list prices
-  // Free for now (owner, 2026-12-04, until a date not yet set): shown as free, checked out with no sale code.
-  // Their Paddle price must be $0 while they are listed here.
-  free: ["tula"],
-  // Early-access sale: Paddle discounts EARLY40 (singles) and EARLY30 (bundle) expire on `ends`. Shown only once checkout is live.
-  launch: { ends: "2026-12-11", code: "EARLY40", bundleCode: "EARLY30" },
-};
 (() => {
   const q = new URLSearchParams(location.search);
-  // ref comes from the plug-in's Buy button; the webhook uses it so Fetch licence works.
-  const ref = /^[0-9a-f]{32}$/.test(q.get("ref") || "") ? q.get("ref") : "";
-  // Not on sale singly until released: their pages say coming soon and they have no pick above.
-  const held = { spanda: "Spanda", akasa: "Ākāśa", agni: "Agni", galana: "Gālana", lahari: "Lahari", shunya: "Shunya" };
-  const asked = q.get("product");
-  // The bundle is off sale until it is repriced for what is out. Its Paddle price stays in PADDLE.prices.
-  const onSaleNow = ["tula"];
-  let pick = onSaleNow.includes(asked) ? asked : "tula";
-  const status = document.getElementById("status"), go = document.getElementById("go");
-  // Paddle loads in the background so it never holds up the page. Prices show at once as if checkout will work;
-  // if Paddle can't load (an ad or script blocker), they fall back to list prices and the blocked message.
-  let ready = false, failed = !PADDLE.token, wanted = false;
-  const checkoutBlocked = "Checkout couldn't load. If you use an ad or script blocker, allow cdn.paddle.com and reload, or use the Contact page.";
-  const L = PADDLE.launch, saleDate = !!L.ends && new Date() <= new Date(L.ends + "T23:59:59");
-  const onSale = () => !failed && saleDate && onSaleNow.some(id => !PADDLE.free.includes(id));
-  const off = id => id === "bundle" ? 0.7 : 0.6, usd = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
-  const sale = document.getElementById("sale");
-  const prices = () => {
-    document.querySelectorAll("[data-price]").forEach(el => {
-      const id = el.dataset.price, full = PADDLE.full[id]; el.textContent = "";
-      if (PADDLE.free.includes(id)) { el.textContent = "Free for now"; return; }
-      if (onSale()) { const s = document.createElement("s"), sr = t => Object.assign(document.createElement("span"), { className: "sr", textContent: t }); s.append(sr("Was "), "$" + full); el.append(s, sr(", now "), usd(Math.round(full * off(id) * 100) / 100)); }
-      else el.textContent = "$" + full;
-    });
-    if (onSale()) {
-      sale.textContent = "Early access: 40% off every plug-in, until " +
-        new Date(L.ends + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) + ".";
-      sale.hidden = false;
-    } else sale.hidden = true;
-  };
-  prices();
-  const sel = () => document.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === pick));
-  // A free pick has no price, so the US-dollar and tax line goes away with it.
-  const tax = document.querySelector(".tax-note");
-  const freeNote = () => { tax.hidden = PADDLE.free.includes(pick); if (PADDLE.free.includes(pick)) status.textContent = "Tulā is free for now. Checkout asks for your e-mail and sends the licence, and it's yours to keep, even after Tulā starts costing money."; else if (status.textContent.startsWith("Tulā is free")) status.textContent = ""; };
-  document.querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { pick = b.dataset.id; sel(); freeNote(); }));
-  sel(); freeNote();
-  const open = () => Paddle.Checkout.open({ items: [{ priceId: PADDLE.prices[pick], quantity: 1 }], customData: ref ? { ref } : {},
-    ...(onSale() && L.code && !PADDLE.free.includes(pick) ? { discountCode: pick === "bundle" ? L.bundleCode : L.code } : {}) });
-  const fail = () => { failed = true; ready = false; wanted = false; prices(); status.textContent = checkoutBlocked; };
-  if (failed) status.textContent = checkoutBlocked;
-  else {
-    if (Object.hasOwn(held, asked)) status.textContent = held[asked] + " isn't out yet, so it isn't on sale.";
-    const js = document.createElement("script"); js.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
-    js.onload = () => {
-      if (typeof Paddle === "undefined") return fail();
-      if (PADDLE.env !== "production") Paddle.Environment.set("sandbox");
-      Paddle.Initialize({ token: PADDLE.token, eventCallback: ev => {
-        if (ev.name === "checkout.error")
-          status.textContent = "Checkout couldn't open. Try again in a minute, or use the Contact page if it keeps happening.";
-        if (ev.name === "checkout.completed")
-          { const done = PADDLE.free.includes(pick) ? "Done, thank you." : "Paid, thank you."; status.textContent = ref ? done + " Go back to the plug-in and click Fetch licence." : done + " Your licence is on its way by e-mail."; }
-      } });
-      ready = true;
-      if (wanted) { wanted = false; status.textContent = ""; open(); }  // a click that came before Paddle arrived
-    };
-    js.onerror = fail;
-    document.head.append(js);
+  const ref = q.get("ref");
+  if (q.getAll("product").some(id => id !== "tula")) {
+    const note = document.getElementById("notice");
+    note.hidden = false;
+    note.textContent = "This link was for another product. Only Tulā Free is available here.";
+  } else if (/^[0-9a-f]{32}$/.test(ref || "")) {
+    document.getElementById("claim").href += "?ref=" + ref;
   }
-  go.addEventListener("click", ev => {
-    ev.preventDefault();
-    if (failed || !PADDLE.prices[pick]) { status.textContent = checkoutBlocked; return; }
-    if (!ready) { wanted = true; status.textContent = "Opening checkout…"; return; }
-    open();
-  });
 })();
 </script>
 <script src="film.js?v=film10"></script>

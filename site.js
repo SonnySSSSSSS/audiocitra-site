@@ -6,17 +6,53 @@
   if (!/\./.test(here)) here += ".html";
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Main");
-  nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap"><a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a><ul>${
-    [pages[0],["workshop.html","Workshop"],...pages.slice(1)].map(([h,t]) => `<li><a href="${h}"${h===here?' aria-current="page"':""}>${t}</a></li>`).join("")}<li class="nav-buy-li"><a href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a></li><li class="nav-contact-li"><a href="contact.html"${here==="contact.html"?' aria-current="page"':""}>Contact</a></li></ul></div>`;
-  nav.querySelector(".wrap").insertAdjacentHTML("beforeend", `<a class="nav-buy" href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a>`);
+  const links = [pages[0], ["workshop.html","Workshop"], ...pages.slice(1),
+    ["buy.html#pro","Tulā Pro"], ["about.html","About"], ["contact.html","Contact"]];
+  const link = ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${label}</a>`;
+  nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap">
+    <a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a>
+    <ul>${links.map(item => `<li>${link(item)}</li>`).join("")}</ul>
+    <a class="phone-free" href="buy.html">Get Tulā free</a>
+    <button class="menu-open" type="button" aria-controls="collection" aria-expanded="false" aria-haspopup="dialog">Menu ☰</button>
+  </div>`;
   document.body.prepend(nav);
-  // Phone layout: the links scroll sideways, so bring the current page's link into view and drop the fade at the end.
-  const row = nav.querySelector("ul"), cur = row.querySelector("[aria-current]");
-  const atEnd = () => row.classList.toggle("end", row.scrollLeft + row.clientWidth >= row.scrollWidth - 2);
-  if (cur && row.scrollWidth > row.clientWidth) row.scrollLeft = cur.parentElement.offsetLeft - row.offsetLeft - 8;
-  row.addEventListener("scroll", atEnd, { passive: true }); addEventListener("resize", atEnd); atEnd();
+  const menu = document.createElement("dialog");
+  menu.id = "collection";
+  menu.setAttribute("aria-label", "Site menu");
+  menu.innerHTML = `<button type="button" autofocus>Close ✕</button>
+    <a href="index.html">Home</a><a href="buy.html">Download &amp; free licence</a>
+    <a href="buy.html#pro">Tulā Pro · $10 · Coming soon</a>
+    <a href="workshop.html">Workshop · Join a beta</a>
+    <div class="menu-plugins">${pages.map(link).join("")}
+      ${["Laya","Samya","Usma"].map(name => link(["workshop.html#" + name.toLowerCase(), name])).join("")}
+    </div><a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="install.html">Installation</a><a href="changes.html">Release notes</a>`;
+  document.body.append(menu);
+  const updateCurrent = () => {
+    for (const a of [...nav.querySelectorAll("ul a,.phone-free"), ...menu.querySelectorAll("a")]) {
+      const [page, fragment] = a.getAttribute("href").split("#");
+      const current = page === here && (page !== "buy.html" ||
+        (a.closest("ul") || (fragment === "pro") === (location.hash === "#pro")));
+      if (current) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+  };
+  updateCurrent();
+  addEventListener("hashchange", updateCurrent);
+  const trigger = nav.querySelector(".menu-open");
+  trigger.addEventListener("click", () => {
+    menu.showModal();
+    trigger.setAttribute("aria-expanded","true");
+  });
+  menu.addEventListener("close", () => trigger.setAttribute("aria-expanded","false"));
+  menu.addEventListener("click", e => {
+    if (e.target.closest("a,button") || e.clientX < menu.getBoundingClientRect().left) menu.close();
+  });
+  matchMedia("(min-width: 1061px)").addEventListener("change", e => {
+    if (e.matches && menu.open) menu.close();
+  });
   const foot = document.createElement("footer");
-  foot.innerHTML = `<div class="wrap"><span>Audio Citra · VST3 · Windows</span><span><a href="about.html">About</a> · <a href="buy.html">Buy</a> · <a href="install.html">Install</a> · <a href="changes.html">Changes</a> · <a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a> · <button type="button" class="motion-toggle" aria-pressed="false">Pause motion</button></span></div>`;
+  foot.innerHTML = `<div class="wrap"><span>Audio Citra · VST3 · Windows</span><span><a href="about.html">About</a> · <a href="buy.html">Get Tulā free</a> · <a href="buy.html#pro">Tulā Pro</a> · <a href="install.html">Install</a> · <a href="changes.html">Changes</a> · <a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a> · <button type="button" class="motion-toggle" aria-pressed="false">Pause motion</button></span></div>`;
   document.body.append(foot);
   {
     const root = document.documentElement, mt = foot.querySelector(".motion-toggle");
@@ -450,7 +486,7 @@
   const relDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const relSize = n => `${Math.round(n / 1e6)} MB`;
   const relFacts = r => `Build ${r.build} · ${relSize(r.size)} · ${relDate(r.date)}`;
-  if (document.querySelector("[data-release],[data-changes]")) getJson("releases.json").then(rel => {
+  if (document.querySelector("[data-release],[data-changes]")) fetch("releases.json", {cache:"no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(rel => {
     document.querySelectorAll("[data-release]").forEach(el => {
       const r = rel[el.dataset.release]?.releases?.[0];
       if (r) el.textContent = ` · ${relFacts(r)}`;
