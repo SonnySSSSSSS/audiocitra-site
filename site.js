@@ -7,7 +7,7 @@
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Main");
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap"><a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a><ul>${
-    pages.map(([h,t]) => `<li><a href="${h}"${h===here?' aria-current="page"':""}>${t}</a></li>`).join("")}<li class="nav-buy-li"><a href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a></li><li class="nav-contact-li"><a href="contact.html"${here==="contact.html"?' aria-current="page"':""}>Contact</a></li></ul></div>`;
+    [pages[0],["workshop.html","Workshop"],...pages.slice(1)].map(([h,t]) => `<li><a href="${h}"${h===here?' aria-current="page"':""}>${t}</a></li>`).join("")}<li class="nav-buy-li"><a href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a></li><li class="nav-contact-li"><a href="contact.html"${here==="contact.html"?' aria-current="page"':""}>Contact</a></li></ul></div>`;
   nav.querySelector(".wrap").insertAdjacentHTML("beforeend", `<a class="nav-buy" href="buy.html"${here==="buy.html"?' aria-current="page"':""}>Buy</a>`);
   document.body.prepend(nav);
   // Phone layout: the links scroll sideways, so bring the current page's link into view and drop the fade at the end.
