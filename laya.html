@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laya Compressor · Audio Citra</title>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
+<meta name="description" content="Laya Solid and Laya Tube put different compressor designs on the same drum bus. Compare the snap of the first hit and the way the gain comes back before the next one.">
+<link rel="canonical" href="https://audiocitra.com/laya.html">
+<meta property="og:title" content="Laya Compressor · Audio Citra">
+<meta property="og:description" content="Laya Solid and Laya Tube put different compressor designs on the same drum bus. Compare the snap of the first hit and the way the gain comes back before the next one.">
+<meta property="og:image" content="https://audiocitra.com/img/laya-hero.webp">
+<meta property="og:url" content="https://audiocitra.com/laya.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="site.css?v=editions1">
+<link rel="stylesheet" href="development.css?v=1">
+</head><body class="development" style="--accent:#88bff4">
+<main id="main">
+<div class="wrap intro">
+<header class="hero"><span class="eyebrow">Compressor · In development</span>
+<h1>Laya</h1><p>Laya Solid and Laya Tube put different compressor designs on the same drum bus. Compare the snap of the first hit and the way the gain comes back before the next one.</p>
+<div class="row"><a class="btn solid" href="workshop.html#beta-laya">Request beta access ↗</a>
+<a class="btn" href="#measurements">Measurements ↓</a></div></header>
+<figure class="print"><img src="img/laya-hero.webp" alt="Laya compressor, 3D render" width="1920" height="1080"><figcaption>Laya · Solid &amp; Tube</figcaption></figure>
+</div>
+<section class="wrap bench" id="measurements">
+<div class="head"><span class="eyebrow">On the bench · Laya</span>
+<h2>How much louder does the output get?</h2><p>On a steady tone above threshold, a 12 dB rise at the input produced 3 dB more at the output. That’s the 4∶1 ratio at work. This measures the settled level. Attack and release shape what happens between hits.</p></div>
+<figure class="plot" data-test="laya">
+<div class="trace" hidden><div class="reading"></div><svg aria-hidden="true"></svg>
+<label>Inspect a reading <input type="range" min="0" max="14" value="12"></label></div>
+<figcaption>Laya Solid, VCA mode. A 1 kHz tone steps from −42 to 0 dBFS peak. Threshold −18 dB, ratio 4∶1, fully wet, preamp and output limiter off. Output is the level of the 1 kHz component. Each point uses a two-second stereo sine at 48 kHz. The readings come from the final second of the left channel, with Auto Gain off. These are measurements of one development build, not the original hardware.</figcaption>
+<details><summary>All 15 readings</summary>
+<table><thead><tr><th scope="col">Input (dBFS)</th><th scope="col">Output (dBFS)</th></tr></thead><tbody>
+<tr><td>-42</td><td>-42.0</td></tr>
+<tr><td>-39</td><td>-39.0</td></tr>
+<tr><td>-36</td><td>-36.0</td></tr>
+<tr><td>-33</td><td>-33.0</td></tr>
+<tr><td>-30</td><td>-30.0</td></tr>
+<tr><td>-27</td><td>-27.0</td></tr>
+<tr><td>-24</td><td>-24.0</td></tr>
+<tr><td>-21</td><td>-21.0</td></tr>
+<tr><td>-18</td><td>-18.0</td></tr>
+<tr><td>-15</td><td>-15.01</td></tr>
+<tr><td>-12</td><td>-14.26</td></tr>
+<tr><td>-9</td><td>-13.51</td></tr>
+<tr><td>-6</td><td>-12.76</td></tr>
+<tr><td>-3</td><td>-12.01</td></tr>
+<tr><td>0</td><td>-11.26</td></tr>
+</tbody></table></details>
+</figure></section>
+<section class="wrap notes">
+<div class="story"><span class="eyebrow">Development notes</span><h2>The dry half of the mix</h2>
+<p>Parallel compression turned up a problem you can miss when listening to a compressor with Mix at 100%. A preamp can shift the timing of some frequencies more than others. Blend that signal with the original and part of the sound can cancel.</p><p>The development tests followed the phase difference between the two paths across the spectrum. That led to a correction on the dry path inside Laya. The distinction matters if you blend with Mix instead of running a separate send in your DAW.</p></div>
+<div class="controls"><article><h3>Solid and Tube</h3><p>Try a fast FET on a snare, then switch to a valve compressor and listen to the space between hits. The available timing controls follow the design you choose.</p></article>
+<article><h3>Sidechain filtering</h3><p>Raise the sidechain high-pass filter to keep a kick drum from pulling down the whole mix. The filter acts on the detector.</p></article>
+<article><h3>Parallel Mix</h3><p>Bring the dry signal back in until the attack sits where you want it. Switch off the preamp to judge compression on its own.</p></article>
+</div></section>
+<aside class="wrap next" aria-label="More from the workshop"><a href="workshop.html">← Workshop</a><a href="samya.html">Samya ↗</a><a href="usma.html">Usma ↗</a></aside>
+</main><script src="site.js?v=workshop3"></script><script src="bench.js?v=1"></script>
+</body></html>

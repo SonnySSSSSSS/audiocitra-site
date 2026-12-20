@@ -24,7 +24,7 @@
     <a href="buy.html#pro">Tulā Pro · $10 · Coming soon</a>
     <a href="workshop.html">Workshop · Join a beta</a>
     <div class="menu-plugins">${pages.map(link).join("")}
-      ${["Laya","Samya","Usma"].map(name => link(["workshop.html#" + name.toLowerCase(), name])).join("")}
+      ${["Laya","Samya","Usma"].map(name => link([name.toLowerCase() + ".html", name])).join("")}
     </div><a href="about.html">About</a><a href="contact.html">Contact</a>
     <a href="install.html">Installation</a><a href="changes.html">Release notes</a>`;
   document.body.append(menu);
