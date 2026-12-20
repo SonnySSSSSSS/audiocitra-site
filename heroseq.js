@@ -8,6 +8,7 @@
 // motion, without WebGL, or on a slow connection. First the rest frame loads, then the others outward from it.
 // Several displays (Akasa, Lahari): data-seqlive lists their videos (space separated), seq.json has frames[i].Hs (one homography
 // each) and gains, and the mask sprite carries display k in its channel k (R, G, B).
+// seq.json blend "multiply" (Samya, Usma): the frames show lit dials without needles, the videos a dark needle on white.
 (() => {
   const rooms = [...document.querySelectorAll(".room[data-heroseq]")]; if (!rooms.length) return;
   const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,11 +18,11 @@
 
   const VS = "attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
   const CH = ["r", "g", "b"];
-  const FS = nd => `precision highp float;varying vec2 u;uniform sampler2D F,M${CH.slice(0, nd).map((_, k) => ",V" + k).join("")};uniform vec2 S,C;
+  const FS = (nd, mul) => `precision highp float;varying vec2 u;uniform sampler2D F,M${CH.slice(0, nd).map((_, k) => ",V" + k).join("")};uniform vec2 S,C;
 ${CH.slice(0, nd).map((_, k) => `uniform mat3 H${k};uniform float G${k},K${k};`).join("")}
 void main(){vec3 f=texture2D(F,u).rgb;vec3 q;vec2 w;
 ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
- if(K${k}>0.&&q.z>0.&&w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float m=texture2D(M,(C+w)/vec2(COLS,ROWS)).${nd > 1 ? c : "r"};vec3 v=texture2D(V${k},w).rgb*G${k}*m;f=1.-(1.-f)*(1.-v);}`).join("\n")}
+ if(K${k}>0.&&q.z>0.&&w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float m=texture2D(M,(C+w)/vec2(COLS,ROWS)).${nd > 1 ? c : "r"};${mul ? `f*=mix(vec3(1.),min(texture2D(V${k},w).rgb*1.01,1.),m);` : `vec3 v=texture2D(V${k},w).rgb*G${k}*m;f=1.-(1.-f)*(1.-v);`}}`).join("\n")}
  gl_FragColor=vec4(f,1.);}`;
 
   function tex(gl) {
@@ -58,7 +59,7 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
     const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const pr = s.pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); const lives = (room.dataset.seqlive || "").split(/\s+/).filter(Boolean), ND = s.nd = Math.max(1, meta.displays || 1);
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS(ND).replace(/COLS/g, meta.mask.cols.toFixed(1)).replace(/ROWS/g, meta.mask.rows.toFixed(1))));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS(ND, meta.blend === "multiply").replace(/COLS/g, meta.mask.cols.toFixed(1)).replace(/ROWS/g, meta.mask.rows.toFixed(1))));
     gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const al = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
