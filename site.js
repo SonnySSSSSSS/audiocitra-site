@@ -1,12 +1,13 @@
 // Shared nav/footer, Spanda module tabs, listen players, teardown, parts builder.
 (() => {
   const pages = [["tula.html","Tulā"],["spanda.html","Spanda"],["akasa.html","Ākāśa"],["galana.html","Gālana"],["agni.html","Agni"],["shunya.html","Shunya"],["lahari.html","Lahari"]];
+  const bench = [["laya.html","Laya"],["samya.html","Samya"],["usma.html","Usma"]];  // in development
   // "" and "/" are the index, "spanda" or "spanda/" are spanda.html
   let here = location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html";
   if (!/\./.test(here)) here += ".html";
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Main");
-  const links = [pages[0], ["workshop.html","Workshop"], ...pages.slice(1),
+  const links = [pages[0], ["workshop.html","Workshop"], ...pages.slice(1), ...bench,
     ["buy.html#pro","Tulā Pro"], ["about.html","About"], ["contact.html","Contact"]];
   const link = ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${label}</a>`;
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap">
@@ -23,8 +24,7 @@
     <a href="index.html">Home</a><a href="buy.html">Download &amp; free licence</a>
     <a href="buy.html#pro">Tulā Pro · $10 · Coming soon</a>
     <a href="workshop.html">Workshop · Join a beta</a>
-    <div class="menu-plugins">${pages.map(link).join("")}
-      ${["Laya","Samya","Usma"].map(name => link(["workshop.html#" + name.toLowerCase(), name])).join("")}
+    <div class="menu-plugins">${[...pages, ...bench].map(link).join("")}
     </div><a href="about.html">About</a><a href="contact.html">Contact</a>
     <a href="install.html">Installation</a><a href="changes.html">Release notes</a>`;
   document.body.append(menu);
