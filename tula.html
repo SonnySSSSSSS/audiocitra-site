@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tulā Gain Utility VST3 for Windows · Audio Citra</title>
-<meta name="description" content="Tulā is a VST3 mix utility for Windows: one-click gain staging for the whole session, a Mix Map of every track, a four-slot sandboxed FX host, level matching with blind A/B, phase alignment and pan tools.">
+<meta name="description" content="Tulā is a VST3 mix utility for Windows: one-click gain staging for the whole session, a Mix Map of every track, a eight-slot sandboxed FX host, level matching with blind A/B, phase alignment and pan tools.">
 <link rel="canonical" href="https://audiocitra.com/tula.html">
 <meta property="og:url" content="https://audiocitra.com/tula.html">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tulā Gain Utility","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11 (64-bit)","description":"Tulā is a VST3 mix utility for Windows: one-click gain staging for the whole session, a Mix Map of every track, a four-slot sandboxed FX host, level matching with blind A/B, phase alignment and pan tools.","url":"https://audiocitra.com/tula.html","image":"https://audiocitra.com/img/skins/tula-studio.jpg","publisher":{"@type":"Organization","name":"Audio Citra"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://audiocitra.com/buy.html?product=tula"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tulā Gain Utility","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11 (64-bit)","description":"Tulā is a VST3 mix utility for Windows: one-click gain staging for the whole session, a Mix Map of every track, a eight-slot sandboxed FX host, level matching with blind A/B, phase alignment and pan tools.","url":"https://audiocitra.com/tula.html","image":"https://audiocitra.com/img/skins/tula-studio.jpg","publisher":{"@type":"Organization","name":"Audio Citra"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://audiocitra.com/buy.html?product=tula"}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Audio Citra">
 <meta property="og:title" content="Tulā Gain Utility VST3 for Windows · Audio Citra">
-<meta property="og:description" content="Tulā is a VST3 mix utility for Windows: one-click gain staging for the whole session, a Mix Map of every track, a four-slot sandboxed FX host, level matching with blind A/B, phase alignment and pan tools.">
+<meta property="og:description" content="Tulā is a VST3 mix utility for Windows: one-click gain staging for the whole session, a Mix Map of every track, a eight-slot sandboxed FX host, level matching with blind A/B, phase alignment and pan tools.">
 <meta property="og:image" content="https://audiocitra.com/img/skins/tula-studio.jpg">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +32,25 @@
 .get-note{color:var(--mute);font-size:14px}
 @media (max-width:600px){.get-steps li{grid-template-columns:32px 1fr}.get-note{grid-column:2}}
 @media (max-width:700px){.mm-hero::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),var(--bg) 70%)}}
+.tula-views{padding-block:20px 10px;margin-top:8px}
+.tula-views .gal-grid{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:18px;padding:10px 4px}
+.tula-views .gal-grid a{position:relative;flex:1 1 0;max-width:210px;min-width:0;display:block;aspect-ratio:auto;border:0;border-radius:2px;background:var(--paper);padding:8px 8px 0;text-decoration:none;box-shadow:0 12px 24px -10px #000c,0 2px 4px #0006;transform:rotate(var(--r,0deg));transition:transform .25s,box-shadow .25s;overflow:visible}
+.tula-views .gal-grid a::before{content:"";position:absolute;top:-9px;left:50%;width:52px;height:16px;margin-left:-26px;background:rgba(236,226,196,.82);box-shadow:0 1px 2px #0004;transform:rotate(var(--tr,-2deg));z-index:2;pointer-events:none}
+.tula-views .gal-grid a::after{content:attr(data-cap);display:block;font:400 22px/1.1 "Reenie Beanie",cursive;color:var(--ink);padding:9px 4px 10px;text-align:center}
+.tula-views .gal-grid a img{width:100%;height:auto;display:block;border-radius:0;object-fit:contain;transform:none}
+.tula-views .gal-grid a:hover,.tula-views .gal-grid a:focus-visible{transform:rotate(0) scale(1.04);z-index:3;box-shadow:0 22px 36px -12px #000e}
+.tula-views .gal-grid a:nth-child(1){--r:-1.8deg;--tr:3deg}
+.tula-views .gal-grid a:nth-child(2){--r:1.3deg;--tr:-3deg}
+.tula-views .gal-grid a:nth-child(3){--r:-.9deg;--tr:2deg}
+.tula-views .gal-grid a:nth-child(4){--r:1.6deg;--tr:-2.5deg}
+.tula-views .gal-grid a:nth-child(5){--r:-1.4deg;--tr:2.5deg}
+@media (max-width:700px){
+  .tula-views{padding-block:16px 8px}
+  .tula-views .gal-grid{flex-wrap:wrap;gap:18px 12px}
+  .tula-views .gal-grid a{flex:0 1 calc(50% - 8px);max-width:190px;padding:6px 6px 0}
+  .tula-views .gal-grid a::before{width:40px;height:13px;margin-left:-20px;top:-7px}
+  .tula-views .gal-grid a::after{font-size:19px;padding:7px 2px 8px}
+}
 </style>
 </head><body class="projector">
 <main id="main">
@@ -39,7 +58,16 @@
   <div class="mm-hero" aria-hidden="true" data-mixmap><video muted loop playsinline preload="none" poster="img/meas/tula_mixmap_hero.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/tula_mixmap_hero.mp4" type="video/mp4"></video></div>
   <header class="hero hero-tight"><span class="eyebrow">Tulā · mix utility · Early access · Free forever</span><h1>Every track, <em>in balance.</em></h1><p>Tulā means scale, as in the kind that balances. It's the little thing I put on every track first. One click stages the whole session. It also hosts your effects in a sandbox and matches their level, lines up the phase between mics, and shows every track in one window, the Mix Map, so you can see what's hiding what.</p>
   <div class="row"><a class="btn solid" href="https://support.audiocitra.com/download/tula">Download free · Windows VST3</a><a class="btn" href="buy.html?product=tula">Free licence &amp; Pro</a><a class="btn" href="#features">What's in it</a></div><p class="spec hero-spec">Free forever · Windows 10/11 64-bit<span data-release="tula"></span></p></header>
-  <figure class="plate photo" style="margin:0"><img src="img/skins/tula-studio.webp" alt="Tulā editor in the Studio skin" width="1260" height="822"></figure><p class="cap">Studio skin &middot; straight from the plug-in</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 01 · Audio Citra</span><h2>Tulā</h2><p class="kind">Mix utility</p><dl><dt>Status</dt><dd>Out now, free forever</dd><dt>Contents</dt><dd>Listen All · Mix Map · 4-slot FX host · level match · phase tools · pan · 5 skins</dd></dl><p class="note">The smallest thing here. At default settings it's bit-exact: what comes out is what went in.</p></aside>
+  <figure class="plate photo" style="margin:0"><img src="img/skins/tula-studio.webp" alt="Tulā editor in the Studio skin" width="1260" height="822"></figure><p class="cap">Studio skin &middot; straight from the plug-in</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 01 · Audio Citra</span><h2>Tulā</h2><p class="kind">Mix utility</p><dl><dt>Status</dt><dd>Out now, free forever</dd><dt>Contents</dt><dd>Listen All · Mix Map · 8-slot FX host · level match · phase tools · pan · 5 skins</dd></dl><p class="note">The smallest thing here. At default settings it's bit-exact: what comes out is what went in.</p></aside>
+</div>
+<div class="wrap tula-views" role="group" data-gallery aria-label="Tulā views">
+  <div class="gal-grid">
+    <a href="img/tula-views/map.webp" data-cap="Mix Map"><img src="img/tula-views/map.webp" width="960" height="600" alt="Mix Map showing tracks across the stereo field" loading="lazy"></a>
+    <a href="img/tula-views/phase.webp" data-cap="Phase"><img src="img/tula-views/phase.webp" width="1410" height="920" alt="Phase matrix for kick, snare and overheads" loading="lazy"></a>
+    <a href="img/tula-views/fx.webp" data-cap="FX"><img src="img/tula-views/fx.webp" width="1410" height="920" alt="FX chain with Galana, Lahari and Shunya" loading="lazy"></a>
+    <a href="img/tula-views/masking.webp" data-cap="Masking"><img src="img/tula-views/masking.webp" width="960" height="600" alt="Masking between keys, vocals and guitar" loading="lazy"></a>
+    <a href="img/tula-views/ribbons.webp" data-cap="Ribbons"><img src="img/tula-views/ribbons.webp" width="1410" height="920" alt="Phase ribbons for kick, snare and overheads" loading="lazy"></a>
+  </div>
 </div>
 <section id="features"><div class="wrap"><div class="head"><span class="eyebrow">What's in it</span><h2>Small box, <em>does the boring stuff right.</em></h2><p class="lede">Seven things it does. Five of them come with plots. I rendered every plot offline through the plug-in itself at 48 kHz, and the settings are under each one, so you can check my work.</p></div>
   <div class="tfeats">
@@ -48,7 +76,7 @@
   <article class="tfeat"><div class="tfeat-txt"><h3>Mix Map: every track in one window</h3><p>Press MAP on any Tulā and one window shows every Tulā in the session. Placement draws each track where it sits: left to right is where it is in the stereo field, bottom to top is pitch, 40 Hz to 20 kHz. Drag a track's name to pan it. Masking shows, moment by moment, where one track is burying another and which one is doing it.</p><p>Click a track and it tells you what it found: a drum that rings, a resonance, muddiness, each with an EQ move to try. Hold Ctrl and click on the map to hear just that frequency across the mix. It only analyses while the window is open, so it costs nothing the rest of the time.</p><span class="spec">Placement · Masking · 40 Hz–20 kHz · drag to pan</span></div>
     <figure class="meas mm" data-mixmap><video muted loop playsinline preload="none" poster="img/meas/tula_mixmap.webp" width="960" height="600" disablepictureinpicture disableremoteplayback aria-label="The Mix Map in its MASKING view, playing 32 seconds of a song: eight tracks, the parts of each that others hide shown in orange, and the top issues listed"><source src="img/meas/tula_mixmap.mp4" type="video/mp4"></video>
     <figcaption><b>The Mix Map, playing 32 seconds of one of my songs</b><span>Straight from the plug-in: eight stems fed through Tulā's own map feed, captured frame by frame offscreen. MASKING view, SONG: orange is the part of a track the rest of the mix hides, and TOP ISSUES says by whom and where.</span><small>Rack colours · 30 frames a second · 48 kHz stems</small></figcaption></figure></article>
-  <article class="tfeat no-plot"><div class="tfeat-txt"><h3>FX: up to four plug-ins inside Tulā</h3><p>Press FX and you can load up to four VST3 effects into Tulā. Each one runs in its own helper process outside your DAW, so if a plug-in crashes, it loses its slot, not your session. Press RESTART and it loads again.</p><p>Every slot has its own MATCH, which keeps that plug-in's output as loud as its input, so you hear what it does and not just that it got louder. Tulā adds no latency by itself, but a hosted plug-in brings its own delay plus one block, and Tulā tells your DAW about it.</p><span class="spec">4 VST3 slots · own process each · Match per slot</span></div></article>
+  <article class="tfeat no-plot"><div class="tfeat-txt"><h3>FX: up to eight plug-ins inside Tulā</h3><p>Press FX and you can load up to eight VST3 effects into Tulā. Each one runs in its own helper process outside your DAW, so if a plug-in crashes, it loses its slot, not your session. Press RESTART and it loads again.</p><p>Every slot has its own MATCH, which keeps that plug-in's output as loud as its input, so you hear what it does and not just that it got louder. Tulā adds no latency by itself, but a hosted plug-in brings its own delay plus one block, and Tulā tells your DAW about it.</p><span class="spec">8 VST3 slots · own process each · Match per slot</span></div></article>
   <article class="tfeat"><div class="tfeat-txt"><h3>Link, Match, Auto Gain and Blind A/B</h3><p>Louder always sounds better, so I took that off the table. With Link on, Out moves opposite to Trim so the track never gets louder on you. Match sets Out so what comes out is as loud as what went in, and A/B flips to the dry signal at that same level.</p><p>Auto Gain keeps Match on all the time, by loudness, RMS or peak: it measures about six seconds, then holds. And if you want to be sure you can really hear it, Blind A/B plays A or B at random, you guess, and it keeps score.</p><span class="spec">Link · Match · Auto Gain · Blind A/B</span></div>
     <div class="meas-grid" data-meas="tula" data-pick="tula_gain tula_auto_gain"></div></article>
   <article class="tfeat bgv-stage"><div class="bgv" aria-hidden="true" style="--bgv-w:min(46%,460px)"><video muted loop playsinline preload="none" poster="img/meas/tula_phase_bg.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/tula_phase_bg.mp4" type="video/mp4"></video></div><div class="tfeat-txt"><h3>Phase: Align, Cohere and Fix L/R</h3><p>Put the tracks that should line up in the same group and hit Align. They listen to 8 seconds of playback, then Tulā finds each track's delay and polarity and delays the early ones to meet the latest. Cohere splits everything below 960 Hz into nine bands and turns each one toward the rest of the group, with no added latency, and a meter shows what's left.</p><p>Fix L/R does the same timing and polarity check between the two sides of one track. It's a button on purpose, because on a spaced stereo pair that time difference is the image.</p><span class="spec">Align · Cohere · Fix L/R · no added latency</span></div>
@@ -71,6 +99,10 @@
 <script src="viewer.js?v=polish2"></script>
 <script src="film.js?v=film10"></script>
 <script src="projector.js?v=editions1"></script>
+<script>
+  // Keep the prints under the main photograph when the section reel is inserted.
+  document.querySelector('.mm-stage').after(document.querySelector('.tula-views'));
+</script>
 <script src="mixmap.js?v=mm5" defer></script>
 <script src="bgvideo.js?v=2" defer></script>
 </body></html>
