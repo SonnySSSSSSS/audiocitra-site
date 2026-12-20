@@ -4,25 +4,42 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laya Compressor · Audio Citra</title>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
-<meta name="description" content="Laya Solid and Laya Tube put different compressor designs on the same drum bus. Compare the snap of the first hit and the way the gain comes back before the next one.">
+<meta name="description" content="Fourteen compressor designs across Laya Solid and Laya Tube. Catch a snare with a fast FET, let a valve stage ride the groove, or run the mix through the preamp alone.">
 <link rel="canonical" href="https://audiocitra.com/laya.html">
 <meta property="og:title" content="Laya Compressor · Audio Citra">
-<meta property="og:description" content="Laya Solid and Laya Tube put different compressor designs on the same drum bus. Compare the snap of the first hit and the way the gain comes back before the next one.">
+<meta property="og:description" content="Fourteen compressor designs across Laya Solid and Laya Tube. Catch a snare with a fast FET, let a valve stage ride the groove, or run the mix through the preamp alone.">
 <meta property="og:image" content="https://audiocitra.com/img/laya-hero.webp">
 <meta property="og:url" content="https://audiocitra.com/laya.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="site.css?v=editions1">
-<link rel="stylesheet" href="development.css?v=1">
+<link rel="stylesheet" href="development.css?v=2">
 </head><body class="development" style="--accent:#88bff4">
 <main id="main">
 <div class="wrap intro">
 <header class="hero"><span class="eyebrow">Compressor · In development</span>
-<h1>Laya</h1><p>Laya Solid and Laya Tube put different compressor designs on the same drum bus. Compare the snap of the first hit and the way the gain comes back before the next one.</p>
+<h1>Laya</h1><p>Fourteen compressor designs across Laya Solid and Laya Tube. Catch a snare with a fast FET, let a valve stage ride the groove, or run the mix through the preamp alone.</p>
 <div class="row"><a class="btn solid" href="workshop.html#beta-laya">Request beta access ↗</a>
-<a class="btn" href="#measurements">Measurements ↓</a></div></header>
+<a class="btn" href="#listen">Listen ↓</a></div></header>
 <figure class="print"><img src="img/laya-hero.webp" alt="Laya compressor, 3D render" width="1920" height="1080"><figcaption>Laya · Solid &amp; Tube</figcaption></figure>
 </div>
+<section id="listen" class="wrap audition" aria-labelledby="listen-heading">
+<div class="audition-copy"><span class="eyebrow">Listen · Level matched</span>
+<h2 id="listen-heading">One drum break, two attacks.</h2><p>Start with the crack of the snare. Switch between Solid and Tube while the drums loop, then follow the cymbals as the gain comes back.</p>
+<a href="#measurements">See the measurements ↓</a></div>
+<div class="audition-deck">
+<div class="transport"><button type="button" class="btn solid start">▶ Play</button>
+<div class="timeline"><canvas aria-hidden="true" data-peaks="39,48,63,67,70,53,47,65,55,71,53,51,59,58,64,55,42,34,18,71,50,57,64,66,74,50,51,65,56,66,51,37,44,32,8,3,43,31,23,18,12,9,8,36,69,31,22,41,23,1,1,41,29,19,17,10,9,7,67,59,27,23,46,18,1,17,26,22,25,16,21,16,19,41,13,2,27,40,5,0,35,35,11,31,64,56,30,35,67,33,27,43,32,5,0,40,24,11,11,8,7,6,33,68,32,23,45,24,2,1,37,24,36,20,10,33,10,67,67,27,22,39,19,1,31,37,12,31,17,36,24,6,42,16,2,21,35,6,1,19,23,16,23,66,61,40,30,67,34,27,44,35,6,0,43,43,24,20,12,10,7,25,68,31,26,47,24,4,1,43,30,22,19,10,9,7,35,69,27,23,38,23,1,2,25,25,22,19,13,9,8,3"></canvas><input aria-label="Playback position" type="range" min="0" max="12" step=".01" value="0" disabled></div>
+<span class="clock">0:12</span></div>
+<div class="versions" role="group" aria-label="Compare recordings"><button type="button" data-src="audio/spanda-2-dry.mp3" data-level="0.61461" aria-pressed="true">Dry</button><button type="button" data-src="audio/laya-solid.mp3" data-level="0.655915" aria-pressed="false">Solid</button><button type="button" data-src="audio/laya-tube.mp3" data-level="1.0" aria-pressed="false">Tube</button></div>
+<div class="settings" aria-live="polite"><p>Original recording. No plug-in processing.</p><p hidden>FET · 4∶1 ratio · 0.4 ms attack · 150 ms release. Threshold −27 dB, preamp on, Drive 40%.</p><p hidden>Valve feedback compressor · 20 ms attack · 180 ms release. Threshold −27 dB, preamp on, Drive 40%.</p></div>
+<p class="problem" role="alert" hidden></p>
+</div></section>
+<section class="wrap playbook"><span class="eyebrow">Laya · Features</span>
+<h2>Choose how the gain comes back.</h2><div class="moves"><article><h3>Solid · 7 designs</h3><p>Go from the sharp grab of a FET in All Buttons mode to the slower movement of an optical compressor. The other five cover two VCA designs, a diode bridge, a Zener limiter and pulse-width modulation.</p></article>
+<article><h3>Tube · 7 designs</h3><p>Try a broadcast limiter on a vocal, or put the vari-mu bus compressor across a mix. Its Groove, Glue and Flow release modes give you three alternatives to a fixed recovery time.</p></article>
+<article><h3>Keep the colour, lose the squeeze</h3><p>On the Solid bus VCA, switch between Pre Only, Comp Only and Pre + Comp. On the Tube bus compressor, use Colour Only to hear the valve stage without gain reduction.</p></article>
+</div></section>
 <section class="wrap bench" id="measurements">
 <div class="head"><span class="eyebrow">On the bench · Laya</span>
 <h2>How much louder does the output get?</h2><p>On a steady tone above threshold, a 12 dB rise at the input produced 3 dB more at the output. That’s the 4∶1 ratio at work. This measures the settled level. Attack and release shape what happens between hits.</p></div>
@@ -52,10 +69,11 @@
 <section class="wrap notes">
 <div class="story"><span class="eyebrow">Development notes</span><h2>The dry half of the mix</h2>
 <p>Parallel compression turned up a problem you can miss when listening to a compressor with Mix at 100%. A preamp can shift the timing of some frequencies more than others. Blend that signal with the original and part of the sound can cancel.</p><p>The development tests followed the phase difference between the two paths across the spectrum. That led to a correction on the dry path inside Laya. The distinction matters if you blend with Mix instead of running a separate send in your DAW.</p></div>
-<div class="controls"><article><h3>Solid and Tube</h3><p>Try a fast FET on a snare, then switch to a valve compressor and listen to the space between hits. The available timing controls follow the design you choose.</p></article>
-<article><h3>Sidechain filtering</h3><p>Raise the sidechain high-pass filter to keep a kick drum from pulling down the whole mix. The filter acts on the detector.</p></article>
-<article><h3>Parallel Mix</h3><p>Bring the dry signal back in until the attack sits where you want it. Switch off the preamp to judge compression on its own.</p></article>
+<div class="controls"><article><h3>Keep the kick out of the detector</h3><p>Raise the sidechain high-pass filter until the kick stops pulling the track down. The filter changes what the compressor listens to while leaving the bass in the audio path.</p></article>
+<article><h3>Decide what moves together</h3><p>The Solid bus VCA has adjustable stereo linking and fixed or adaptive recovery. The Tube bus design lets you choose linked stereo or dual mono.</p></article>
+<article><h3>Catch peaks after the blend</h3><p>Use Mix to bring the original attack back. The output limiter follows the blend and has separate threshold and ceiling controls. Soft and hard clipping are available after it.</p></article>
+<article><h3>Try the same move in Mid/Side</h3><p>Switch a stereo track to M/S to feed the centre and the difference between the channels into the compressor. Compare it with normal stereo on a drum bus and listen to the balance between the snare and the room.</p></article>
 </div></section>
 <aside class="wrap next" aria-label="More from the workshop"><a href="workshop.html">← Workshop</a><a href="samya.html">Samya ↗</a><a href="usma.html">Usma ↗</a></aside>
-</main><script src="site.js?v=workshop3"></script><script src="bench.js?v=1"></script>
+</main><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script>
 </body></html>
