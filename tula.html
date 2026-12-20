@@ -32,6 +32,25 @@
 .get-note{color:var(--mute);font-size:14px}
 @media (max-width:600px){.get-steps li{grid-template-columns:32px 1fr}.get-note{grid-column:2}}
 @media (max-width:700px){.mm-hero::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),var(--bg) 70%)}}
+.tula-views{padding-block:20px 10px;margin-top:8px}
+.tula-views .gal-grid{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:18px;padding:10px 4px}
+.tula-views .gal-grid a{position:relative;flex:1 1 0;max-width:210px;min-width:0;display:block;aspect-ratio:auto;border:0;border-radius:2px;background:var(--paper);padding:8px 8px 0;text-decoration:none;box-shadow:0 12px 24px -10px #000c,0 2px 4px #0006;transform:rotate(var(--r,0deg));transition:transform .25s,box-shadow .25s;overflow:visible}
+.tula-views .gal-grid a::before{content:"";position:absolute;top:-9px;left:50%;width:52px;height:16px;margin-left:-26px;background:rgba(236,226,196,.82);box-shadow:0 1px 2px #0004;transform:rotate(var(--tr,-2deg));z-index:2;pointer-events:none}
+.tula-views .gal-grid a::after{content:attr(data-cap);display:block;font:400 22px/1.1 "Reenie Beanie",cursive;color:var(--ink);padding:9px 4px 10px;text-align:center}
+.tula-views .gal-grid a img{width:100%;height:auto;display:block;border-radius:0;object-fit:contain;transform:none}
+.tula-views .gal-grid a:hover,.tula-views .gal-grid a:focus-visible{transform:rotate(0) scale(1.04);z-index:3;box-shadow:0 22px 36px -12px #000e}
+.tula-views .gal-grid a:nth-child(1){--r:-1.8deg;--tr:3deg}
+.tula-views .gal-grid a:nth-child(2){--r:1.3deg;--tr:-3deg}
+.tula-views .gal-grid a:nth-child(3){--r:-.9deg;--tr:2deg}
+.tula-views .gal-grid a:nth-child(4){--r:1.6deg;--tr:-2.5deg}
+.tula-views .gal-grid a:nth-child(5){--r:-1.4deg;--tr:2.5deg}
+@media (max-width:700px){
+  .tula-views{padding-block:16px 8px}
+  .tula-views .gal-grid{flex-wrap:wrap;gap:18px 12px}
+  .tula-views .gal-grid a{flex:0 1 calc(50% - 8px);max-width:190px;padding:6px 6px 0}
+  .tula-views .gal-grid a::before{width:40px;height:13px;margin-left:-20px;top:-7px}
+  .tula-views .gal-grid a::after{font-size:19px;padding:7px 2px 8px}
+}
 </style>
 </head><body class="projector">
 <main id="main">
@@ -40,6 +59,15 @@
   <header class="hero hero-tight"><span class="eyebrow">Tulā · mix utility · Early access · Free forever</span><h1>Every track, <em>in balance.</em></h1><p>Tulā means scale, as in the kind that balances. It's the little thing I put on every track first. One click stages the whole session. It also hosts your effects in a sandbox and matches their level, lines up the phase between mics, and shows every track in one window, the Mix Map, so you can see what's hiding what.</p>
   <div class="row"><a class="btn solid" href="https://support.audiocitra.com/download/tula">Download free · Windows VST3</a><a class="btn" href="buy.html?product=tula">Free licence &amp; Pro</a><a class="btn" href="#features">What's in it</a></div><p class="spec hero-spec">Free forever · Windows 10/11 64-bit<span data-release="tula"></span></p></header>
   <figure class="plate photo" style="margin:0"><img src="img/skins/tula-studio.webp" alt="Tulā editor in the Studio skin" width="1260" height="822"></figure><p class="cap">Studio skin &middot; straight from the plug-in</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 01 · Audio Citra</span><h2>Tulā</h2><p class="kind">Mix utility</p><dl><dt>Status</dt><dd>Out now, free forever</dd><dt>Contents</dt><dd>Listen All · Mix Map · 4-slot FX host · level match · phase tools · pan · 5 skins</dd></dl><p class="note">The smallest thing here. At default settings it's bit-exact: what comes out is what went in.</p></aside>
+</div>
+<div class="wrap tula-views" role="group" data-gallery aria-label="Tulā views">
+  <div class="gal-grid">
+    <a href="img/tula-views/map.webp" data-cap="Mix Map"><img src="img/tula-views/map.webp" width="960" height="600" alt="Mix Map showing tracks across the stereo field" loading="lazy"></a>
+    <a href="img/tula-views/phase.webp" data-cap="Phase"><img src="img/tula-views/phase.webp" width="1410" height="920" alt="Phase matrix for kick, snare and overheads" loading="lazy"></a>
+    <a href="img/tula-views/fx.webp" data-cap="FX"><img src="img/tula-views/fx.webp" width="1410" height="920" alt="FX chain with Galana, Lahari and Shunya" loading="lazy"></a>
+    <a href="img/tula-views/masking.webp" data-cap="Masking"><img src="img/tula-views/masking.webp" width="960" height="600" alt="Masking between keys, vocals and guitar" loading="lazy"></a>
+    <a href="img/tula-views/ribbons.webp" data-cap="Ribbons"><img src="img/tula-views/ribbons.webp" width="1410" height="920" alt="Phase ribbons for kick, snare and overheads" loading="lazy"></a>
+  </div>
 </div>
 <section id="features"><div class="wrap"><div class="head"><span class="eyebrow">What's in it</span><h2>Small box, <em>does the boring stuff right.</em></h2><p class="lede">Seven things it does. Five of them come with plots. I rendered every plot offline through the plug-in itself at 48 kHz, and the settings are under each one, so you can check my work.</p></div>
   <div class="tfeats">
@@ -71,6 +99,10 @@
 <script src="viewer.js?v=polish2"></script>
 <script src="film.js?v=film10"></script>
 <script src="projector.js?v=editions1"></script>
+<script>
+  // Keep the prints under the main photograph when the section reel is inserted.
+  document.querySelector('.mm-stage').after(document.querySelector('.tula-views'));
+</script>
 <script src="mixmap.js?v=mm5" defer></script>
 <script src="bgvideo.js?v=2" defer></script>
 </body></html>
