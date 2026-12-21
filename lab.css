@@ -1,0 +1,322 @@
+/* Audio Citra inline lab triggers and shared toy popover.
+ * Shared styles ONLY for .lab-trigger, enclosing .lab-pop, .lab-x close, and .lab-host.
+ * Individual toys supply their own visual styles.
+ */
+
+@font-face {
+  font-family: "LabHand";
+  src: url("fonts/lab/Kalam-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LabComic";
+  src: url("fonts/lab/Bangers-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LabType";
+  src: url("fonts/lab/BarlowCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "LabPrint";
+  src: url("fonts/lab/VT323-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.lab-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 52%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.16s ease, color 0.16s ease;
+}
+
+.lab-trigger:hover,
+.lab-trigger:focus-visible,
+.lab-trigger[aria-expanded="true"] {
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--accent, var(--tula, #e8b04a)) 85%, currentColor);
+  text-decoration-thickness: 1.5px;
+}
+
+.lab-trigger:focus-visible {
+  outline: 2px solid var(--accent, var(--tula, #e8b04a));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.lab-pop {
+  position: fixed;
+  z-index: 120;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter:
+    drop-shadow(0 16px 28px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.56));
+  color: var(--night-fg, #ece9f2);
+  color-scheme: dark;
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.lab-pop.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.lab-pop.is-reduced,
+.still .lab-pop {
+  transition: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-trigger,
+  .lab-pop,
+  .lab-x {
+    transition: none;
+  }
+  .lab-pop {
+    transform: none;
+  }
+}
+
+.lab-x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #4b4757 0%, #2a2733 48%, #15131a 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.75),
+    0 2px 5px rgba(0, 0, 0, 0.72);
+  color: rgba(242, 238, 248, 0.92);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.85), 0 -1px 0 rgba(0, 0, 0, 0.65);
+  font: 700 13px/1 var(--mono, ui-monospace, monospace);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+}
+
+/* Expanded invisible hit area around the tiny screw head */
+.lab-x::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.lab-x:hover,
+.lab-x:focus-visible {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--tula, #e8b04a) 72%, rgba(255, 255, 255, 0.28));
+  background:
+    radial-gradient(circle at 35% 30%, #5b5569 0%, #342f3f 48%, #191620 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(232, 176, 74, 0.35),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.7),
+    0 0 0 2px rgba(232, 176, 74, 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.78);
+}
+
+.lab-x:active {
+  transform: scale(0.94) rotate(8deg);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.82),
+    0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.lab-x:focus-visible {
+  outline: 2px solid var(--tula, #e8b04a);
+  outline-offset: 2px;
+}
+
+.lab-host {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: min(300px, calc(100vw - 24px));
+  max-height: min(240px, calc(100vh - 32px));
+  margin: 0 auto;
+  overflow: visible;
+  font: 700 12px/1.4 "LabType", var(--body, system-ui, sans-serif);
+  color: var(--night-fg, #ece9f2);
+}
+
+@media (max-width: 420px) {
+  .lab-pop {
+    max-width: calc(100vw - 12px);
+    padding: 4px;
+  }
+  .lab-host {
+    max-width: calc(100vw - 20px);
+  }
+  .lab-x {
+    top: -4px;
+    right: -4px;
+  }
+}
+
+/* --- Spanda / Shunya (.act-a) explicit responsive width --- */
+.lab-host:has(.act-a),
+.lab-host .act-a {
+  width: min(268px, calc(100vw - 28px));
+  min-width: min(268px, calc(100vw - 28px));
+  max-width: min(268px, calc(100vw - 28px));
+  box-sizing: border-box;
+}
+
+/* --- Batch B opaque scene-matched backgrounds (leave 1176 .ac-tb-comp untouched) --- */
+
+/* Ensure captions/punchlines inside non-1176 batch B toys sit on opaque backing */
+.lab-host .ac-tb:not(:has(.ac-tb-comp)) .ac-tb-punch {
+  background: #141219;
+  padding: 3px 8px;
+  margin-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+/* picks: dark felt desk mat */
+.lab-host .ac-tb:has(.ac-tb-picks) {
+  background: #141118;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52);
+}
+
+/* plane: flight chart / aeronautical grid plate */
+.lab-host .ac-tb:has(.ac-tb-plane) {
+  background:
+    linear-gradient(rgba(114, 200, 232, 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(114, 200, 232, 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(120% 95% at 22% 18%, #1e2a38 0%, #141c27 58%, #0e141c 100%);
+  border: 1px solid rgba(114, 200, 232, 0.28);
+  border-radius: 4px 12px 4px 12px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 3px rgba(14, 20, 28, 0.55),
+    0 10px 24px rgba(0, 0, 0, 0.58);
+}
+
+/* kick: curved speaker baffle cabinet */
+.lab-host .ac-tb:has(.ac-tb-kick) {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 2px,
+      rgba(0, 0, 0, 0.09) 2px,
+      rgba(0, 0, 0, 0.09) 4px
+    ),
+    radial-gradient(90% 90% at 38% 50%, #2a2420 0%, #1b1714 64%, #110e0c 100%);
+  border: 1.5px solid #3f362f;
+  border-radius: 22px 10px 10px 22px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.06),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 10px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* perfect: brushed mixer console trim channel strip */
+.lab-host .ac-tb:has(.ac-tb-perf) {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.028) 0px,
+      rgba(255, 255, 255, 0.028) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(180deg, #2b2931 0%, #1f1d24 55%, #16141a 100%);
+  border: 1px solid #433f4d;
+  border-top: 2px solid #595366;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.68),
+    0 10px 24px rgba(0, 0, 0, 0.58);
+}
+
+/* curves: dark studio EQ analyzer screen */
+.lab-host .ac-tb:has(.ac-tb-curves) {
+  background:
+    linear-gradient(rgba(232, 176, 74, 0.06) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, rgba(232, 176, 74, 0.06) 1px, transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(100% 90% at 50% 45%, #1f1b26 0%, #121017 75%, #0c0a10 100%);
+  border: 1.5px solid rgba(232, 176, 74, 0.3);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.72),
+    0 10px 24px rgba(0, 0, 0, 0.56);
+}
+
+/* family: warm framed portrait matte */
+.lab-host .ac-tb:has(.ac-tb-family) {
+  background:
+    radial-gradient(95% 88% at 50% 42%, #2e241f 0%, #1e1714 68%, #140f0d 100%);
+  border: 3px solid #6b523d;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px #1c1512,
+    inset 0 0 0 3px rgba(232, 198, 146, 0.28),
+    0 10px 24px rgba(0, 0, 0, 0.62);
+}
+
+/* scope: opaque backing behind punchline as well */
+.lab-host .ac-tb:has(.ac-tb-scope) {
+  background: #07110b;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}

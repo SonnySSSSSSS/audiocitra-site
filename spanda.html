@@ -15,37 +15,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
 <link rel="stylesheet" href="site.css?v=editions1">
+<link rel="stylesheet" href="lab.css">
 <style>body{--accent:var(--spanda)}</style>
 </head><body class="projector">
 <main id="main">
 <div class="wrap"><div class="soon-banner" role="note"><b>Coming soon</b><p><a href="tula.html">Tulā</a> is out first so I can test it properly. Spanda follows when it&#39;s ready.. have a look around, it&#39;s all real, it just isn&#39;t out yet.</p><a class="btn" href="workshop.html#beta-spanda" aria-label="Join the Spanda beta">Request beta access ↗</a></div></div><div class="wrap stage">
   <header class="hero hero-tight">
     <span class="eyebrow">Spanda · channel strip</span>
-    <h1>Seven modules. <em>One strip.</em></h1>
-    <p>This is the big one.. the one I've been building the longest. A lot of it I fitted to analysis, then broke back down into parts you can combine yourself, and strips on different tracks talk to each other.</p>
+    <h1>I think I went in <em>for a compressor.</em></h1>
+    <p>You ever go to the hardware store for ONE thing? Yeah. Seven modules. Four skins. A mixer that talks to every instance.</p>
+    <p>This is my longest project. I took what I learned from measuring gear and broke the compressor and EQ down into 71 parts you can mix and match. Just don't blame me when you spend an hour building a compressor.</p>
     <div class="row"><a class="btn solid" href="#inside">Take it apart</a><a class="btn" href="#listen">Listen</a><a class="btn" href="#parts">Parts</a></div>
   </header>
   <figure class="plate photo" style="margin:0"><img src="img/dyn-noir-hero.webp" alt="Spanda Dynamics module in the Noir skin, rendered in 3D at a three-quarter angle" width="1280" height="720"></figure>
-  <p class="cap">Dynamics · Noir skin · rendered in 3D from the plug-in's own screen</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 02 · Audio Citra</span><h2>Spanda</h2><p class="kind">Channel strip</p><dl><dt>Status</dt><dd>In the workshop</dd><dt>Contents</dt><dd>7 modules · 71 compressor and EQ parts · 4 skins</dd></dl><p class="note">The big one. Strips on different tracks talk to each other, which is either a feature or a cry for help.</p></aside>
+  <p class="cap">Dynamics · Noir skin · rendered in 3D from the plug-in's own screen</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 02 · Audio Citra</span><h2>Spanda</h2><p class="kind">Channel strip</p><dl><dt>Status</dt><dd>In the workshop</dd><dt>Contents</dt><dd>7 modules · 71 compressor and EQ parts · 4 skins</dd></dl><p class="note">They talk behind your back. Strips on different tracks find each other and share a mixer.</p></aside>
 </div>
 
 <div class="td" id="inside" data-teardown="spanda" style="--n:7"></div>
 
 <section id="listen"><div class="wrap">
   <div class="head"><span class="eyebrow">Listen</span><h2>Ok, <em>have a listen.</em></h2>
-    <p class="lede">Hit play and flip between Dry and Spanda. I matched the loudness on both, so you're hearing what it actually does.. not just "louder sounds better".</p></div>
+    <p class="lede">Hit play and flip between Dry and Spanda. Loudness is matched on both, so you hear what it actually does.. not just "louder sounds better."</p></div>
   <div class="listen" data-listen="spanda" data-name="Spanda"></div>
 </div></section>
 
 <section id="parts" class="bgv-stage"><div class="wrap"><div class="bgv" aria-hidden="true" style="--bgv-w:48%"><video muted loop playsinline preload="none" poster="img/meas/spanda_parts_bg.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/spanda_parts_bg.mp4" type="video/mp4"></video></div>
-  <div class="head"><span class="eyebrow">Parts</span><h2>Build the compressor <em>part by part.</em></h2>
-    <p class="lede">Ok this is my favourite room in here. Switch Dynamics or EQ to CUSTOM and every stage of the circuit turns into a slot you fill yourself. Each part tells you what it does and what I'd use it on. Go ahead, pick some parts below.. or start from a recipe to see how I&#39;d put one together.</p></div>
+  <div class="head"><span class="eyebrow">Parts</span><h2>Wanna build a compressor? <em>Here. Have some parts.</em></h2>
+    <p class="lede">Flip Dynamics or EQ to CUSTOM and every stage of the circuit becomes a slot. Pick your own parts below—if you came in for <button type="button" class="lab-trigger" data-lab="receipt">ONE thing</button>, good luck—or grab a recipe and completely disrespect my intentions. Encouraged, actually.</p></div>
   <div data-parts></div>
 </div></section>
 
 <section id="walkthrough"><div class="wrap">
-  <div class="head"><span class="eyebrow">Walkthrough <span class="draft-tag">Draft</span></span><h2>Watch <em>the walkthrough.</em></h2>
-    <p class="lede">Every module, how to get around, and a vocal strip from scratch. Long one.. it's a big plug-in. Then three more: support and your licence, how parts work, and running every track from the mixer.</p></div>
+  <div class="head"><span class="eyebrow">Walkthrough <span class="draft-tag">Draft</span></span><h2>They talk <em>behind your back.</em></h2>
+    <p class="lede">Every module, a vocal strip from scratch, and the strips mixer that saves you from opening <button type="button" class="lab-trigger" data-lab="windows">47 windows</button> just looking for the snare. Plus three shorter ones on support, parts, and running every track from one place.</p></div>
   <div class="walk" data-src="video/spanda.mp4" data-youtube="">
       <button class="walk-play" type="button" aria-label="Play: Spanda walkthrough">
         <img src="img/walk/spanda.webp" alt="" loading="lazy" width="1280" height="720"><span class="walk-btn" aria-hidden="true"></span>
@@ -125,8 +127,8 @@
 </div></section>
 
 <section id="skins" class="bgv-stage"><div class="wrap"><div class="bgv" aria-hidden="true" style="--bgv-w:52%"><video muted loop playsinline preload="none" poster="img/meas/spanda_modules_bg.webp" disablepictureinpicture disableremoteplayback><source src="img/meas/spanda_modules_bg.mp4" type="video/mp4"></video></div>
-  <div class="head"><span class="eyebrow">Skins</span><h2>Every module, <em>four skins.</em></h2>
-    <p class="lede">Pick a module, then a skin. Noir, Cinematic, Clear and Smart.. every module has all four, so pick the one you like looking at.</p></div>
+  <div class="head"><span class="eyebrow">Skins</span><h2>Four different <em>pieces of furniture.</em></h2>
+    <p class="lede">Noir, Cinematic, Clear, Smart. Same seven modules underneath, just dressed for different moods. Pick the one you don't mind staring at for six hours.</p></div>
 
   <div data-viewer><script type="application/json">{"name": "Spanda", "mods": [{"name": "Console", "title": "Linked strips", "text": "Set a strip to Stem, Bus or Master and it finds the strips on your other tracks and links up. Pick a console flavour too: Signature, Vintage British, Discrete American, Modern Ultra-Linear or Custom.", "skins": {"Noir": "img/con-noir.webp?v=s1854", "Cinematic": "img/con-cin.webp?v=s1854", "Clear": "img/con-clr.webp?v=s1854", "Smart": "img/smart-console.webp?v=s1854"}}, {"name": "Rail", "title": "Shared flow", "text": "Passes level and energy between linked strips, so the mix moves together. The display has 11 analyzer styles.. SPIRALS is my new favourite, a spectrum fountain that finds resonances for you.", "skins": {"Noir": "img/rail-noir.webp?v=s1854", "Cinematic": "img/rail-cin.webp?v=s1854", "Clear": "img/rail-clr.webp?v=s1854", "Smart": "img/smart-rail.webp?v=s1854"}}, {"name": "Neural", "title": "Your captures", "text": "Load your own neural capture files, or get them from TONE3000 right in the tone browser, then dial in Drive and Mix. It&#39;s still in beta.", "skins": {"Noir": "img/neu-noir.webp?v=s1854", "Cinematic": "img/neu-cin.webp?v=s1854", "Clear": "img/neu-clr.webp?v=s1854", "Smart": "img/smart-neural.webp?v=s1854"}}, {"name": "Dynamics", "title": "Voicings or parts", "text": "Pick a compressor voicing.. or build your own from parts. There's a gate and de-esser in here too, and it all runs stereo or mid-side.", "skins": {"Noir": "img/dyn-noir.webp?v=s1854", "Cinematic": "img/dyn-cin.webp?v=s1854", "Clear": "img/dyn-clr.webp?v=s1854", "Smart": "img/smart-dynamics.webp?v=s1854"}}, {"name": "EQ", "title": "Four bands", "text": "Bells and shelves, six EQ voicings, series or parallel, stereo or mid-side.. and a new Macro curve that tilts and smiles the whole thing before the bands.", "skins": {"Noir": "img/eq-noir.webp?v=s1854", "Cinematic": "img/eq-cin.webp?v=s1854", "Clear": "img/eq-clr.webp?v=s1854", "Smart": "img/smart-eq.webp?v=s1854"}}, {"name": "Finisher", "title": "Colour and clipping", "text": "Lysium, Logos, A-Roll, Tarus and Kill: preamp colour, tube, tape (five machine models at 15 or 30 IPS) and a couple of clippers.", "skins": {"Noir": "img/fin-noir.webp?v=s1854", "Cinematic": "img/fin-cin.webp?v=s1854", "Clear": "img/fin-clr.webp?v=s1854", "Smart": "img/smart-finisher.webp?v=s1854"}}, {"name": "Limiter", "title": "True peak", "text": "Three modes, and the ceiling holds in true peak. No sneaky overs.", "skins": {"Noir": "img/lim-noir.webp?v=s1854", "Cinematic": "img/lim-cin.webp?v=s1854", "Clear": "img/lim-clr.webp?v=s1854", "Smart": "img/smart-limiter.webp?v=s1854"}}]}</script></div>
 
@@ -151,7 +153,7 @@
 
 <section><div class="wrap cta">
   <h2>Spanda isn&#39;t out yet</h2>
-  <p class="lede">I&#39;m still finishing it, so there&#39;s no download or single licence for it just yet. It&#39;ll be right here when it&#39;s ready.</p>
+  <p class="lede">I&#39;m still finishing it. It&#39;ll be right here when it&#39;s ready.. which is a very polite way of saying I&#39;m not giving you a date yet.</p>
   <a class="btn" href="workshop.html#beta-spanda" aria-label="Join the Spanda beta">Request beta access ↗</a><p class="lede req">VST3 · Windows 64-bit · licence, trial and updates right inside the plug-in</p>
 </div></section>
 </main>
@@ -160,4 +162,5 @@
 <script src="film.js?v=film10"></script>
 <script src="projector.js?v=editions1"></script>
 <script src="bgvideo.js?v=2" defer></script>
+<script defer src="toys-a.js?v=receipt-bender-2"></script><script defer src="toys-b.js"></script><script defer src="lab.js"></script><script defer src="department.js"></script>
 </body></html>

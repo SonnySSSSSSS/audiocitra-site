@@ -14,18 +14,19 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="site.css?v=editions1">
 <link rel="stylesheet" href="development.css?v=2">
+<link rel="stylesheet" href="lab.css">
 </head><body class="development" style="--accent:#e7ab7b">
 <main id="main">
 <div class="wrap intro">
 <header class="hero"><span class="eyebrow">Preamp · In development</span>
-<h1>Usma</h1><p>Twenty-five preamps and four link groups. Drive a whole drum kit from one window, give each channel its own variation and keep the lowest octave clean.</p>
+<h1>Usma</h1><p>Who the hell needs 25 preamps? Apparently I do. It gets worse. I started getting interested in what they were doing when they were barely doing anything at all.</p><p>Four link groups, per-channel variation, and you can keep the low end clean. <button type="button" class="lab-trigger" data-lab="family">You decide how dysfunctional the family gets.</button></p>
 <div class="row"><a class="btn solid" href="workshop.html#beta-usma">Request beta access ↗</a>
 <a class="btn" href="#listen">Listen ↓</a></div></header>
 <figure class="print"><img src="img/usma-hero.webp" alt="Usma preamp, 3D render" width="1920" height="1080"><figcaption>Usma · Preamp studies</figcaption></figure>
 </div>
 <section id="listen" class="wrap audition" aria-labelledby="listen-heading">
 <div class="audition-copy"><span class="eyebrow">Listen · Level matched</span>
-<h2 id="listen-heading">Follow the ends of the words.</h2><p>Switch Drive from 25% to 85% on the same vocal. Listen to the vowels, then the breath between phrases. The playback levels are matched across the whole clip.</p>
+<h2 id="listen-heading">Follow the ends of the words.</h2><p>Jump Drive from 25% to 85% on the same vocal. Listen to the vowels, then the breath between phrases. Levels are matched across the clip so you hear character, not volume.</p>
 <a href="#measurements">See the measurements ↓</a></div>
 <div class="audition-deck">
 <div class="transport"><button type="button" class="btn solid start">▶ Play</button>
@@ -36,13 +37,13 @@
 <p class="problem" role="alert" hidden></p>
 </div></section>
 <section class="wrap playbook"><span class="eyebrow">Usma · Features</span>
-<h2>One move across a whole kit.</h2><div class="moves"><article><h3>Set up the group</h3><p>Put the close mics and overheads in Group A. Click Set Input and play a loud passage for about three seconds. Each instance sets its own trim to aim for −6 dBFS peaks at the preamp.</p></article>
-<article><h3>Move together, keep the offsets</h3><p>Turn Drive on one track and the others move by the same amount. Hold Shift to give them the same value or Alt to change one track alone. Groups A–D follow manual edits. DAW automation stays local.</p></article>
-<article><h3>Leave the lows alone</h3><p>Set Clean Low to 100 Hz to route the bottom of a kick around the distortion. Clean High can do the same for cymbals. The clean bands rejoin the processed signal with their timing aligned.</p></article>
+<h2>One move across a whole kit.</h2><div class="moves"><article><h3>Group the kit, skip the chores</h3><p>Drop the close mics and overheads into Group A. Hit Set Input, play three seconds of loud drums, and each channel trims itself for −6 dBFS peaks. Opening 12 windows to turn one knob is a stupid way to spend an afternoon.</p></article>
+<article><h3>Move together, keep the offsets</h3><p>Turn Drive on one track and the rest follow by the same offset. Hold Shift to match values, or Alt to nudge one track solo. Groups A–D follow manual edits while DAW automation stays local.</p></article>
+<article><h3>Leave the bass alone</h3><p>Set Clean Low to 100 Hz to route the bottom of a kick straight around the dirt. Clean High does the same for cymbals. Both clean bands rejoin timing-aligned.</p></article>
 </div></section>
 <section class="wrap bench" id="measurements">
 <div class="head"><span class="eyebrow">On the bench · Usma</span>
-<h2>Where does the third harmonic take over?</h2><p>At 50% Drive, the second harmonic sits nearly 8 dB above the third. By 70%, their order has flipped. The third is now about 9 dB stronger. That change in balance is easy to miss if you only look at total distortion.</p></div>
+<h2>Where does the third harmonic take over?</h2><p>At 50% Drive, the second harmonic sits nearly 8 dB above the third. By 70%, they’ve swapped places and the third is roughly 9 dB louder. Total distortion alone hides that flip completely.</p></div>
 <figure class="plot" data-test="usma">
 <div class="trace" hidden><div class="reading"></div><svg aria-hidden="true"></svg>
 <label>Inspect a reading <input type="range" min="0" max="10" value="7"></label></div>
@@ -63,13 +64,13 @@
 </tbody></table></details>
 </figure></section>
 <section class="wrap notes">
-<div class="story"><span class="eyebrow">Development notes</span><h2>What the loud tests missed</h2>
-<p>A loud sine wave is useful for finding out how hard a preamp can be pushed. Quiet tones exposed a different problem during development. In some models at full Drive, a tiny bend in the response near zero added extra harmonics every time the signal crossed it.</p><p>That sent the testing back down to the quiet end of the range. The tests compared the model with a circuit calculation at several input levels. The sweep above keeps the input steady and turns Drive instead.</p></div>
-<div class="controls"><article><h3>A different channel for each mic</h3><p>Choose a channel number and raise Variation for small, repeatable differences in level, drive and tone. The two sides of a stereo pair share the same variation.</p></article>
-<article><h3>Two ways to manage level</h3><p>I/O Link turns Output down by the amount you raise Input. Auto Gain measures the processed sound for two to five seconds, then holds its correction so it won’t chase every phrase.</p></article>
-<article><h3>Compare the group in one click</h3><p>Store two sounds in A and B and switch the group together. Alt-click to audition just one instance. Mix, polarity and channel number remain independent when you turn the group controls.</p></article>
-<article><h3>Link across Tulā windows</h3><p>On Windows, grouped Usma instances can exchange edits even when Tulā runs them in separate sandbox processes. Undo a linked move from the window where you made it. Groups can span open projects in the same host.</p></article>
+<div class="story"><span class="eyebrow">Development notes</span><h2>The loud tests lied to me</h2>
+<p>Well.. they told me exactly what I asked them. I was asking the wrong question. Loud sines show how hard a preamp can be pushed, not what happens when a quiet tone crosses zero. At full Drive on some models, a tiny bend right near zero kept spitting out extra harmonics on every crossing. <button type="button" class="lab-trigger" data-lab="scope">Back to the lab.</button> The sweep above holds the input steady and moves Drive instead.</p><h3>The great Volterra argument</h3><p>I came pretty damn close to giving up on Volterra. The circuit model was more accurate, I was told.</p><p>Great.</p><p><strong>Then why do I like THIS one better?</strong></p><p>Some of those little imperfections sounded beautiful to me. So I kept digging.</p></div>
+<div class="controls"><article><h3>A different channel for each mic</h3><p>Pick a channel number and turn up Variation for small, repeatable shifts in level, drive and tone. Stereo pairs share the same variation.</p></article>
+<article><h3>Two ways to manage level</h3><p>I/O Link drops Output as fast as you push Input. Auto Gain listens for two to five seconds, then locks its correction so it stops chasing every phrase.</p></article>
+<article><h3>Compare the group in one click</h3><p>Park two sounds in A and B and flip the whole group at once. Alt-click to audition a single channel. Mix, polarity and channel number stay independent.</p></article>
+<article><h3>Cross-Tulā groups</h3><p>On Windows, grouped Usma instances still talk even when Tulā isolates them in separate sandbox processes. Undo a linked move from the window where you made it. Groups can span open projects in the same host.</p></article>
 </div></section>
 <aside class="wrap next" aria-label="More from the workshop"><a href="workshop.html">← Workshop</a><a href="laya.html">Laya ↗</a><a href="samya.html">Samya ↗</a></aside>
-</main><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script>
+</main><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script><script defer src="toys-a.js"></script><script defer src="toys-b.js"></script><script defer src="lab.js"></script><script defer src="department.js"></script>
 </body></html>

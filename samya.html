@@ -14,18 +14,19 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="site.css?v=editions1">
 <link rel="stylesheet" href="development.css?v=4">
+<link rel="stylesheet" href="lab.css">
 </head><body class="development" style="--accent:#80d8bc">
 <main id="main">
 <div class="wrap intro">
 <header class="hero"><span class="eyebrow">Equalizer · In development</span>
-<h1>Samya</h1><p>Fourteen equalizers across Samya Tone and Samya Precision. Lift the bass and tuck the low mids in one move, or take a quarter of a decibel off the centre while leaving the sides alone.</p>
+<h1>Samya</h1><p>Sometimes you need a quarter of a dB. Sometimes you need to grab the bass knob and turn that fucker all the way up!</p><p>11 you say? I SAY 111!!!</p><p>Fourteen designs, both personalities: Tone is the kind of EQ where you turn a knob, make a face, turn it a little further and go.. <button type="button" class="lab-trigger" data-lab="perfect">There.</button></p>
 <div class="row"><a class="btn solid" href="workshop.html#beta-samya">Request beta access ↗</a>
 <a class="btn" href="#listen">Listen ↓</a></div></header>
 <div class="prints"><figure class="print"><img src="img/samya-hero.webp" alt="Samya, Nouveau skin: a green and brass cabinet, 3D render" width="1920" height="1080"><figcaption>Samya Tone · Nouveau</figcaption></figure><figure class="print"><img src="img/samya-cabinet-hero.webp" alt="Samya, Cabinet skin: a grey-green cabinet with two needle meters, 3D render" width="1920" height="1080" loading="lazy"><figcaption>Samya Precision · Cabinet</figcaption></figure></div>
 </div>
 <section id="listen" class="wrap audition" aria-labelledby="listen-heading">
 <div class="audition-copy"><span class="eyebrow">Listen · Level matched</span>
-<h2 id="listen-heading">Two ways to clear the middle.</h2><p>Listen to the space between the bass and the vocal. Tone uses a pair of overlapping low curves. Precision cuts the low mids directly and lifts the presence range.</p>
+<h2 id="listen-heading">Two ways to clear the middle.</h2><p>Listen to the gap between the bass and the vocal. Tone leans on two overlapping low curves. Precision cuts the low mids straight out and lifts the presence range.</p>
 <a href="#measurements">See the measurements ↓</a></div>
 <div class="audition-deck">
 <div class="transport"><button type="button" class="btn solid start">▶ Play</button>
@@ -36,13 +37,13 @@
 <p class="problem" role="alert" hidden></p>
 </div></section>
 <section class="wrap playbook"><span class="eyebrow">Samya · Features</span>
-<h2>One curve for the vocal. Another for the room.</h2><div class="moves"><article><h3>Tone · 7 designs</h3><p>Start with a passive low end, a bank of fixed bands or a broad shelving EQ. The air band gives you another way to lift the top of a vocal without rebuilding the whole curve.</p></article>
-<article><h3>Precision · 7 designs</h3><p>Move between console filters, a four-band constant-Q design and a mastering EQ. On the mastering EQ, select a ±6 or ±12 dB range, then work in 0.25 dB steps, 0.5 dB steps or continuously.</p></article>
-<article><h3>Hear the sides on their own</h3><p>Switch to Mid/Side and use TO S to copy the centre settings to the sides. Turn Link off, solo the sides and adjust the room around the vocal. Return to stereo monitoring to judge the whole mix.</p></article>
+<h2>Broad strokes or surgical cuts.</h2><div class="moves"><article><h3>Tone · 7 designs</h3><p>Broad passive low end, fixed bands, wide shelves, and an air band to lift the top of a vocal without tearing the whole curve apart. The kind of EQ you dial with your eyes closed.</p></article>
+<article><h3>Precision · 7 designs</h3><p>Console filters, a four-band constant-Q EQ, and a mastering EQ with ±6 or ±12 dB ranges in 0.25 dB, 0.5 dB, or continuous steps. For finding EXACTLY what frequency needs to get the hell out.</p></article>
+<article><h3>Sides</h3><p>Flip to Mid/Side, hit TO S to copy the centre over, unlink, and solo the sides. Fix the room around the vocal—or undo the interesting decisions you made 3 hours ago.</p></article>
 </div></section>
 <section class="wrap bench" id="measurements">
 <div class="head"><span class="eyebrow">On the bench · Samya</span>
-<h2>What happens when you boost and cut together?</h2><p>With both low controls at 5, the bass still rose 6.10 dB at 60 Hz. At 800 Hz the same settings cut 2.57 dB. The curves overlap, but their shapes are different.</p></div>
+<h2>Boost and cut the same frequency?</h2><p><button type="button" class="lab-trigger" data-lab="curves">Wouldn't they just cancel each other out?</button> Ohhh.. I was hoping you'd ask. With both low knobs parked at 5, the bass still climbed 6.10 dB at 60 Hz while 800 Hz dipped 2.57 dB. Two different shapes doing one very useful trick.</p></div>
 <figure class="plot" data-test="samya">
 <div class="trace" hidden><div class="reading"></div><svg aria-hidden="true"></svg>
 <label>Inspect a reading <input type="range" min="0" max="20" value="3"></label></div>
@@ -73,13 +74,13 @@
 </tbody></table></details>
 </figure></section>
 <section class="wrap notes">
-<div class="story"><span class="eyebrow">Development notes</span><h2>From one passive EQ to two plug-ins</h2>
-<p>Samya began inside the Laya project with a passive equalizer, a transformer and a preamp. That first EQ had an odd advantage. Its two low controls let you lift the bottom and carve away some of the weight above it in one move.</p><p>As the collection grew, it split into Tone and Precision. Tone keeps those broad moves close at hand. Precision gives you more ways to choose where a band lands. Both share the same channel controls.</p></div>
-<div class="controls"><article><h3>Two lanes, two preamps</h3><p>Left/Right and Mid/Side each let you edit two sets of controls. Copy the EQ and Drive settings across in one move, or link the lanes to turn matching controls together.</p></article>
-<article><h3>Native or Extended</h3><p>Native keeps the original control ranges. Extended gives supported bands more reach, up to about 20 dB in either direction on many of them. The limit depends on the circuit.</p></article>
-<article><h3>Check the EQ against the preamp</h3><p>Switch EQ In off to hear the preamp on its own. Compare two settings with A/B, use Auto Gain to check the level and choose automatic oversampling or a fixed factor up to 16×.</p></article>
-<article><h3>See what changed</h3><p>Choose the Spectrum view in Tone to compare the incoming and outgoing spectra against the EQ curve. Watch where the bass lift ends as you turn up Low Cut, then check it with EQ In.</p></article>
+<div class="story"><span class="eyebrow">Development notes</span><h2>One passive EQ turned into two plug-ins</h2>
+<p>Samya started inside the Laya project: a passive equalizer, a transformer, and a preamp. That first EQ had a weird advantage. Two low knobs let you push the bottom up and carve the weight right above it in a single move.</p><p>As the rack grew, it split into Tone and Precision. Tone keeps the big, obvious moves close at hand. Precision lets you park a band on the exact spot that bothers you. Same channel controls underneath both.</p></div>
+<div class="controls"><article><h3>Two lanes, two preamps</h3><p>Left/Right and Mid/Side each give you two full sets of controls. Copy EQ and Drive across in one click, or link them to turn matching knobs together.</p></article>
+<article><h3>Native or Extended</h3><p>Native keeps the original control ranges. Extended unlocks more reach on supported bands—up to about 20 dB either way on many of them, depending on the circuit.</p></article>
+<article><h3>Check the EQ against the preamp</h3><p>Flip EQ In off to hear the preamp naked. A/B two settings, check level with Auto Gain, and pick automatic oversampling or a fixed factor up to 16×.</p></article>
+<article><h3>See what changed</h3><p>Open Spectrum view in Tone to compare input and output against the EQ curve. Watch the bass lift bend as you crank Low Cut, then bypass EQ In to keep yourself honest.</p></article>
 </div></section>
 <aside class="wrap next" aria-label="More from the workshop"><a href="workshop.html">← Workshop</a><a href="laya.html">Laya ↗</a><a href="usma.html">Usma ↗</a></aside>
-</main><script src="prints.js?v=1"></script><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script>
+</main><script src="prints.js?v=1"></script><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script><script defer src="toys-a.js"></script><script defer src="toys-b.js"></script><script defer src="lab.js"></script><script defer src="department.js"></script>
 </body></html>

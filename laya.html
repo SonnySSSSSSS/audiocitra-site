@@ -14,18 +14,19 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="stylesheet" href="site.css?v=editions1">
 <link rel="stylesheet" href="development.css?v=4">
+<link rel="stylesheet" href="lab.css">
 </head><body class="development" style="--accent:#88bff4">
 <main id="main">
 <div class="wrap intro">
 <header class="hero"><span class="eyebrow">Compressor · In development</span>
-<h1>Laya</h1><p>Fourteen compressor designs across Laya Solid and Laya Tube. Catch a snare with a fast FET, let a valve stage ride the groove, or run the mix through the preamp alone.</p>
+<h1>Laya</h1><p>Can you hear what it's doing? No? Good. Wait.. which compressor are we talking about?</p><p>Seven solid-state, seven valve. From a fast FET in <button type="button" class="lab-trigger" data-lab="buttons">ALL BUTTONS</button> mode to a slow valve stage, or abuse an innocent drum room—and run the preamp alone when you just want the colour.</p>
 <div class="row"><a class="btn solid" href="workshop.html#beta-laya">Request beta access ↗</a>
 <a class="btn" href="#listen">Listen ↓</a></div></header>
 <div class="prints"><figure class="print"><img src="img/laya-hero.webp" alt="Laya, Cobalt skin: a blue rack unit with chrome knobs, 3D render" width="1920" height="1080"><figcaption>Laya Tube · Cobalt</figcaption></figure><figure class="print"><img src="img/laya-ivory-hero.webp" alt="Laya, Ivory skin: a cream rack unit with a gain reduction graph and meters, 3D render" width="1920" height="1080" loading="lazy"><figcaption>Laya Solid · Ivory</figcaption></figure></div>
 </div>
 <section id="listen" class="wrap audition" aria-labelledby="listen-heading">
 <div class="audition-copy"><span class="eyebrow">Listen · Level matched</span>
-<h2 id="listen-heading">One drum break, two attacks.</h2><p>Start with the crack of the snare. Switch between Solid and Tube while the drums loop, then follow the cymbals as the gain comes back.</p>
+<h2 id="listen-heading">One drum break. Two very different mornings.</h2><p>Start with the snare. Flip between Solid and Tube while it loops, then listen to the cymbals AFTER the snare when the gain crawls back up.</p>
 <a href="#measurements">See the measurements ↓</a></div>
 <div class="audition-deck">
 <div class="transport"><button type="button" class="btn solid start">▶ Play</button>
@@ -36,13 +37,13 @@
 <p class="problem" role="alert" hidden></p>
 </div></section>
 <section class="wrap playbook"><span class="eyebrow">Laya · Features</span>
-<h2>Choose how the gain comes back.</h2><div class="moves"><article><h3>Solid · 7 designs</h3><p>Go from the sharp grab of a FET in All Buttons mode to the slower movement of an optical compressor. The other five cover two VCA designs, a diode bridge, a Zener limiter and pulse-width modulation.</p></article>
-<article><h3>Tube · 7 designs</h3><p>Try a broadcast limiter on a vocal, or put the vari-mu bus compressor across a mix. Its Groove, Glue and Flow release modes give you three alternatives to a fixed recovery time.</p></article>
-<article><h3>Keep the colour, lose the squeeze</h3><p>On the Solid bus VCA, switch between Pre Only, Comp Only and Pre + Comp. On the Tube bus compressor, use Colour Only to hear the valve stage without gain reduction.</p></article>
+<h2>Fourteen ways to grab a drum bus.</h2><div class="moves"><article><h3>Solid · 7 designs</h3><p>Sharp FET grab in All Buttons mode, lazy optical swing, two VCA designs, a diode bridge, a Zener limiter and pulse-width modulation. Seven solid-state flavours, zero politeness.</p></article>
+<article><h3>Tube · 7 designs</h3><p>Seven valve designs, from a broadcast limiter on a vocal to a vari-mu bus compressor across the whole mix. Groove, Glue and Flow give you three release modes that don't just count milliseconds.</p></article>
+<article><h3>I like the colour. Can you leave my dynamics alone?</h3><p>Yes. On the Solid bus VCA, switch between Pre Only, Comp Only and Pre + Comp. On the Tube bus compressor, Colour Only lets the valve stage talk without touching the gain.</p></article>
 </div></section>
 <section class="wrap bench" id="measurements">
 <div class="head"><span class="eyebrow">On the bench · Laya</span>
-<h2>How much louder does the output get?</h2><p>On a steady tone above threshold, a 12 dB rise at the input produced 3 dB more at the output. That’s the 4∶1 ratio at work. This measures the settled level. Attack and release shape what happens between hits.</p></div>
+<h2>How much louder does the output get?</h2><p>Push a steady tone 12 dB past threshold and the output only climbs 3 dB. That’s 4∶1 doing its job. Settled level only, mind you—attack and release are what happen between the hits.</p></div>
 <figure class="plot" data-test="laya">
 <div class="trace" hidden><div class="reading"></div><svg aria-hidden="true"></svg>
 <label>Inspect a reading <input type="range" min="0" max="14" value="12"></label></div>
@@ -68,12 +69,12 @@
 </figure></section>
 <section class="wrap notes">
 <div class="story"><span class="eyebrow">Development notes</span><h2>The dry half of the mix</h2>
-<p>Parallel compression turned up a problem you can miss when listening to a compressor with Mix at 100%. A preamp can shift the timing of some frequencies more than others. Blend that signal with the original and part of the sound can cancel.</p><p>The development tests followed the phase difference between the two paths across the spectrum. That led to a correction on the dry path inside Laya. The distinction matters if you blend with Mix instead of running a separate send in your DAW.</p></div>
-<div class="controls"><article><h3>Keep the kick out of the detector</h3><p>Raise the sidechain high-pass filter until the kick stops pulling the track down. The filter changes what the compressor listens to while leaving the bass in the audio path.</p></article>
-<article><h3>Decide what moves together</h3><p>The Solid bus VCA has adjustable stereo linking and fixed or adaptive recovery. The Tube bus design lets you choose linked stereo or dual mono.</p></article>
-<article><h3>Catch peaks after the blend</h3><p>Use Mix to bring the original attack back. The output limiter follows the blend and has separate threshold and ceiling controls. Soft and hard clipping are available after it.</p></article>
-<article><h3>Try the same move in Mid/Side</h3><p>Switch a stereo track to M/S to feed the centre and the difference between the channels into the compressor. Compare it with normal stereo on a drum bus and listen to the balance between the snare and the room.</p></article>
+<p>Parallel compression hid a sneaky mess we only caught when we stopped leaving Mix at 100%. Preamp stages can shift the timing of some frequencies more than others. Blend that straight back with the dry signal and pieces start cancelling out.</p><p>So we chased the phase difference across the spectrum and built a correction right onto the dry path inside Laya. If you blend with Mix instead of rigging a separate DAW send, that's why it holds together.</p></div>
+<div class="controls"><article><h3>Detector</h3><p>Because your kick's a <button type="button" class="lab-trigger" data-lab="kick">loudmouth</button>. Raise the sidechain high-pass filter until the kick stops ducking everything else. It leaves the bass right where it belongs in the audio path.</p></article>
+<article><h3>Decide what moves together</h3><p>Adjustable stereo linking and fixed or adaptive recovery on the Solid bus VCA. Linked stereo or dual mono on the Tube bus design.</p></article>
+<article><h3>Parallel</h3><p>Squash the living daylights out of it. Then invite some of the original back in. Very diplomatic. The output limiter sits after the blend with separate threshold and ceiling controls, followed by soft and hard clipping.</p></article>
+<article><h3>Mid/Side</h3><p>Two separate arguments. Flip a stereo track to M/S to compress the centre and the sides independently. Try it on a drum bus and listen to the snare fight the room.</p></article>
 </div></section>
 <aside class="wrap next" aria-label="More from the workshop"><a href="workshop.html">← Workshop</a><a href="samya.html">Samya ↗</a><a href="usma.html">Usma ↗</a></aside>
-</main><script src="prints.js?v=1"></script><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script>
+</main><script src="prints.js?v=1"></script><script src="site.js?v=workshop3"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script><script defer src="toys-a.js"></script><script defer src="toys-b.js"></script><script defer src="lab.js"></script><script defer src="department.js"></script>
 </body></html>
