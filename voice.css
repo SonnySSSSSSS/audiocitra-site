@@ -1,0 +1,409 @@
+/* Interactive voice Easter eggs for index.html and tula.html.
+   Strictly scoped to .voice-* classes; no global overrides or layout shifts. */
+
+.voice-trigger{
+  appearance:none;
+  -webkit-appearance:none;
+  background:none;
+  border:0;
+  padding:0;
+  margin:0;
+  display:inline;
+  font:inherit;
+  color:inherit;
+  letter-spacing:inherit;
+  line-height:inherit;
+  text-align:inherit;
+  cursor:pointer;
+  text-decoration:underline;
+  text-decoration-style:dotted;
+  text-decoration-thickness:1px;
+  text-underline-offset:0.2em;
+  text-decoration-color:color-mix(in srgb,var(--c,var(--accent,var(--gold,#d8b878))) 58%,transparent);
+  border-radius:3px;
+  transition:color .22s ease,text-decoration-color .22s ease,text-shadow .25s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.voice-trigger:hover{
+  color:var(--night-fg,#ece9f2);
+  text-decoration-color:var(--c,var(--accent,var(--gold,#d8b878)));
+}
+.voice-trigger:focus-visible{
+  outline:2px solid var(--c,var(--accent,var(--gold,#d8b878)));
+  outline-offset:3px;
+  text-decoration-color:var(--c,var(--accent,var(--gold,#d8b878)));
+}
+.voice-trigger[data-egg="blind"]{
+  position:relative;
+  display:inline-block;
+  vertical-align:baseline;
+  text-align:center;
+}
+.voice-trigger[data-egg="blind"].is-active .voice-blind-word{
+  animation:voice-blind-swap .38s ease;
+}
+@keyframes voice-blind-swap{
+  0%{opacity:0;transform:translateY(.16em);filter:blur(2px)}
+  100%{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+
+/* Shunya: subtle glow on button itself while text clone drifts into space */
+.voice-trigger[data-egg="space"].is-active{
+  color:#d9f4fc;
+  text-shadow:0 0 12px rgba(95,176,204,.75);
+}
+
+/* Fixed non-interactive overlay layer so props never shift layout or clip */
+.voice-stage{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+.voice-prop{
+  position:fixed;
+  left:0;
+  top:0;
+  pointer-events:none;
+  will-change:transform,opacity;
+  transform-origin:center;
+}
+
+/* --- Shunya: space trail + stars --- */
+.voice-space-ghost{
+  position:fixed;
+  white-space:nowrap;
+  pointer-events:none;
+  color:#bfeaf7;
+  text-shadow:0 0 10px rgba(95,176,204,.85),0 0 22px rgba(95,176,204,.45);
+  animation:voice-space-drift 2.1s cubic-bezier(.16,.72,.28,1) forwards;
+  animation-delay:var(--d,0ms);
+  opacity:0;
+}
+@keyframes voice-space-drift{
+  0%{opacity:.85;transform:translate3d(0,0,0) scale(1);letter-spacing:0;filter:blur(0)}
+  35%{opacity:.62;transform:translate3d(calc(var(--dx,68px) * .4),calc(var(--dy,-26px) * .4),0) scale(.86);letter-spacing:.08em}
+  100%{opacity:0;transform:translate3d(var(--dx,120px),var(--dy,-46px),0) scale(.48);letter-spacing:.22em;filter:blur(2.4px)}
+}
+.voice-star{
+  position:fixed;
+  width:var(--s,6px);
+  height:var(--s,6px);
+  color:var(--sc,#e9f9ff);
+  filter:drop-shadow(0 0 4px rgba(95,176,204,.9));
+  animation:voice-star-fly var(--dur,1.4s) cubic-bezier(.12,.68,.24,1) forwards;
+  animation-delay:var(--d,0ms);
+  opacity:0;
+}
+.voice-star svg{display:block;width:100%;height:100%}
+@keyframes voice-star-fly{
+  0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.2) rotate(0deg)}
+  18%{opacity:1;transform:translate3d(calc(-50% + var(--vx) * .22),calc(-50% + var(--vy) * .22),0) scale(1.1) rotate(35deg)}
+  100%{opacity:0;transform:translate3d(calc(-50% + var(--vx)),calc(-50% + var(--vy)),0) scale(.3) rotate(130deg)}
+}
+
+/* --- Samya: illustrated EQ knob spinning to 111 --- */
+.voice-eq-pop{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 11px 7px 8px;
+  border-radius:999px;
+  background:rgba(16,18,19,.94);
+  border:1px solid rgba(128,216,188,.55);
+  box-shadow:0 12px 28px -8px rgba(0,0,0,.85),0 0 18px -4px rgba(128,216,188,.35);
+  animation:voice-pop-life 2.5s cubic-bezier(.22,.8,.28,1) forwards;
+}
+.voice-eq-knob{
+  width:42px;
+  height:42px;
+  flex:none;
+}
+.voice-eq-dial{
+  transform-origin:24px 24px;
+  animation:voice-eq-spin 1.35s cubic-bezier(.18,.84,.24,1.12) forwards;
+}
+@keyframes voice-eq-spin{
+  0%{transform:rotate(-135deg)}
+  100%{transform:rotate(1215deg)}
+}
+.voice-eq-readout{
+  font:600 16px/1 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  color:#80d8bc;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.03em;
+  min-width:3.2ch;
+  text-shadow:0 0 10px rgba(128,216,188,.55);
+}
+.voice-eq-readout small{
+  display:block;
+  margin-top:2px;
+  font:500 9px/1 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  color:var(--gold,#d8b878);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+/* --- Usma: handwritten "26?" --- */
+.voice-usma-note{
+  font:400 clamp(34px,4.5vw,44px)/0.95 "Reenie Beanie",cursive;
+  color:#f5c597;
+  text-shadow:0 2px 12px rgba(0,0,0,.88),0 0 12px rgba(231,171,123,.45);
+  white-space:nowrap;
+  animation:voice-note-life 2.15s cubic-bezier(.2,.78,.26,1) forwards;
+}
+.voice-usma-note::after{
+  content:"";
+  display:block;
+  height:2px;
+  margin-top:-2px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#e7ab7b,rgba(231,171,123,.15));
+  transform-origin:left center;
+  animation:voice-underline-draw .45s .15s ease-out both;
+}
+@keyframes voice-note-life{
+  0%{opacity:0;transform:translate3d(0,8px,0) rotate(-11deg) scale(.7)}
+  14%{opacity:1;transform:translate3d(0,-6px,0) rotate(-6deg) scale(1.08)}
+  24%{opacity:1;transform:translate3d(0,-4px,0) rotate(-7deg) scale(1)}
+  78%{opacity:1;transform:translate3d(0,-6px,0) rotate(-7deg) scale(1)}
+  100%{opacity:0;transform:translate3d(0,-14px,0) rotate(-5deg) scale(.94)}
+}
+@keyframes voice-underline-draw{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+
+/* --- Agni: wild red clipping meter (smooth, no rapid flashes) --- */
+.voice-clip-meter{
+  width:152px;
+  padding:8px 10px 9px;
+  border-radius:10px;
+  background:rgba(16,11,10,.95);
+  border:1px solid rgba(255,106,61,.62);
+  box-shadow:0 12px 28px -8px rgba(0,0,0,.9),0 0 22px -6px rgba(255,70,40,.45);
+  animation:voice-pop-life 2.4s cubic-bezier(.22,.8,.28,1) forwards;
+}
+.voice-clip-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:6px;
+  font:600 10px/1 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#ffb49d;
+}
+.voice-clip-led{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:#ff5a3c;
+}
+.voice-clip-led::before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#ff3b28;
+  box-shadow:0 0 8px rgba(255,59,40,.9);
+  animation:voice-led-glow .9s ease-in-out infinite alternate;
+}
+@keyframes voice-led-glow{
+  from{opacity:.72;box-shadow:0 0 5px rgba(255,59,40,.6)}
+  to{opacity:1;box-shadow:0 0 11px rgba(255,70,45,.95)}
+}
+.voice-clip-bars{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:2px;
+  height:14px;
+}
+.voice-clip-seg{
+  border-radius:2px;
+  background:rgba(255,255,255,.1);
+  transition:background-color .16s ease,box-shadow .16s ease,opacity .16s ease;
+}
+.voice-clip-seg.is-g{background:#66d18d}
+.voice-clip-seg.is-a{background:#f5b44c}
+.voice-clip-seg.is-r{background:#ff4b32;box-shadow:0 0 6px rgba(255,75,50,.65)}
+.voice-clip-foot{
+  margin-top:5px;
+  display:flex;
+  justify-content:space-between;
+  font:500 9px/1 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  color:#b9b5c3;
+  font-variant-numeric:tabular-nums;
+}
+
+/* --- Galana: extra knob pops into existence --- */
+.voice-knob-duo{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px 7px;
+  border-radius:999px;
+  background:rgba(17,15,12,.94);
+  border:1px solid rgba(255,179,92,.55);
+  box-shadow:0 12px 26px -8px rgba(0,0,0,.85),0 0 18px -5px rgba(255,179,92,.35);
+  animation:voice-pop-life 2.2s cubic-bezier(.22,.8,.28,1) forwards;
+}
+.voice-knob-duo svg{
+  width:34px;
+  height:34px;
+  display:block;
+}
+.voice-knob-a{
+  transform-origin:18px 18px;
+  animation:voice-knob-turn .9s cubic-bezier(.2,.8,.3,1.2) forwards;
+}
+.voice-knob-extra{
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  opacity:0;
+  transform:scale(.4) translateX(-8px);
+  animation:voice-knob-arrive .48s .42s cubic-bezier(.2,1.28,.35,1) forwards;
+}
+.voice-knob-plus{
+  font:600 10px/1 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  color:#ffb35c;
+  margin-right:2px;
+}
+@keyframes voice-knob-turn{
+  from{transform:rotate(-80deg)}
+  to{transform:rotate(58deg)}
+}
+@keyframes voice-knob-arrive{
+  to{opacity:1;transform:scale(1) translateX(0)}
+}
+
+/* --- Tula: Citra miniature crystal dial + gold sparkles --- */
+.voice-crystal-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 10px 5px 6px;
+  border-radius:999px;
+  background:rgba(18,14,10,.95);
+  border:1px solid rgba(232,176,74,.78);
+  box-shadow:0 12px 28px -8px rgba(0,0,0,.9),0 0 24px -4px rgba(232,176,74,.5);
+  animation:voice-pop-life 2.5s cubic-bezier(.22,.8,.28,1) forwards;
+}
+.voice-crystal-dial{
+  width:38px;
+  height:38px;
+  display:block;
+  flex:none;
+}
+.voice-crystal-ring{
+  transform-origin:22px 22px;
+  animation:voice-crystal-spin 2.2s linear forwards;
+}
+@keyframes voice-crystal-spin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(180deg)}
+}
+.voice-crystal-label{
+  font:500 10px/1.15 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#f5d58c;
+}
+.voice-crystal-label b{
+  display:block;
+  font:600 11px/1.15 var(--mono,"IBM Plex Mono",ui-monospace,monospace);
+  color:#fff3dc;
+}
+.voice-sparkle{
+  position:fixed;
+  width:var(--s,12px);
+  height:var(--s,12px);
+  color:var(--sc,#ffd97d);
+  filter:drop-shadow(0 0 6px rgba(232,176,74,.95));
+  animation:voice-sparkle-pop var(--dur,1.15s) cubic-bezier(.16,.78,.28,1) forwards;
+  animation-delay:var(--d,0ms);
+  opacity:0;
+}
+.voice-sparkle svg{display:block;width:100%;height:100%}
+@keyframes voice-sparkle-pop{
+  0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.1) rotate(0deg)}
+  28%{opacity:1;transform:translate3d(calc(-50% + var(--vx) * .4),calc(-50% + var(--vy) * .4),0) scale(1.18) rotate(45deg)}
+  100%{opacity:0;transform:translate3d(calc(-50% + var(--vx)),calc(-50% + var(--vy)),0) scale(.2) rotate(120deg)}
+}
+
+/* Shared transient pop lifecycle */
+@keyframes voice-pop-life{
+  0%{opacity:0;transform:translate3d(0,8px,0) scale(.86)}
+  11%{opacity:1;transform:translate3d(0,0,0) scale(1.03)}
+  18%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  82%{opacity:1;transform:translate3d(0,-2px,0) scale(1)}
+  100%{opacity:0;transform:translate3d(0,-8px,0) scale(.94)}
+}
+
+/* --- Footer copyright Easter egg --- */
+.voice-foot-trigger{
+  appearance:none;
+  -webkit-appearance:none;
+  background:none;
+  border:0;
+  padding:0;
+  margin:0;
+  font:inherit;
+  color:inherit;
+  letter-spacing:inherit;
+  line-height:inherit;
+  cursor:pointer;
+  text-decoration:underline;
+  text-decoration-style:dotted;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  text-decoration-color:color-mix(in srgb,var(--mute,#b9b5c3) 50%,transparent);
+  border-radius:2px;
+  transition:color .2s ease,text-decoration-color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.voice-foot-trigger:hover{
+  color:var(--fg,#ece9f2);
+  text-decoration-color:var(--gold,#d8b878);
+}
+.voice-foot-trigger:focus-visible{
+  outline:2px solid var(--gold,#d8b878);
+  outline-offset:3px;
+}
+.voice-foot-note{
+  position:fixed;
+  max-width:min(340px,calc(100vw - 24px));
+  padding:9px 13px;
+  border-radius:10px;
+  background:rgba(16,14,20,.96);
+  border:1px solid rgba(216,184,120,.45);
+  color:#ece9f2;
+  font:400 13px/1.4 var(--body,"IBM Plex Sans",system-ui,sans-serif);
+  box-shadow:0 14px 32px -10px rgba(0,0,0,.9);
+  animation:voice-foot-life 3.6s ease forwards;
+}
+@keyframes voice-foot-life{
+  0%{opacity:0;transform:translate3d(0,6px,0)}
+  8%{opacity:1;transform:translate3d(0,0,0)}
+  86%{opacity:1;transform:translate3d(0,0,0)}
+  100%{opacity:0;transform:translate3d(0,-4px,0)}
+}
+
+/* --- Reduced motion (OS preference or site Pause motion toggle) --- */
+@media (prefers-reduced-motion:reduce){
+  .voice-trigger,.voice-foot-trigger{transition:none}
+  .voice-trigger[data-egg="blind"].is-active .voice-blind-word{animation:none}
+  .voice-space-ghost,.voice-star,.voice-sparkle{display:none}
+  .voice-eq-dial,.voice-knob-a,.voice-crystal-ring,.voice-clip-led::before,.voice-usma-note::after{animation:none}
+  .voice-knob-extra{animation:none;opacity:1;transform:none}
+  .voice-eq-pop,.voice-usma-note,.voice-clip-meter,.voice-knob-duo,.voice-crystal-badge,.voice-foot-note{animation:none;opacity:1;transform:none}
+}
+html.still .voice-trigger,html.still .voice-foot-trigger{transition:none}
+html.still .voice-trigger[data-egg="blind"].is-active .voice-blind-word{animation:none}
+html.still .voice-space-ghost,html.still .voice-star,html.still .voice-sparkle{display:none}
+html.still .voice-eq-dial,html.still .voice-knob-a,html.still .voice-crystal-ring,html.still .voice-clip-led::before,html.still .voice-usma-note::after{animation:none}
+html.still .voice-knob-extra{animation:none;opacity:1;transform:none}
+html.still .voice-eq-pop,html.still .voice-usma-note,html.still .voice-clip-meter,html.still .voice-knob-duo,html.still .voice-crystal-badge,html.still .voice-foot-note{animation:none;opacity:1;transform:none}
