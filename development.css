@@ -304,3 +304,15 @@ body.development .next a:focus-visible {
   .versions button{font-size:13px}
   .transport .start{width:96px}
 }
+
+/* Two prints in one stack (Laya, Samya): the second sits behind, up and to the right, and comes forward on a click */
+body.development .prints { display: grid; }
+body.development .prints > .print { grid-area: 1 / 1; transition: transform .45s ease, filter .45s; }
+body.development .prints > .print:first-child { z-index: 2; }
+body.development .prints > .print:last-child { transform: translate(7%, -11%) rotate(4deg) scale(.88); filter: brightness(.72); cursor: pointer; }
+body.development .prints.flip > .print:first-child { z-index: 1; transform: translate(-7%, -11%) rotate(-4deg) scale(.88); filter: brightness(.72); cursor: pointer; }
+body.development .prints.flip > .print:last-child { z-index: 2; transform: rotate(1deg); filter: none; cursor: auto; }
+body.development .prints > .print:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+body.development .prints > .print[role=button]:hover { filter: brightness(.88); }
+@media (max-width: 820px) { body.development .prints { margin-top: 44px; } }
+@media (prefers-reduced-motion: reduce) { body.development .prints > .print { transition: none; } }
