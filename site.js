@@ -9,7 +9,9 @@
   nav.setAttribute("aria-label", "Main");
   const links = [pages[0], ["workshop.html","Workshop"], ...pages.slice(1), ...bench,
     ["buy.html#pro","Tulā Pro"], ["about.html","About"], ["contact.html","Contact"]];
-  const link = ([href, label]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${label}</a>`;
+  // each plug-in's link wears that plug-in's colour; everything else stays gold (the CSS default)
+  const hue = {"tula.html":"var(--tula)","buy.html#pro":"var(--tula)","spanda.html":"var(--spanda)","akasa.html":"var(--akasa)","galana.html":"var(--galana)","agni.html":"var(--agni)","shunya.html":"var(--shunya-lt)","lahari.html":"var(--lahari)","laya.html":"#88bff4","samya.html":"#80d8bc","usma.html":"#e7ab7b"};
+  const link = ([href, label]) => `<a href="${href}"${hue[href] ? ` style="--nc:${hue[href]}"` : ""}${href === here ? ' aria-current="page"' : ''}>${label}</a>`;
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap">
     <a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a>
     <ul>${links.map(item => `<li>${link(item)}</li>`).join("")}</ul>
@@ -17,6 +19,12 @@
     <button class="menu-open" type="button" aria-controls="collection" aria-expanded="false" aria-haspopup="dialog">Menu ☰</button>
   </div>`;
   document.body.prepend(nav);
+  // Pre-launch notice on every page. To retire it: delete this block and set --soon-h to 0px in site.css.
+  const soon = document.createElement("aside");
+  soon.className = "soon";
+  soon.setAttribute("aria-label", "Site notice");
+  soon.innerHTML = "<strong>Official site launching soon!</strong><span>Things will still change, audio samples included.</span>";
+  nav.before(soon);
   const menu = document.createElement("dialog");
   menu.id = "collection";
   menu.setAttribute("aria-label", "Site menu");
