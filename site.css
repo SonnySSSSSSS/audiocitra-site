@@ -307,9 +307,6 @@ footer a:hover{color:var(--fg)}
 .room-strip button::after{content:"";display:block;height:3px;background:rgba(255,255,255,.25)}
 .room-strip button[aria-current=true]{color:var(--fg)}
 .room-strip button[aria-current=true]::after{background:var(--c)}
-.room-strip button[data-status=out]{color:var(--fg)}
-.room-strip button[data-status=out]::after{background:var(--c)}
-.room-strip button[data-status=soon]:not([aria-current=true])::after{background:rgba(255,255,255,.12)}
 /* Hear it: one dry / processed clip per room, in the room's colour */
 .room-hear{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .room-hear:empty{display:none}
