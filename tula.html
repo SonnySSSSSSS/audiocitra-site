@@ -33,6 +33,12 @@
 .get-note{color:var(--mute);font-size:14px}
 @media (max-width:600px){.get-steps li{grid-template-columns:32px 1fr}.get-note{grid-column:2}}
 @media (max-width:700px){.mm-hero::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),var(--bg) 70%)}}
+.film-sec{padding-block:20px 10px}
+.film{margin:0 auto;max-width:880px}
+.film-frame{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 30px 60px -30px #000c}
+.film-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.film figcaption{margin-top:10px;font:12px/1.5 var(--mono);color:var(--mute)}
+.film figcaption a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
 .tula-views{padding-block:20px 10px;margin-top:8px}
 .tula-views .gal-grid{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:18px;padding:10px 4px}
 .tula-views .gal-grid a{position:relative;flex:1 1 0;max-width:210px;min-width:0;display:block;aspect-ratio:auto;border:0;border-radius:2px;background:var(--paper);padding:8px 8px 0;text-decoration:none;box-shadow:0 12px 24px -10px #000c,0 2px 4px #0006;transform:rotate(var(--r,0deg));transition:transform .25s,box-shadow .25s;overflow:visible}
@@ -64,6 +70,7 @@
   <div class="row"><a class="btn solid" href="https://support.audiocitra.com/download/tula">Download free early access · Windows VST3</a><a class="btn" href="beta.html">Test Tulā · Pro for selected testers</a><a class="btn" href="buy.html?product=tula">Free licence &amp; Pro</a><a class="btn" href="#features">What's in it</a></div><p class="spec hero-spec">Free forever · Windows 10/11 64-bit<span data-release="tula"></span></p></header>
   <figure class="plate photo" style="margin:0"><img src="img/skins/tula-studio.webp" alt="Tulā editor in the Studio skin" width="1260" height="822"></figure><p class="cap">Studio skin &middot; straight from the plug-in</p><aside class="placard" aria-label="Exhibit label"><span class="no">Exhibit 01 · Audio Citra</span><h2>Tulā</h2><p class="kind">Mix utility</p><dl><dt>Status</dt><dd>Out now, free forever</dd><dt>Contents</dt><dd>Listen All · Mix Map · 8-slot FX host · level match · phase tools · pan · 5 skins</dd></dl><p class="note">The smallest thing here. At default settings it's bit-exact: what comes out is what went in.</p></aside>
 </div>
+<section class="wrap film-sec" aria-label="Tulā film"><figure class="film"><div class="film-frame"><iframe src="https://www.youtube-nocookie.com/embed/2o4ZQo_VGyk" title="Tulā film (85 seconds)" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption>The Tulā film, 85 seconds &middot; <a href="https://www.youtube.com/watch?v=2o4ZQo_VGyk" rel="noopener">Watch on YouTube</a></figcaption></figure></section>
 <div class="wrap tula-views" role="group" data-gallery aria-label="Tulā views">
   <div class="gal-grid">
     <a href="img/tula-views/map.webp" data-cap="Mix Map"><img src="img/tula-views/map.webp" width="960" height="600" alt="Mix Map showing tracks across the stereo field" loading="lazy"></a>
