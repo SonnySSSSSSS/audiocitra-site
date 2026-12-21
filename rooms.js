@@ -16,7 +16,7 @@
     const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.textContent = name(r); b.style.setProperty("--c", r.style.getPropertyValue("--c"));
     b.dataset.status = r.dataset.status || "";
-    if (r.dataset.status === "out") b.setAttribute("aria-label", name(r) + ", out now");
+    if (r.dataset.status === "out") b.setAttribute("aria-label", name(r) + ", " + about(r));
     else if (r.dataset.status === "soon") b.setAttribute("aria-label", name(r) + ", not out yet");
     b.addEventListener("click", () => show(k)); li.append(b); strip.append(li); return b;
   });
