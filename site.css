@@ -24,7 +24,7 @@ a{color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:var(--nav-h);padding-block:0;gap:16px}
-.skip{position:absolute;left:12px;top:-80px;z-index:20;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:600 14px var(--body);text-decoration:none}
+.skip{position:absolute;left:12px;top:calc(-80px - var(--soon-h));z-index:20;padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--bg);font:600 14px var(--body);text-decoration:none}
 .skip:focus{top:8px}
 .logo{text-decoration:none}
 nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px;flex-wrap:nowrap;min-width:0}
@@ -288,7 +288,7 @@ footer a:hover{color:var(--fg)}
 .room-spec{display:flex;gap:40px;margin:0;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}
 .room-spec dt{font-family:var(--mono);font-size:11px;color:var(--mute);text-transform:uppercase}
 .room-spec dd{margin:0;font-family:var(--display);font-size:30px}
-:is(.rooms.js,html.js .rooms){height:calc(100svh - var(--nav-h));min-height:520px;overflow:hidden}
+:is(.rooms.js,html.js .rooms){height:calc(100svh - var(--nav-h) - var(--soon-h));min-height:520px;overflow:hidden}
 :is(.rooms.js,html.js .rooms) .room{position:absolute;inset:0 140px 0 0;min-height:0;border:0;opacity:0;visibility:hidden}
 .rooms.ready .room{transition:opacity .45s,visibility 0s .45s}
 :is(.rooms.js,html.js .rooms) .room.on{opacity:1;visibility:visible}
@@ -521,7 +521,7 @@ body.projector .stage .hero{padding-block:0}
 @media (min-width:1280px){body.projector .stage>.placard{grid-column:auto;grid-row:auto}body.projector .stage>.cap{padding-right:230px}}
 body.projector main>section:not(.proj-pane){padding-block:40px}
 /* site.js builds the nav; hold its height until it lands so the page doesn't drop when it does */
-html.js body:not(:has(>nav))::before{content:"";display:block;height:calc(var(--nav-h) + 1px)}
+html.js body:not(:has(>nav))::before{content:"";display:block;height:calc(var(--nav-h) + var(--soon-h) + 1px)}
 /* before projector.js moves the sections into its screen, keep them out of the layout so nothing jumps */
 html.js body.projector main>[id]:not(.proj-pane){display:none}
 .reel{padding-block:18px 26px;position:relative;top:auto;z-index:auto;background:none;backdrop-filter:none}
@@ -619,7 +619,7 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 /* Phone rooms: the picture keeps its 16:9 shape on top and the words follow it in normal flow, so they can never run up
    over the picture whatever the screen height. The active room sets the stage height; the others stay stacked, hidden. */
 @media (max-width:700px){
-  :is(.rooms.js,html.js .rooms){height:calc(100svh - var(--nav-h));min-height:480px}
+  :is(.rooms.js,html.js .rooms){height:calc(100svh - var(--nav-h) - var(--soon-h));min-height:480px}
   :is(.rooms.js,html.js .rooms) .room{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
   .room-bar{left:0;right:0;bottom:0;padding:28px 16px 14px;background:linear-gradient(180deg,transparent,#000 45%)}
   .room>img{position:relative;inset:auto;flex:none;width:calc(100% - 28px);height:auto;aspect-ratio:16/9;
@@ -738,3 +738,20 @@ body:has(#collection[open]){overflow:hidden}
   :is(.rooms.js,html.js .rooms) .room{bottom:92px;overflow-y:auto;align-items:flex-start}
   .room-copy{margin-block:auto;padding-block:22px}
 }
+
+/* pre-launch notice above the nav (built in site.js): the rack's oxblood with projector-warm text */
+:root{--soon-h:36px}
+.soon{box-sizing:border-box;height:var(--soon-h);padding-inline:12px;display:flex;align-items:center;justify-content:center;gap:4px 14px;background:#6b1a22;color:var(--film-warm);font:400 14px/1.2 var(--body);text-align:center}
+.soon strong{font:600 13px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:700px){:root{--soon-h:52px}.soon{flex-direction:column;font-size:13px}}
+
+/* nav links in each plug-in's own colour, gold for the rest; darkened on the pale page */
+body>nav[aria-label="Main"] ul a{--nl:var(--nc,var(--gold));color:var(--nl);text-underline-offset:6px;text-decoration-thickness:2px}
+body.pale>nav[aria-label="Main"] ul a{--nl:color-mix(in srgb,var(--nc,var(--gold)) 45%,var(--pale-fg))}
+body>nav[aria-label="Main"] ul a:hover{color:color-mix(in srgb,var(--nl) 60%,var(--fg))}
+body>nav[aria-label="Main"] ul a[aria-current]{text-decoration-line:underline}
+
+/* home hero: SOUND takes the limiter display's teal, against the oxblood; numbers gold; the Tulā button Tulā's brass */
+#home h2 em{color:var(--lahari)}
+#home .home-why b{color:var(--gold)}
+#home .btn.solid{background:var(--tula);border-color:var(--tula)}
