@@ -400,6 +400,21 @@
     crystal: triggerCrystal
   };
 
+  const DISCOVERY_IDS = {
+    space: "home-space",
+    eleven: "home-eleven",
+    preamps: "home-preamps",
+    clip: "home-clip",
+    knob: "home-knob",
+    blind: "tula-blind",
+    crystal: "tula-crystal"
+  };
+
+  const emitDiscovery = id => {
+    if (!id) return;
+    window.dispatchEvent(new CustomEvent("ac-discovery", { detail: { id } }));
+  };
+
   // --- Wire inline triggers ---
   const wiredTriggers = new WeakSet();
   const bindTrigger = btn => {
@@ -421,6 +436,7 @@
       lastAt = now;
       armed = false;
       EGGS[key](btn);
+      emitDiscovery(DISCOVERY_IDS[key]);
     };
 
     btn.addEventListener("pointerenter", e => {
@@ -482,12 +498,16 @@
 
     const btn = document.createElement("button");
     btn.type = "button";
+    firstSpan.id = "voice-copyright";
     btn.className = "voice-foot-trigger";
     btn.textContent = label;
     btn.setAttribute("aria-label", label + ". Easter egg.");
     firstSpan.textContent = "";
     firstSpan.append(btn);
     footWired = true;
+    if (location.hash === "#voice-copyright") {
+      firstSpan.scrollIntoView({ block: "center" });
+    }
 
     let armed = true;
     let lastAt = 0;
@@ -498,6 +518,7 @@
       lastAt = now;
       armed = false;
       showFootNote(btn);
+      emitDiscovery("foot-copyright");
     };
 
     btn.addEventListener("pointerenter", e => {

@@ -213,6 +213,16 @@
   box-sizing: border-box;
 }
 
+/* --- Meme (.act-a-meme) larger responsive width, preserve full ratio --- */
+.lab-host:has(.act-a-meme),
+.lab-host .act-a.act-a-meme {
+  width: min(400px, calc(100vw - 36px));
+  min-width: min(400px, calc(100vw - 36px));
+  max-width: min(400px, calc(100vw - 36px));
+  max-height: none;
+  box-sizing: border-box;
+}
+
 /* --- Batch B opaque scene-matched backgrounds (leave 1176 .ac-tb-comp untouched) --- */
 
 /* Ensure captions/punchlines inside non-1176 batch B toys sit on opaque backing */

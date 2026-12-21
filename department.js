@@ -22,7 +22,15 @@
     { id: 'perfect', page: 'samya', plugin: 'Samya', href: 'samya.html', title: 'Almost Perfect', hint: 'Samya · Intro · One smug little word of approval.' },
     { id: 'curves', page: 'samya', plugin: 'Samya', href: 'samya.html#measurements', title: 'Brass Curves', hint: 'Samya · Boost & cut · A classic EQ doubt.' },
     { id: 'family', page: 'usma', plugin: 'Usma', href: 'usma.html', title: 'Family Tree', hint: 'Usma · Intro · Unflattering gossip about the relatives.' },
-    { id: 'scope', page: 'usma', plugin: 'Usma', href: 'usma.html', title: 'Pocket Scope', hint: 'Usma · Lab · An invitation to return to the bench.' }
+    { id: 'scope', page: 'usma', plugin: 'Usma', href: 'usma.html', title: 'Pocket Scope', hint: 'Usma · Lab · An invitation to return to the bench.' },
+    { id: 'home-knob', page: 'index', plugin: 'Home', href: 'index.html#galana', title: 'One More Knob', hint: 'Home · Gālana · When a filter gets a little too ambitious.' },
+    { id: 'home-clip', page: 'index', plugin: 'Home', href: 'index.html#agni', title: 'Red Light', hint: 'Home · Agni · That little warning light you’re told to avoid.' },
+    { id: 'home-space', page: 'index', plugin: 'Home', href: 'index.html#shunya', title: 'Empty Space', hint: 'Home · Shunya · Six clean reverbs and a lot of room.' },
+    { id: 'home-eleven', page: 'index', plugin: 'Home', href: 'index.html#samya', title: 'Turn It Up', hint: 'Home · Samya · Going way past the usual dial.' },
+    { id: 'home-preamps', page: 'index', plugin: 'Home', href: 'index.html#usma', title: 'Twenty-Five?', hint: 'Home · Usma · Counting preamps gets out of hand fast.' },
+    { id: 'tula-blind', page: 'tula', plugin: 'Tulā', href: 'tula.html#features', title: 'Blind Guess', hint: 'Tulā · Features · Are you sure it really sounds better?' },
+    { id: 'tula-crystal', page: 'tula', plugin: 'Tulā', href: 'tula.html#skins', title: 'Citra Crystal', hint: 'Tulā · Skins · Why a free meter has ray-traced gems.' },
+    { id: 'foot-copyright', page: 'tula', plugin: 'Footer', href: 'tula.html#voice-copyright', title: 'Sleep Schedule', hint: 'Home or Tulā · Footer · Check the copyright line at the bottom.' }
   ];
 
   const VALID_IDS = new Set(ITEMS.map(item => item.id));
@@ -45,7 +53,15 @@
     perfect: '<circle cx="18" cy="18" r="9"/><path d="M13.5 18.5l3 3 6.5-7"/>',
     curves: '<path d="M6 25c5-14 10-14 12-7s7 7 12-9"/><line x1="6" y1="27" x2="30" y2="27"/>',
     family: '<circle cx="18" cy="10" r="3"/><circle cx="10" cy="24" r="3"/><circle cx="18" cy="24" r="3"/><circle cx="26" cy="24" r="3"/><path d="M18 13v5M10 21v-3h16v3"/>',
-    scope: '<rect x="6" y="9" width="24" height="18" rx="2"/><path d="M9 18c2-6 4 6 6 0s4-6 6 0 4 5 6-1"/>'
+    scope: '<rect x="6" y="9" width="24" height="18" rx="2"/><path d="M9 18c2-6 4 6 6 0s4-6 6 0 4 5 6-1"/>',
+    'home-knob': '<circle cx="14" cy="18" r="7"/><line x1="14" y1="12" x2="14" y2="16"/><path d="M24 14v8M20 18h8"/>',
+    'home-clip': '<rect x="8" y="13" width="20" height="10" rx="2"/><line x1="12" y1="16" x2="12" y2="20"/><line x1="16" y1="16" x2="16" y2="20"/><line x1="20" y1="16" x2="20" y2="20"/><circle cx="24" cy="18" r="2" fill="currentColor" stroke="none"/>',
+    'home-space': '<path d="M18 7l2.2 6.8L27 16l-6.8 2.2L18 25l-2.2-6.8L9 16l6.8-2.2z"/><circle cx="26" cy="9" r="1.4"/><circle cx="10" cy="25" r="1.2"/>',
+    'home-eleven': '<circle cx="18" cy="18" r="10"/><line x1="18" y1="18" x2="23" y2="11"/><path d="M12 23h12"/>',
+    'home-preamps': '<rect x="8" y="9" width="9" height="18" rx="1.5"/><rect x="19" y="9" width="9" height="18" rx="1.5"/><circle cx="12.5" cy="15" r="1.5"/><circle cx="23.5" cy="15" r="1.5"/><line x1="11" y1="22" x2="14" y2="22"/><line x1="22" y1="22" x2="25" y2="22"/>',
+    'tula-blind': '<path d="M6 18c3.2-5 7.4-7.5 12-7.5S26.8 13 30 18c-3.2 5-7.4 7.5-12 7.5S9.2 23 6 18z"/><circle cx="18" cy="18" r="3"/><line x1="8" y1="28" x2="28" y2="8"/>',
+    'tula-crystal': '<polygon points="18,6 28,16 18,30 8,16"/><line x1="8" y1="16" x2="28" y2="16"/><line x1="18" y1="6" x2="18" y2="30"/>',
+    'foot-copyright': '<path d="M24 14a8 8 0 1 0 0 8"/><circle cx="18" cy="18" r="11"/>'
   };
 
   let memorySet = new Set();
@@ -119,6 +135,7 @@
       }
       .ac-dept-handle[hidden] { display: none !important; }
       html.proj-open .ac-dept-handle { display: none !important; }
+      body:has(.ac-dept-handle:not([hidden])) footer { padding-bottom: max(84px, calc(74px + env(safe-area-inset-bottom))); }
       .ac-dept-handle:hover {
         border-color: #e8c675;
         transform: translateY(-1px);
@@ -379,7 +396,7 @@
         color: #9e8e74;
       }
       @media (max-width: 560px) {
-        .ac-dept-handle { left: 10px; bottom: 10px; padding: 7px 11px 7px 9px; font-size: 11px; }
+        .ac-dept-handle { left: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 7px 11px 7px 9px; font-size: 11px; }
         .ac-dept-toast { left: 10px; bottom: 58px; }
         .ac-dept-head { padding: 14px 14px 12px; gap: 12px; }
         .ac-dept-close { min-width: 44px; min-height: 44px; }
@@ -449,7 +466,7 @@
       '<div class="ac-dept-shell">' +
       '  <header class="ac-dept-head">' +
       '    <div>' +
-      '      <p class="ac-dept-eyebrow">Hidden Archive · 18 Oddities</p>' +
+      '      <p class="ac-dept-eyebrow">Hidden Archive · ' + ITEMS.length + ' Oddities</p>' +
       '      <h2 id="ac-dept-title" class="ac-dept-title">Department of Completely Unnecessary Engineering</h2>' +
       '    </div>' +
       '    <button type="button" class="ac-dept-close" aria-label="Close drawer">✕</button>' +
@@ -457,7 +474,7 @@
       '  <div class="ac-dept-body">' +
       '    <p class="ac-dept-note">You found it! This is where I keep all the things I was doing when I was supposed to be finishing Spanda.</p>' +
       '    <div class="ac-dept-progress-row">' +
-      '      <span data-ac-dept-count>0 / 18 discovered</span>' +
+      '      <span data-ac-dept-count>0 / ' + ITEMS.length + ' discovered</span>' +
       '      <span data-ac-dept-status>Keep poking around</span>' +
       '    </div>' +
       '    <div class="ac-dept-bar" aria-hidden="true"><i data-ac-dept-fill></i></div>' +
@@ -474,7 +491,13 @@
       if (dialogEl.open) dialogEl.close();
     });
     dialogEl.addEventListener('click', e => {
-      if (e.target === dialogEl) dialogEl.close();
+      if (e.target === dialogEl) {
+        dialogEl.close();
+        return;
+      }
+      if (e.target.closest && e.target.closest('.ac-dept-link')) {
+        if (dialogEl.open) dialogEl.close();
+      }
     });
     dialogEl.addEventListener('close', () => {
       const target = openerEl && openerEl.isConnected ? openerEl : handleEl;
@@ -533,7 +556,14 @@
 
         const link = document.createElement('a');
         link.className = 'ac-dept-link';
-        link.href = item.href;
+        let linkHref = item.href;
+        try {
+          const target = new URL(item.href, location.href);
+          if (target.hash && target.pathname === location.pathname) {
+            linkHref = target.hash;
+          }
+        } catch {}
+        link.href = linkHref;
         link.textContent = isFound ? `Visit ${item.plugin} ↗` : `Go to ${item.plugin} ↗`;
 
         li.append(token, name, hint, link);

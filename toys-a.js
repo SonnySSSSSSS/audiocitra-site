@@ -105,12 +105,15 @@
     '.act-a-undo-pencil-ferrule{width:11px;height:16px;flex:none;background:linear-gradient(180deg,#e0e4e8 0%,#a7aeb6 55%,#777e85 100%);border:1px solid #595e63;border-left:0}',
     '.act-a-undo-pencil-end{width:10px;height:14px;flex:none;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#f29aa7 0%,#d96b7e 100%);border:1px solid #8a3a45;border-left:0}',
 
-    /* 6. thermostat — inked vintage comic caricature closeup + calibrated analog meter */
-    '.act-a-thm-wrap{display:flex;align-items:center;justify-content:center;height:190px;width:100%;padding:0;background:transparent;cursor:pointer;outline:none}',
-    '.act-a-thm-wrap:focus-visible{filter:drop-shadow(0 0 4px rgba(255,180,90,.85))}',
-    '.act-a-thm-svg{width:100%;max-width:264px;height:188px;display:block;flex:none}',
-    '.act-a-thm-needle{transform-origin:201px 118px;transition:transform .42s cubic-bezier(.34,1.35,.5,1)}',
-    '.act-a-red .act-a-thm-needle{transition:none}',
+    /* 6. thermostat — static four-panel meme with HTML panel subtitles */
+    '.act-a.act-a-thm-root,.act-a.act-a-meme{width:100%;max-width:400px;max-height:none;overflow:visible}',
+    '.act-a-thm-wrap{position:relative;display:block;width:100%;padding:0;background:transparent;overflow:hidden}',
+    '.act-a-thm-img{display:block;width:100%;height:auto;border:0}',
+    '.act-a-thm-cap{position:absolute;pointer-events:none;text-align:center;font:700 clamp(14px,4.7vw,18px)/1.05 "LabType",sans-serif;color:#fff;letter-spacing:.01em;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 2px 4px rgba(0,0,0,.95);padding:0 4px}',
+    '.act-a-thm-tl{left:0;width:56%;bottom:51.5%}',
+    '.act-a-thm-tr{left:56%;width:44%;bottom:51.5%}',
+    '.act-a-thm-bl{left:0;width:50%;bottom:2%}',
+    '.act-a-thm-br{left:50%;width:50%;bottom:2%}',
 
     /* 7. fax — static img of Bender with the Robot Devil on his shoulder */
     '.act-a-fax-wrap{display:flex;align-items:center;justify-content:center;height:190px;width:100%;padding:0;background:transparent;overflow:hidden}',
@@ -394,172 +397,15 @@
 
     thermostat: function (host, ctx) {
       var root = makeRoot(host, ctx);
-      var dadId = null;
+      root.classList.add('act-a-thm-root', 'act-a-meme');
       root.innerHTML =
-        '<div class="act-a-thm-wrap" role="button" tabindex="0" aria-label="Furious comic dad pointing at analog meter, tap to bump level">' +
-          '<svg class="act-a-thm-svg" viewBox="0 0 264 188" aria-hidden="true">' +
-            '<defs>' +
-              '<radialGradient id="act-a-cm-bg" cx="42%" cy="48%" r="65%">' +
-                '<stop offset="0%" stop-color="#f7c95c"/>' +
-                '<stop offset="68%" stop-color="#d96b27"/>' +
-                '<stop offset="100%" stop-color="#7c1d18"/>' +
-              '</radialGradient>' +
-              '<linearGradient id="act-a-cm-skin" x1="0" y1="0" x2="1" y2="1">' +
-                '<stop offset="0%" stop-color="#ffcab0"/>' +
-                '<stop offset="52%" stop-color="#ea8c6a"/>' +
-                '<stop offset="100%" stop-color="#b84a39"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="act-a-cm-shirt" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#3f6a8a"/>' +
-                '<stop offset="100%" stop-color="#1e3447"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="act-a-cm-face" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#fbf3df"/>' +
-                '<stop offset="100%" stop-color="#dfd0ad"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="act-a-cm-bezel" x1="0" y1="0" x2="1" y2="1">' +
-                '<stop offset="0%" stop-color="#5c5349"/>' +
-                '<stop offset="50%" stop-color="#2e2822"/>' +
-                '<stop offset="100%" stop-color="#171310"/>' +
-              '</linearGradient>' +
-            '</defs>' +
-            /* Unified comic burst backdrop */
-            '<rect x="2" y="2" width="260" height="184" rx="8" fill="url(#act-a-cm-bg)" stroke="#1b110d" stroke-width="3"/>' +
-            '<g opacity=".28" stroke="#fff3c9" stroke-width="3">' +
-              '<line x1="78" y1="92" x2="6" y2="54"/><line x1="78" y1="92" x2="4" y2="96"/>' +
-              '<line x1="78" y1="92" x2="12" y2="148"/><line x1="78" y1="92" x2="142" y2="6"/>' +
-              '<line x1="78" y1="92" x2="220" y2="12"/>' +
-            '</g>' +
-            /* Big inked vintage comic lettering */
-            '<g class="act-a-thm-lettering">' +
-              '<rect x="8" y="6" width="248" height="30" rx="5" fill="#fff7df" stroke="#18100c" stroke-width="2.6"/>' +
-              '<polygon points="84,36 96,36 88,46" fill="#fff7df" stroke="#18100c" stroke-width="2.6" stroke-linejoin="round"/>' +
-              '<line x1="85" y1="35" x2="95" y2="35" stroke="#fff7df" stroke-width="3.2"/>' +
-              '<text x="132" y="28" text-anchor="middle" font-size="20" font-weight="400" font-family="LabComic,sans-serif" letter-spacing=".8" fill="#c21d15" stroke="#18100c" stroke-width="0.7" class="act-a-thm-msg">WHO TOUCHED THIS?!</text>' +
-            '</g>' +
-            /* Calibrated Analog Meter integrated on the right */
-            '<g>' +
-              '<rect x="148" y="54" width="106" height="106" rx="12" fill="url(#act-a-cm-bezel)" stroke="#16110e" stroke-width="3"/>' +
-              '<rect x="157" y="63" width="88" height="72" rx="6" fill="url(#act-a-cm-face)" stroke="#241d17" stroke-width="2.2"/>' +
-              /* Scale arcs */
-              '<path d="M167 112 A36 36 0 0 1 235 112" fill="none" stroke="#241e19" stroke-width="2"/>' +
-              '<path d="M214 78 A36 36 0 0 1 235 112" fill="none" stroke="#cf261d" stroke-width="5.5"/>' +
-              /* Fine calibration ticks */
-              '<g stroke="#241e19" stroke-width="1.5" stroke-linecap="round">' +
-                '<line x1="167" y1="112" x2="173" y2="110"/><line x1="172" y1="95" x2="177" y2="97"/>' +
-                '<line x1="183" y1="81" x2="186" y2="86"/><line x1="201" y1="76" x2="201" y2="82"/>' +
-                '<line x1="219" y1="81" x2="216" y2="86"/><line x1="230" y1="95" x2="225" y2="97"/>' +
-                '<line x1="235" y1="112" x2="229" y2="110"/>' +
-              '</g>' +
-              '<text x="172" y="122" font-size="7.5" font-weight="700" font-family="LabType,sans-serif" fill="#3a3128">-20</text>' +
-              '<text x="201" y="92" text-anchor="middle" font-size="7.5" font-weight="700" font-family="LabType,sans-serif" fill="#3a3128">0</text>' +
-              '<text x="231" y="122" text-anchor="end" font-size="7.5" font-weight="700" font-family="LabType,sans-serif" fill="#b81f17">+3</text>' +
-              '<text x="201" y="109" text-anchor="middle" font-size="11.5" font-weight="700" font-family="LabType,sans-serif" letter-spacing=".5" fill="#231c15">VU</text>' +
-              /* Glass glare */
-              '<path d="M162 68 L192 68 L170 100 L162 100 Z" fill="#fff" opacity=".28"/>' +
-              /* Pivot needle */
-              '<g class="act-a-thm-needle">' +
-                '<line x1="201" y1="118" x2="201" y2="70" stroke="#c81e18" stroke-width="3" stroke-linecap="round"/>' +
-              '</g>' +
-              '<circle cx="201" cy="118" r="7" fill="#1f1915" stroke="#b39c7d" stroke-width="1.6"/>' +
-              '<circle cx="201" cy="118" r="2.2" fill="#e6d6bd"/>' +
-              /* Brass nameplate screws */
-              '<rect x="169" y="141" width="64" height="12" rx="3" fill="#241e19" stroke="#7d6b56" stroke-width="1.2"/>' +
-              '<text x="201" y="150" text-anchor="middle" font-size="7.5" font-weight="700" font-family="LabType,sans-serif" fill="#f5c96e" letter-spacing=".9">LEVEL METER</text>' +
-            '</g>' +
-            /* Comic steam puffs behind Dad */
-            '<path d="M16 66 C10 56,22 46,32 54 C36 42,50 44,48 56" fill="#fff4d8" stroke="#18100c" stroke-width="2" stroke-linejoin="round"/>' +
-            '<path d="M114 66 C122 54,136 52,134 66" fill="#fff4d8" stroke="#18100c" stroke-width="2" stroke-linejoin="round"/>' +
-            /* Furious comic Dad closeup on left */
-            '<g>' +
-              /* Shoulders / shirt / tie */
-              '<path d="M6 186 L12 136 Q66 116 122 140 L132 186 Z" fill="url(#act-a-cm-shirt)" stroke="#18100c" stroke-width="3"/>' +
-              '<path d="M40 132 L64 158 L88 132" fill="#f4eee0" stroke="#18100c" stroke-width="2.5"/>' +
-              '<path d="M64 158 L54 186 L74 186 Z" fill="#b8241d" stroke="#18100c" stroke-width="2"/>' +
-              /* Ears */
-              '<ellipse cx="22" cy="100" rx="9" ry="14" fill="#d97558" stroke="#18100c" stroke-width="2.6"/>' +
-              '<ellipse cx="110" cy="100" rx="9" ry="14" fill="#d97558" stroke="#18100c" stroke-width="2.6"/>' +
-              /* Head contour */
-              '<path d="M26 88 C24 46,108 46,106 88 C108 124,90 144,66 144 C42 144,24 124,26 88 Z" fill="url(#act-a-cm-skin)" stroke="#18100c" stroke-width="3"/>' +
-              /* Expressive wild tufts of hair */
-              '<path d="M25 82 C14 68,20 48,38 56 C34 40,56 38,54 54 C46 66,36 74,30 88 Z" fill="#5b4e44" stroke="#18100c" stroke-width="2.4" stroke-linejoin="round"/>' +
-              '<path d="M107 82 C118 68,112 48,94 56 C98 40,78 40,78 55 C86 67,96 75,102 88 Z" fill="#5b4e44" stroke="#18100c" stroke-width="2.4" stroke-linejoin="round"/>' +
-              /* Anger vein & forehead creases */
-              '<path d="M78 60 L84 68 L92 64 M84 68 L80 76" fill="none" stroke="#a61610" stroke-width="2.4" stroke-linecap="round"/>' +
-              '<path d="M46 68 Q66 74 86 68" fill="none" stroke="#78281c" stroke-width="1.8" stroke-linecap="round"/>' +
-              /* Exaggerated furious eyes */
-              '<ellipse cx="48" cy="91" rx="11" ry="9" fill="#fffdf6" stroke="#18100c" stroke-width="2.5"/>' +
-              '<ellipse cx="84" cy="91" rx="11" ry="9" fill="#fffdf6" stroke="#18100c" stroke-width="2.5"/>' +
-              '<circle cx="51" cy="92" r="3.4" fill="#18100c"/>' +
-              '<circle cx="87" cy="92" r="3.4" fill="#18100c"/>' +
-              /* Heavy scowling bushy brows */
-              '<path d="M30 78 L58 89 L56 80 L34 71 Z" fill="#3a2f28" stroke="#18100c" stroke-width="2" stroke-linejoin="round"/>' +
-              '<path d="M102 78 L74 89 L76 80 L98 71 Z" fill="#3a2f28" stroke="#18100c" stroke-width="2" stroke-linejoin="round"/>' +
-              /* Dimensional bulbous nose */
-              '<path d="M62 90 C54 108,58 114,68 114 C78 114,80 106,72 90" fill="#d9674e" stroke="#18100c" stroke-width="2.4"/>' +
-              /* Thick furious mustache */
-              '<path d="M38 119 Q66 105 94 119 Q82 126 66 121 Q50 126 38 119 Z" fill="#4f433b" stroke="#18100c" stroke-width="2.2" stroke-linejoin="round"/>' +
-              /* Roaring yelling mouth */
-              '<path d="M44 123 Q66 146 88 123 Z" fill="#590c0c" stroke="#18100c" stroke-width="2.5"/>' +
-              '<rect x="50" y="123" width="32" height="5.5" rx="1.5" fill="#fff7e6" stroke="#18100c" stroke-width="1.2"/>' +
-              '<ellipse cx="66" cy="136" rx="10" ry="4" fill="#d94e4e"/>' +
-            '</g>' +
-            /* Foreshortened arm, fist & pointing finger aiming right at the meter */
-            '<g>' +
-              '<path d="M98 158 L136 130 L146 148 L108 178 Z" fill="#2e526e" stroke="#18100c" stroke-width="2.6"/>' +
-              '<circle cx="144" cy="136" r="12" fill="url(#act-a-cm-skin)" stroke="#18100c" stroke-width="2.6"/>' +
-              '<path d="M148 131 L182 114 C187 112,191 119,185 123 L152 140 Z" fill="url(#act-a-cm-skin)" stroke="#18100c" stroke-width="2.6" stroke-linejoin="round"/>' +
-              '<path d="M174 119 L180 116" stroke="#fff3e6" stroke-width="2" stroke-linecap="round"/>' +
-            '</g>' +
-          '</svg>' +
+        '<div class="act-a-thm-wrap">' +
+          '<img class="act-a-thm-img" src="img/agni-meter-meme.png" alt="Four-panel comic meme about touching the input knob and watching the meter">' +
+          '<span class="act-a-thm-cap act-a-thm-tl">Just a hair..</span>' +
+          '<span class="act-a-thm-cap act-a-thm-tr">Maybe two..</span>' +
+          '<span class="act-a-thm-cap act-a-thm-bl">WHO TOUCHED THE INPUT KNOB??</span>' +
+          '<span class="act-a-thm-cap act-a-thm-br">It was pumping when I got here.</span>' +
         '</div>';
-
-      var wrap = root.querySelector('.act-a-thm-wrap');
-      var needle = root.querySelector('.act-a-thm-needle');
-      var msg = root.querySelector('.act-a-thm-msg');
-      var listenOpts = ctx && ctx.signal ? { signal: ctx.signal } : undefined;
-
-      function applyAngle(deg) {
-        needle.style.transform = 'rotate(' + deg + 'deg)';
-      }
-
-      if (ctx && ctx.signal) {
-        ctx.signal.addEventListener('abort', function () {
-          if (dadId !== null) {
-            window.clearTimeout(dadId);
-            dadId = null;
-          }
-        }, { once: true });
-      }
-
-      if (ctx && ctx.reduced) {
-        applyAngle(36);
-      } else {
-        applyAngle(8);
-        setTimer(ctx, function () { applyAngle(36); }, 180);
-      }
-
-      function bump() {
-        if (dadId !== null) {
-          window.clearTimeout(dadId);
-          dadId = null;
-        }
-        applyAngle(54);
-        msg.textContent = 'WHO TOUCHED THIS?!';
-        dadId = setTimer(ctx, function () {
-          dadId = null;
-          applyAngle(36);
-          msg.textContent = 'YOU PAYING THE BILL?';
-        }, 950);
-      }
-
-      wrap.addEventListener('click', bump, listenOpts);
-      wrap.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          bump();
-        }
-      }, listenOpts);
     },
 
     /* Static img: Bender with the Robot Devil on his shoulder */
