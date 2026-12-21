@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test Tulā on Windows · Audio Citra</title>
+<meta name="description" content="Test Tulā in your DAW. Two testers per listed Windows DAW are selected by email and receive a complimentary Pro licence. Tulā itself is a free download for everyone.">
+<link rel="canonical" href="https://audiocitra.com/beta.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Audio Citra">
+<meta property="og:title" content="Test Tulā on Windows · Audio Citra">
+<meta property="og:description" content="Two testers per listed Windows DAW are selected by email and receive a complimentary Pro licence. Tulā itself is a free download for everyone.">
+<meta property="og:image" content="https://audiocitra.com/img/skins/tula-studio.jpg">
+<meta property="og:url" content="https://audiocitra.com/beta.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
+<link rel="stylesheet" href="site.css?v=editions1">
+<style>
+body{--accent:var(--tula)}
+.beta-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:28px 8px}
+.beta-hero .hero{padding-block:0}
+.beta-hero figure{margin:0;min-width:0}
+.beta-hero img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 30px 60px -30px #000c}
+.beta-hero figcaption{margin-top:10px;font:12px/1.5 var(--mono);color:var(--mute)}
+.beta-terms{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;max-width:62ch}
+.beta-terms li{display:grid;grid-template-columns:32px 1fr;gap:14px;align-items:start;color:var(--mute);font-size:16px}
+.beta-terms li b{color:var(--fg);font-weight:600}
+.beta-n{width:32px;height:32px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:500 14px var(--mono)}
+.beta-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:start;padding-block:56px 72px}
+.beta-body h2{font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:12px 0 14px}
+.beta-body p{color:var(--mute);margin:0 0 14px;max-width:58ch}
+.seats{margin-top:20px;border-top:1px solid var(--line)}
+.seats button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.seats button span{font:13px var(--mono);color:var(--mute);white-space:nowrap}
+.seats button:hover,.seats button[aria-pressed=true]{color:var(--accent)}
+.seats button[aria-pressed=true] span{color:var(--accent)}
+.avail{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px;font:13px/1.5 var(--mono);color:var(--mute)}
+.avail button{background:none;border:0;padding:6px 0;color:var(--fg);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.avail button:disabled{opacity:.55;cursor:wait}
+.apply{display:grid;gap:18px;min-width:0}
+.apply label{display:grid;gap:6px;font-weight:500;min-width:0}
+.apply label small{font-weight:400;color:var(--mute)}
+.apply input,.apply select,.apply textarea{width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px}
+.apply select option{color:#000}
+.apply textarea{min-height:96px;resize:vertical}
+.apply input:focus-visible,.apply select:focus-visible,.apply textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.apply .check{display:flex;align-items:flex-start;gap:12px;font-weight:400;color:var(--mute);font-size:15px}
+.apply .check input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.apply .send{justify-self:start;padding:12px 26px;font:inherit;font-weight:600;color:#0c0b10;background:var(--accent);border:0;border-radius:8px;cursor:pointer}
+.apply .send:disabled{opacity:.6;cursor:default}
+.apply .fine{font-size:14px;margin:0}
+#result{margin:0;min-height:1.5em;color:var(--mute)}
+#result.ok{color:var(--accent)}
+@media (max-width:860px){
+  .beta-hero,.beta-body{grid-template-columns:1fr}
+  .beta-hero .hero{order:1}
+  .beta-hero figure{order:2}
+  .beta-body{padding-block:40px 56px}
+  .apply .send{justify-self:stretch;min-height:48px}
+}
+</style>
+</head><body>
+<main id="main">
+<div class="wrap beta-hero">
+  <header class="hero hero-tight"><span class="eyebrow">Tulā beta · Windows VST3</span><h1>Test Tulā <em>with us.</em></h1>
+    <p>Load your own effects, run a real mix and tell me what breaks. Two testers for each DAW below are selected by email and receive a complimentary Pro licence.</p>
+    <div class="row"><a class="btn solid" href="#apply">Apply to test</a><a class="btn" href="https://support.audiocitra.com/download/tula">Download Tulā free</a></div>
+    <ul class="beta-terms">
+      <li><span class="beta-n">1</span><span><b>Tulā is free for everyone.</b> You don&#39;t need to apply to download or use it.</span></li>
+      <li><span class="beta-n">2</span><span><b>Ten DAWs, two places each, 20 in total.</b> Selected testers hear from us by email and receive a complimentary Pro licence then.</span></li>
+      <li><span class="beta-n">3</span><span><b>Applying or joining a reserve list does not give you Pro.</b> Only selection does.</span></li>
+    </ul>
+  </header>
+  <figure><img src="img/skins/tula-rack.webp" alt="Tulā editor in the Rack skin" width="1287" height="520"><figcaption>Rack skin &middot; straight from the plug-in</figcaption></figure>
+</div>
+<div class="wrap beta-body" id="apply">
+  <section aria-labelledby="daws">
+    <span class="eyebrow">01 · Windows 10 or 11, 64-bit</span>
+    <h2 id="daws">Find your DAW</h2>
+    <p>Choose your DAW to start the form. Only selected testers take a place. A full DAW still takes reserves, who may be chosen if a place opens.</p>
+    <div class="seats" id="seats"></div>
+    <div class="avail"><span id="availability" role="status">Checking availability…</span><button id="refresh" type="button">Refresh availability</button></div>
+    <p class="fine" style="margin-top:22px;font-size:14px">Not sure what to test? Read the <a href="https://github.com/SonnySSSSSSS/audiocitra-releases/releases/download/acfree-build-174/Tula-174-Tester-Guide.txt">beta guide and feedback questionnaire</a>. Load your VST3 effects, save, reopen, export, and send a short report even if everything works.</p>
+  </section>
+  <section aria-labelledby="form-h">
+    <span class="eyebrow">02 · Application</span>
+    <h2 id="form-h">Tell us about your setup</h2>
+    <form class="apply" id="windows" method="post" novalidate>
+      <label>Name or alias <input name="name" autocomplete="nickname" required maxlength="80"></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>DAW <select name="daw" required><option value="">Choose your DAW</option></select></label>
+      <label>DAW version <input name="version" required maxlength="80" placeholder="e.g. 12.0.5"></label>
+      <label>Windows <select name="windows" required><option value="">Choose version</option><option>11</option><option>10</option></select></label>
+      <label>Skills and setup <small>(optional)</small><textarea name="notes" rows="3" maxlength="600" placeholder="Track count, hosted effects, multi-mic or automation work"></textarea></label>
+      <label class="check"><input type="checkbox" name="agree" required>I can test 64-bit VST3 effects on Windows. I agree you may use my details to review applications, choose testers and email me about testing and any licence. Applications are deleted after 180 days.</label>
+      <button class="send" type="submit" disabled>Send application</button>
+      <p id="result" role="status" aria-live="polite"></p>
+      <p class="fine">Applying does not give you Pro; only selection does. To withdraw earlier, email <a href="mailto:support@audiocitra.com">support@audiocitra.com</a>. <a href="privacy.html#beta">Privacy</a></p>
+    </form>
+  </section>
+</div>
+<noscript><div class="wrap" style="padding-bottom:48px"><p>Please enable JavaScript to see availability and apply, or email <a href="mailto:support@audiocitra.com">support@audiocitra.com</a>.</p></div></noscript>
+</main>
+<script src="site.js?v=workshop3"></script>
+<script src="tula-beta.js?v=beta1" defer></script>
+</body></html>

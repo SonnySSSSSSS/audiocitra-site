@@ -57,6 +57,8 @@ audio/spanda-2-dry.mp3
 audio/spanda-2-wet.mp3
 audio/spanda-3-dry.mp3
 audio/spanda-3-wet.mp3
+beta.html
+beta/index.html
 bgvideo.js
 buy.html
 changes.html
@@ -389,6 +391,7 @@ spanda.html
 teardown.json
 terms.html
 tryit.js
+tula-beta.js
 tula.html
 viewer.js
 
