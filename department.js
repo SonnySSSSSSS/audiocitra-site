@@ -69,9 +69,26 @@
   let dialogEl = null;
   let toastEl = null;
   let toastTimer = null;
+  let pendingCompleteToast = false;
   let openerEl = null;
+  let awardState = 'idle'; // 'idle' | 'loading' | 'mounted' | 'error'
+  let awardHostEl = null;
+
+  const isPreviewCert = (() => {
+    try {
+      const host = window.location.hostname;
+      if (host !== '127.0.0.1' && host !== 'localhost') return false;
+      const path = window.location.pathname || '';
+      if (!/\/workshop\.html$/i.test(path) && path !== 'workshop.html') return false;
+      const params = new URLSearchParams(window.location.search);
+      return params.get('preview') === 'certificate';
+    } catch {
+      return false;
+    }
+  })();
 
   function loadFound() {
+    if (isPreviewCert) return new Set(VALID_IDS);
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return new Set(memorySet);
@@ -89,6 +106,7 @@
   }
 
   function saveFound(set) {
+    if (isPreviewCert) return new Set(VALID_IDS);
     const clean = new Set();
     for (const id of set) {
       if (typeof id === 'string' && VALID_IDS.has(id)) clean.add(id);
@@ -291,6 +309,36 @@
         background: linear-gradient(90deg, #9a742e 0%, #e6c373 55%, #f5dfb0 100%);
         transition: width 260ms ease;
       }
+      .ac-dept-award-host {
+        margin: 0 0 14px;
+      }
+      .ac-dept-award-host[hidden] { display: none !important; }
+      .ac-dept-award-status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        border: 1px dashed rgba(212,175,95,0.48);
+        border-radius: 4px;
+        background: rgba(24,17,12,0.72);
+        color: #d6c39c;
+        font: 400 13px/1.4 var(--sans, system-ui, -apple-system, sans-serif);
+        text-align: center;
+      }
+      .ac-dept-award-retry {
+        padding: 5px 12px;
+        border: 1px solid #b89146;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #322416 0%, #1b130c 100%);
+        color: #f0dba6;
+        font: 500 12px/1.2 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+        letter-spacing: 0.04em;
+        cursor: pointer;
+      }
+      .ac-dept-award-retry:hover { border-color: #f0d38d; color: #fff2d1; }
+      .ac-dept-award-retry:focus-visible { outline: 2px solid #f2d99b; outline-offset: 2px; }
       .ac-dept-complete {
         margin: 0 0 18px;
         padding: 12px 16px;
@@ -424,14 +472,22 @@
     return toastEl;
   }
 
-  function showUnlockToast() {
+  function showToastMessage(msg, duration = 4500) {
     const el = ensureToast();
-    el.textContent = 'Brass drawer unlocked · Department of Completely Unnecessary Engineering';
+    el.textContent = msg;
     el.classList.add('is-open');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.classList.remove('is-open');
-    }, 4500);
+    }, duration);
+  }
+
+  function showUnlockToast() {
+    showToastMessage('Brass drawer unlocked · Department of Completely Unnecessary Engineering');
+  }
+
+  function showCompleteToast() {
+    showToastMessage('All ' + ITEMS.length + ' oddities found! Open the Drawer for your award.', 5500);
   }
 
   function ensureHandle() {
@@ -478,6 +534,7 @@
       '      <span data-ac-dept-status>Keep poking around</span>' +
       '    </div>' +
       '    <div class="ac-dept-bar" aria-hidden="true"><i data-ac-dept-fill></i></div>' +
+      '    <div class="ac-dept-award-host" data-ac-dept-award hidden></div>' +
       '    <p class="ac-dept-complete" data-ac-dept-complete hidden>You\'ve found absolutely everything. Seriously? Go finish your mix. ❤️</p>' +
       '    <ul class="ac-dept-grid" data-ac-dept-grid></ul>' +
       '    <footer class="ac-dept-foot">' +
@@ -509,6 +566,53 @@
     return dialogEl;
   }
 
+  function mountAwardIfNeeded(count) {
+    if (!dialogEl) return;
+    const host = dialogEl.querySelector('[data-ac-dept-award]');
+    if (!host) return;
+    awardHostEl = host;
+
+    const complete = count === ITEMS.length;
+    host.hidden = !complete;
+    if (!complete) return;
+
+    // Defer import until the drawer is actually open and all items are collected.
+    if (!dialogEl.open) return;
+
+    // Idempotent: do not replace form or re-import while loading or after mount.
+    if (awardState === 'loading' || awardState === 'mounted') return;
+
+    awardState = 'loading';
+    host.innerHTML = '<div class="ac-dept-award-status">Loading certificate…</div>';
+
+    import('./certificate.js')
+      .then(m => {
+        if (!awardHostEl || awardHostEl !== host) return;
+        if (typeof m.mountCertificate !== 'function') {
+          throw new Error('mountCertificate missing');
+        }
+        host.textContent = '';
+        m.mountCertificate(host);
+        awardState = 'mounted';
+      })
+      .catch(() => {
+        if (!awardHostEl || awardHostEl !== host) return;
+        awardState = 'error';
+        host.innerHTML =
+          '<div class="ac-dept-award-status">' +
+          '<span>Could not load your certificate.</span>' +
+          '<button type="button" class="ac-dept-award-retry">Retry</button>' +
+          '</div>';
+        const btn = host.querySelector('.ac-dept-award-retry');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            awardState = 'idle';
+            mountAwardIfNeeded(loadFound().size);
+          }, { once: true });
+        }
+      });
+  }
+
   function render() {
     const found = loadFound();
     const count = found.size;
@@ -531,6 +635,7 @@
     if (statusEl) statusEl.textContent = count === ITEMS.length ? 'Archive complete' : `${ITEMS.length - count} still hidden`;
     if (fillEl) fillEl.style.width = `${Math.round((count / ITEMS.length) * 100)}%`;
     if (completeEl) completeEl.hidden = count !== ITEMS.length;
+    mountAwardIfNeeded(count);
 
     if (gridEl) {
       const frag = document.createDocumentFragment();
@@ -575,15 +680,21 @@
 
   function openDrawer() {
     const dlg = ensureDialog();
-    render();
-    if (!dlg.open) {
+    const wasOpen = dlg.open;
+    if (!wasOpen) {
       openerEl = document.activeElement;
       if (typeof dlg.showModal === 'function') dlg.showModal();
       else dlg.setAttribute('open', '');
     }
+    render();
+    if (!wasOpen && loadFound().size === ITEMS.length) {
+      const body = dlg.querySelector('.ac-dept-body');
+      if (body) body.scrollTop = 0;
+    }
   }
 
   function recordDiscovery(id) {
+    if (isPreviewCert) return;
     if (typeof id !== 'string' || !VALID_IDS.has(id)) return;
     const before = loadFound();
     const wasCount = before.size;
@@ -596,6 +707,12 @@
     render();
     if (wasCount < UNLOCK_THRESHOLD && before.size >= UNLOCK_THRESHOLD) {
       showUnlockToast();
+    } else if (wasCount < ITEMS.length && before.size === ITEMS.length) {
+      if (isProjectorOpen()) {
+        pendingCompleteToast = true;
+      } else {
+        showCompleteToast();
+      }
     }
   }
 
@@ -603,6 +720,11 @@
     injectStyles();
     ensureHandle();
     render();
+
+    if (isPreviewCert) {
+      openDrawer();
+      return;
+    }
 
     window.addEventListener('ac-discovery', e => {
       const id = e && e.detail && e.detail.id;
@@ -617,6 +739,10 @@
 
     window.addEventListener('proj-toggle', () => {
       render();
+      if (pendingCompleteToast && !isProjectorOpen()) {
+        pendingCompleteToast = false;
+        showCompleteToast();
+      }
     });
   }
 
