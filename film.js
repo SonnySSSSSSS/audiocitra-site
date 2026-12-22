@@ -1,13 +1,32 @@
-// Film look for the homepage rooms (styles in site.css, "Film look"). Adds the per-room halation and tint, one overlay for the stage,
+{
+// The dream look shared by Home's rooms and the taped prints (styles in site.css, "dream"): the picture's edges melt out of focus, its blacks
+// go milky, its highlights bloom, light leaks in the plug-in's colour, and out-of-focus lights float around the edges, clear of the unit in the
+// middle and scattered anew on every visit.
+const dreamLayers = img => {
+  const div = name => Object.assign(document.createElement("div"), { className: name }), rnd = (a, b) => a + Math.random() * (b - a);
+  const copy = name => { if (!img) return []; const c = img.cloneNode(); c.className = name; c.alt = ""; for (const a of ["id", "style", "fetchpriority"]) c.removeAttribute(a); return [c]; };
+  const bokeh = div("film-bokeh");
+  for (let k = 0; k < 11; k++) {
+    const b = document.createElement("i"), side = k % 4, edge = rnd(-4, 13), along = rnd(2, 98), size = rnd(4, 13);
+    const x = side === 0 ? edge : side === 1 ? 100 - edge : along, y = side === 2 ? edge : side === 3 ? 100 - edge : along;
+    b.style.cssText = `left:${x}%;top:${y}%;width:${size}%;animation-duration:${rnd(9, 20)}s;animation-delay:${-rnd(0, 20)}s;--dx:${rnd(-60, 60)}%;--dy:${rnd(-90, -20)}%`;
+    if (k % 3 === 0) b.className = "tinted";
+    bokeh.append(b);
+  }
+  return [...copy("film-soft"), div("film-lift"), ...copy("film-halo"), div("film-leak"), div("film-rays"), div("film-vig"), bokeh];
+};
+
+// Film look for the homepage rooms (styles in site.css, "Film look"). Adds each room's dream layers and tint, one overlay for the stage,
 // and the dust: soft specks drifting on a canvas, the near ones out of focus, one now and then catching the light.
 // The dust pauses with the tab (requestAnimationFrame) and is left out when the visitor asks for reduced motion.
 (() => {
   const box = document.querySelector(".rooms"); if (!box) return;
   for (const r of box.querySelectorAll(".room")) {
     const img = r.querySelector(":scope > img"); if (!img) continue;
-    const halo = img.cloneNode(); halo.className = "film-halo"; halo.alt = ""; halo.removeAttribute("id"); halo.setAttribute("aria-hidden", "true");
+    // under the words, over the picture; heroseq.js swaps the two blurred copies for canvases that follow the turning unit
+    const dream = document.createElement("div"); dream.className = "room-dream"; dream.setAttribute("aria-hidden", "true"); dream.append(...dreamLayers(img));
     const tint = document.createElement("div"); tint.className = "film-tint";
-    img.after(halo, tint);
+    img.after(dream, tint);
   }
   const film = document.createElement("div"); film.className = "film"; film.setAttribute("aria-hidden", "true");
   film.innerHTML = '<div class="film-lift"></div><div class="film-rays"></div><canvas class="film-dust"></canvas><div class="film-grain"></div><div class="film-flicker"></div><div class="film-vig"></div>';
@@ -42,27 +61,25 @@
   addEventListener("resize", size); size(); requestAnimationFrame(frame);
 })();
 
-// The rest of the site gets the same look as the homepage rooms. Every taped print gets the full stack (grade, halation, lifted blacks,
-// grain, flicker, rays, vignette and dust), and the page itself gets grain, a soft vignette and dust drifting across the whole window.
+// The rest of the site gets the same look as the homepage rooms. The page gets grain, flicker, a soft vignette and dust
+// drifting across the whole window, prints included. A taped print is a dream of the picture:
+// its highlights bloom, its edges melt out of focus, light leaks in the plug-in's colour, and soft bokeh drifts through (styles in site.css).
 (() => {
   if (document.querySelector(".rooms")) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const page = document.createElement("div"); page.className = "page-film"; page.setAttribute("aria-hidden", "true");
   page.innerHTML = '<div class="film-grain"></div><div class="film-flicker"></div><div class="film-vig"></div><canvas class="film-dust"></canvas>';
   document.body.append(page);
-  const layers = [{ host: page, cv: page.querySelector("canvas"), dense: 34, alwaysOn: true }];
+  const layers = [{ host: page, cv: page.querySelector("canvas"), dense: 34 }];
   document.querySelectorAll(".plate.photo").forEach(print => {
     const img = print.querySelector("img");
     const film = document.createElement("div"); film.className = "print-film"; film.setAttribute("aria-hidden", "true");
-    film.innerHTML = (img ? `<img class="film-halo" alt="" src="${img.currentSrc || img.src}">` : "") +
-      '<div class="film-lift"></div><div class="film-rays"></div><canvas class="film-dust"></canvas><div class="film-grain"></div><div class="film-flicker"></div><div class="film-vig"></div>';
+    film.append(...dreamLayers(img));
     print.append(film);
-    layers.push({ host: film, cv: film.querySelector("canvas"), dense: 50, watch: print });
   });
   if (reduce) return;
   for (const L of layers) {
-    L.cx = L.cv.getContext("2d"); L.P = []; L.on = !!L.alwaysOn;
-    if (L.watch) new IntersectionObserver(([e]) => { L.on = e.isIntersecting; }).observe(L.watch);
+    L.cx = L.cv.getContext("2d"); L.P = [];
   }
   function size() {
     const dpr = Math.min(2, devicePixelRatio || 1);
@@ -78,7 +95,6 @@
   function frame(t) {
     const dt = Math.min(50, t - last); last = t;
     for (const L of layers) {
-      if (!L.on) continue;
       const { cx, W, H, dpr } = L; cx.clearRect(0, 0, W, H);
       for (const p of L.P) {
         p.x += p.vx * dt + Math.sin(t / 3000 + p.ph) * 2e-5 * dt; p.y += p.vy * dt;
@@ -96,3 +112,4 @@
   }
   addEventListener("resize", size); size(); requestAnimationFrame(frame);
 })();
+}
