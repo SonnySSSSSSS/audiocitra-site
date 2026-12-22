@@ -663,6 +663,7 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 .story.shut>img{opacity:0}                                   /* the scene must not show before its book opens */
 .story>video.book{transition:opacity .5s}
 .room:has(>.story.live)::after{display:none}
+@media (min-width:701px){#akasa>.story>:is(img,video){object-position:78% 72%}}   /* short screens: keep the unit's bottom row of knobs on the stage */
 .room[data-story]>.room-copy{transition:opacity .9s .1s}
 .room.opening>.room-copy{opacity:0;pointer-events:none;transition:none}
 .story-skip{position:absolute;right:max(16px,calc((100cqw - 1200px) / 2 + 16px));top:20px;z-index:3;min-height:44px;padding:0 18px;font:600 14px/1 var(--body);color:var(--fg);background:#010506b8;border:1px solid #ffffff5c;border-radius:999px;cursor:pointer}
