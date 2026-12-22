@@ -9,7 +9,7 @@ const dreamLayers = img => {
   for (let k = 0; k < 11; k++) {
     const b = document.createElement("i"), side = k % 4, edge = rnd(-4, 13), along = rnd(2, 98), size = rnd(4, 13);
     const x = side === 0 ? edge : side === 1 ? 100 - edge : along, y = side === 2 ? edge : side === 3 ? 100 - edge : along;
-    b.style.cssText = `left:${x}%;top:${y}%;width:${size}%;animation-duration:${rnd(9, 20)}s;animation-delay:${-rnd(0, 20)}s;--dx:${rnd(-60, 60)}%;--dy:${rnd(-90, -20)}%`;
+    b.style.cssText = `left:${x}%;top:${y}%;width:${size}%;opacity:${rnd(.14, .42)}`;
     if (k % 3 === 0) b.className = "tinted";
     bokeh.append(b);
   }
@@ -35,7 +35,7 @@ const dreamLayers = img => {
   const cv = film.querySelector("canvas"), cx = cv.getContext("2d");
   let P = [], W = 0, H = 0, dpr = 1;
   function size() {
-    dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = film.clientWidth * dpr; H = cv.height = film.clientHeight * dpr;
+    dpr = 1; W = cv.width = film.clientWidth * dpr; H = cv.height = film.clientHeight * dpr;
     const n = Math.round((innerWidth < 700 ? 20 : 50) * Math.min(1, film.clientWidth * film.clientHeight / 1.2e6 + 0.4));
     while (P.length < n) P.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() ** 2 * 3.2, vx: (Math.random() - 0.5) * 4e-5,
       vy: -2e-5 - Math.random() * 6e-5, ph: Math.random() * 6.28, tw: 0.3 + Math.random() * 0.9, glint: 0 });
@@ -82,7 +82,7 @@ const dreamLayers = img => {
     L.cx = L.cv.getContext("2d"); L.P = [];
   }
   function size() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = 1;
     for (const L of layers) {
       L.dpr = dpr; L.W = L.cv.width = L.host.clientWidth * dpr; L.H = L.cv.height = L.host.clientHeight * dpr;
       const n = Math.round((innerWidth < 700 ? L.dense * 0.4 : L.dense) * Math.min(1, L.host.clientWidth * L.host.clientHeight / 1.2e6 + 0.4));
