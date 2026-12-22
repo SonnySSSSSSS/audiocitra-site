@@ -665,15 +665,18 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 
 /* hero3d.js: the unit as a real-time model over its still (fades in once drawn) */
 /* a room as a storybook (story.js): finished footage over the whole stage, under the words; the still and its dream layers step aside */
-.room>.story{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none;background:#010506}
+.room>.story{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;background:#010506}
 .room>.story.live{opacity:1}
 .room>.story>:is(img,video){position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);max-width:none;object-fit:cover;object-position:78% 60%;translate:calc(var(--px,0)*-14px) calc(var(--py,0)*-10px);transition:translate 1.2s cubic-bezier(.2,.7,.2,1)}
 .room>.story>video{opacity:0}
 .room>.story>video.show{opacity:1}
-.room:has(>.story.live)>:is(img,.room-dream,.film-tint){opacity:0;transition:opacity .3s .5s}
+.js .room[data-story]:not(.flat)>:is(img,.room-dream,.film-tint){opacity:0;transition:none}      /* the old still only returns if the scene's own still fails (.flat) */
+.room.flat>.story{display:none}
+.story.shut>img{opacity:0}                                   /* the scene must not show before its book opens */
+.story>video.book{transition:opacity .5s}
 .room:has(>.story.live)::after{display:none}
 .room[data-story]>.room-copy{transition:opacity .9s .1s}
-.room.opening>.room-copy{opacity:0;pointer-events:none}
+.room.opening>.room-copy{opacity:0;pointer-events:none;transition:none}
 .story-skip{position:absolute;right:max(16px,calc((100cqw - 1200px) / 2 + 16px));top:20px;z-index:3;min-height:44px;padding:0 18px;font:600 14px/1 var(--body);color:var(--fg);background:#010506b8;border:1px solid #ffffff5c;border-radius:999px;cursor:pointer}
 .story-skip:hover{border-color:var(--c)}
 .story-skip:focus-visible{outline:2px solid var(--c);outline-offset:3px}
