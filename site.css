@@ -669,11 +669,20 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 .story-skip{position:absolute;right:max(16px,calc((100cqw - 1200px) / 2 + 16px));top:20px;z-index:3;min-height:44px;padding:0 18px;font:600 14px/1 var(--body);color:var(--fg);background:#010506b8;border:1px solid #ffffff5c;border-radius:999px;cursor:pointer}
 .story-skip:hover{border-color:var(--c)}
 .story-skip:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+/* replay: small and quiet in the picture's far corner; the pseudo-element makes the tap area 40px */
+.story-replay{position:absolute;top:14px;right:14px;z-index:3;height:26px;padding:0 10px;font:600 11.5px/1 var(--body);color:var(--fg);background:#010506a6;border:1px solid #ffffff40;border-radius:999px;cursor:pointer}
+.story-replay::after{content:"";position:absolute;inset:-8px -4px}
+.story-replay[hidden]{display:none}
+.story-replay:hover{border-color:var(--c)}
+.story-replay:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.story.shut>video:not(.book){opacity:0}                       /* on a replay the loop must not show under the closing book either */
+.rooms .room{scroll-margin-top:calc(var(--nav-h) + var(--soon-h) + 1px)}   /* a direct link (#tula) must not scroll the room, and its buttons, under the menu */
 @media (max-width:700px){
   .rooms .room[data-story]>img{aspect-ratio:16/11.5}
   .room>.story{bottom:auto;aspect-ratio:16/11.5;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
   .room>.story>:is(img,video){object-position:50% 50%}
   .story-skip{top:12px;right:12px}
+  .story-replay{top:12px;right:12px}
 }
 .room>.h3d{position:absolute;overflow:hidden;opacity:0;transition:opacity .6s;pointer-events:none}
 .room>.h3d.live{opacity:1}
