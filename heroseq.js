@@ -83,7 +83,9 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
       image(d.src + ".png").then(p => { if (!d.live) { gl.activeTexture(gl.TEXTURE0 + d.unit); upload(gl, d.t, p); d.ok = true; s.dirty = true; } }).catch(() => {});
       v.addEventListener("playing", () => { d.live = true; d.ok = true; });
     }
-    draw(s, true);
+    s.tick = 0; s.glow = [...room.querySelectorAll(".room-dream>img")].map(im => { const g = document.createElement("canvas"); g.width = 400; g.height = Math.round(400 / meta.size[0] * meta.size[1]);
+      g.className = im.className; return [im, g]; });
+    const swap = s.glow; s.glow = swap.map(([, g]) => g); draw(s, true); swap.forEach(([im, g]) => im.replaceWith(g));
     s.ready = true; if (room.classList.contains("on")) on(room);
     // the rest outward from the rest frame, two at a time
     const order = []; for (let d = 1; d <= rest; d++) order.push(rest - d, rest + d);
@@ -112,6 +114,8 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
     }
     gl.uniform2f(s.U("C"), i % c, Math.floor(i / c));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // the dream's blurred copies (film.js) follow the unit: a small copy of the frame, refreshed on every turn step and now and then for the displays
+    if (i !== s.cur || force || !(s.tick = (s.tick + 1) % 4)) for (const g of s.glow) g.getContext("2d").drawImage(s.cv, 0, 0, g.width, g.height);
     s.cur = i; s.dirty = false;
   }
 
@@ -136,7 +140,7 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
   }
   function off(room) {
     const s = state.get(room); if (!s || !s.wrap) return;
-    s.wrap.classList.remove("live"); for (const d of s.vids || []) d.video.pause();
+    s.wrap.classList.remove("live"); for (const d of s.vids || []) d.video?.pause();   // no video yet while the room is still loading
     if (s.meta) s.pos = s.goal = (s.meta.n - 1) / 2;
   }
 
