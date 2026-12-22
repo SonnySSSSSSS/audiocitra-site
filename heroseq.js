@@ -1,11 +1,11 @@
-// Front-page heroes as a pre-rendered turn: a room whose <article> carries data-heroseq="3d/hero/<name>-seq" gets, over its still,
-// Cycles frames of the same Blender scene rendered at every step of the turn the live models make (seq.json: n frames from
-// -turn to +turn degrees of azimuth, the middle one the still's own pose). The pointer picks the frame (as hero3d.js turns its
-// model), easing back to the still's pose on leave; on touch screens it sways. The frames are rendered with the display dark;
+// Front-page heroes from pre-rendered pictures: a room whose <article> carries data-heroseq="3d/hero/<name>-seq" gets, over its still,
+// the rest frame of a Cycles sequence (seq.json: n frames from -turn to +turn degrees of azimuth, the middle one the still's own
+// pose). The unit stays in that pose: nothing follows the pointer and nothing sways, so only the rest frame is downloaded.
+// The frames are rendered with the display dark;
 // the live video (data-seqlive, .webm/.mp4 beside it) is added inside it (screen blend), warped by each frame's homography and
 // cut by its mask (masks.webp: the display's visible part per frame, in the video's own coordinates). The still stays the
 // page's image: the sequence fades in only once its rest frame has drawn, only in the room that is on, and never for reduced
-// motion, without WebGL, or on a slow connection. First the rest frame loads, then the others outward from it.
+// motion, without WebGL, or on a slow connection.
 // Several displays (Akasa, Lahari): data-seqlive lists their videos (space separated), seq.json has frames[i].Hs (one homography
 // each) and gains, and the mask sprite carries display k in its channel k (R, G, B).
 // seq.json blend "multiply" (Samya, Usma): the frames show lit dials without needles, the videos a dark needle on white.
@@ -13,7 +13,6 @@
   const rooms = [...document.querySelectorAll(".room[data-heroseq]")]; if (!rooms.length) return;
   const mq = matchMedia("(prefers-reduced-motion: reduce)");
   const slow = () => navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ""));
-  const hover = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const state = new Map();
 
   const VS = "attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
@@ -49,9 +48,9 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
 
   async function build(room) {
     if (state.has(room)) return state.get(room);
-    const base = room.dataset.heroseq, s = { ready: false, frames: [], cur: -1, pos: 0, goal: 0, dirty: true }; state.set(room, s);
+    const base = room.dataset.heroseq, s = { ready: false, frames: [], cur: -1, want: 0, dirty: true }; state.set(room, s);
     const meta = s.meta = await fetch(base + "/seq.json").then(r => r.json());
-    const N = meta.n, rest = (N - 1) / 2; s.pos = s.goal = rest;
+    const rest = s.want = (meta.n - 1) / 2;
     s.wrap = document.createElement("div"); s.wrap.className = "h3d hseq"; s.wrap.setAttribute("aria-hidden", "true");
     s.cv = document.createElement("canvas"); s.wrap.append(s.cv);
     const gl = s.gl = s.cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
@@ -72,8 +71,8 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
     s.vids = lives.slice(0, ND).map((src, k) => { const d = { k, src, t: tex(gl), unit: unit(k) }; gl.uniform1i(s.U("V" + k), d.unit);
       gl.uniform1f(s.U("G" + k), (meta.gains || [])[k] || meta.gain || 1); return d; });
     room.querySelector(":scope > img").after(s.wrap); fit(room, s);
-    const name = i => `${base}/f_${String(i).padStart(4, "0")}.webp`;
-    const [r0, mk] = await Promise.all([image(name(rest)), image(base + "/masks.webp")]);
+    s.name = i => `${base}/f_${String(i).padStart(4, "0")}.webp`;
+    const [r0, mk] = await Promise.all([image(s.name(rest)), image(base + "/masks.webp")]);
     s.frames[rest] = r0;
     gl.activeTexture(gl.TEXTURE2); upload(gl, s.tM, mk);
     // the live displays: each its poster first (the video's own first frame), the video once it plays
@@ -87,21 +86,11 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
       g.className = im.className; return [im, g]; });
     const swap = s.glow; s.glow = swap.map(([, g]) => g); draw(s, true); swap.forEach(([im, g]) => im.replaceWith(g));
     s.ready = true; if (room.classList.contains("on")) on(room);
-    // the rest outward from the rest frame, two at a time
-    const order = []; for (let d = 1; d <= rest; d++) order.push(rest - d, rest + d);
-    const next = () => { const i = order.shift(); if (i === undefined) return; image(name(i)).then(im => { s.frames[i] = im; s.dirty = true; }).catch(() => {}).then(next); };
-    next(); next();
     return s;
   }
 
-  // the loaded frame nearest the eased position
-  function pick(s) {
-    const t = Math.round(s.pos); if (s.frames[t]) return t;
-    for (let d = 1; d < s.meta.n; d++) { const a = t - d, b = t + d; if (s.frames[a]) return a; if (s.frames[b]) return b; }
-    return -1;
-  }
   function draw(s, force) {
-    const gl = s.gl, i = pick(s); if (i < 0) return;
+    const gl = s.gl, i = s.frames[s.want] ? s.want : (s.meta.n - 1) / 2;
     const vids = s.vids.filter(d => d.live && !d.video.paused && d.video.readyState >= 2);
     if (!force && i === s.cur && !s.dirty && !vids.length) return;
     gl.viewport(0, 0, s.cv.width, s.cv.height);
@@ -114,21 +103,22 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
     }
     gl.uniform2f(s.U("C"), i % c, Math.floor(i / c));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // the dream's blurred copies (film.js) are taken once: redrawing two large blurs on every turn step made the page stutter under the mouse
+    // the dream's blurred copies (film.js) are taken once, from the first draw
     if (force) for (const g of s.glow) g.getContext("2d").drawImage(s.cv, 0, 0, g.width, g.height);
     s.cur = i; s.dirty = false;
   }
 
-  let raf = 0, t0 = performance.now();
-  function loop(t) {
+  let raf = 0;
+  function loop() {
     raf = 0;
     const room = document.querySelector(".room.on[data-heroseq]"), s = room && state.get(room);
     if (!s || !s.ready || s.dead || document.hidden) return;
-    const rest = (s.meta.n - 1) / 2, step = (s.meta.n - 1) / (2 * s.meta.turn);
-    const pose = room.dataset.heroseqPose;                                   // tests: a fixed turn in degrees
-    if (pose !== undefined) s.goal = s.pos = rest + parseFloat(pose) * step;
-    else if (!hover) s.goal = rest + Math.sin((t - t0) / 3200) * s.meta.turn * 0.4 * step;
-    s.pos += (s.goal - s.pos) * 0.12; if (Math.abs(s.goal - s.pos) < 0.01) s.pos = s.goal;
+    const pose = room.dataset.heroseqPose;                                   // tests: a fixed turn in degrees, its frame loaded when asked for
+    s.want = (s.meta.n - 1) / 2;
+    if (pose !== undefined) {
+      const rest = s.want, i = s.want = Math.max(0, Math.min(s.meta.n - 1, Math.round(rest + parseFloat(pose) * rest / s.meta.turn)));
+      if (!(i in s.frames)) { s.frames[i] = null; image(s.name(i)).then(im => { s.frames[i] = im; s.dirty = true; }).catch(() => {}); }
+    }
     draw(s);
     raf = requestAnimationFrame(loop);
   }
@@ -141,18 +131,7 @@ ${CH.slice(0, nd).map((c, k) => ` q=H${k}*vec3(u*S,1.);w=q.xy/q.z;
   function off(room) {
     const s = state.get(room); if (!s || !s.wrap) return;
     s.wrap.classList.remove("live"); for (const d of s.vids || []) d.video?.pause();   // no video yet while the room is still loading
-    if (s.meta) s.pos = s.goal = (s.meta.n - 1) / 2;
   }
-
-  // pointer: the frame turned toward it (the live models' azimuth, -x * turn), back to the still's pose on leave
-  rooms.forEach(room => {
-    room.addEventListener("pointermove", e => {
-      const s = state.get(room); if (!s || !s.ready || e.pointerType !== "mouse") return;
-      const r = s.wrap.getBoundingClientRect(), x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
-      s.goal = (s.meta.n - 1) / 2 * (1 - x); kick();                      // x = +1 is -turn, frame 0
-    });
-    room.addEventListener("pointerleave", () => { const s = state.get(room); if (s && s.meta) { s.goal = (s.meta.n - 1) / 2; kick(); } });
-  });
 
   function sync() {
     if (mq.matches || slow()) { rooms.forEach(off); return; }

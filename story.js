@@ -4,7 +4,7 @@
 // footage loads and is all that shows for reduced motion, data saving or if playback is refused.
 (() => {
   const rooms = [...document.querySelectorAll(".room[data-story]")]; if (!rooms.length) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)"), fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const lean = () => still.matches || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || "")));
   const seen = k => { try { return sessionStorage.getItem(k); } catch { return 1; } }, mark = k => { try { sessionStorage.setItem(k, 1); } catch {} };
   const narrow = matchMedia("(max-width:700px)"), cut = () => narrow.matches ? "-m" : "";      // phones get their own crop, centred on the unit
@@ -42,8 +42,6 @@
     }
     new MutationObserver(tick).observe(room, { attributes: true, attributeFilter: ["class"] }); document.addEventListener("visibilitychange", tick);
     still.addEventListener("change", () => { if (still.matches && box) { if (state === "open") settle(); loop?.pause(); loop?.classList.remove("show"); state = "still"; } });
-    // the pointer leans the whole picture by a few pixels; the footage is a little larger than the stage
-    if (fine) room.addEventListener("pointermove", e => { if (!box || state === "still") return; const r = room.getBoundingClientRect(); box.style.setProperty("--px", ((e.clientX - r.left) / r.width - .5).toFixed(3)); box.style.setProperty("--py", ((e.clientY - r.top) / r.height - .5).toFixed(3)); }, { passive: true });
     tick();
   });
 })();
