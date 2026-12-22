@@ -19,18 +19,19 @@
     const on = () => room.classList.contains("on") && !document.hidden;
     function build() {
       box = make("div", { className: "story" }); box.append(make("img", { src: `${dir}/poster${cut()}.webp?v=s4`, alt: "" })); room.prepend(box);
-      box.firstChild.decode().then(() => box.classList.add("live"), () => {});
+      box.classList.add("live");                                       // dark at once: the room's old still never shows first
+      const poster = box.firstChild; poster.addEventListener("error", () => { if (state === "still") room.classList.add("flat"); });
       if (lean()) { state = "still"; return; }
       loop = film("loop", { loop: true }); box.append(loop); loop.addEventListener("playing", () => loop.classList.add("show"), { once: true });
       if (seen(key)) { state = "loop"; return; }
-      state = "open"; open = film("open", {}); box.append(open); room.classList.add("opening");
+      state = "open"; open = film("open", { className: "book" }); box.append(open); box.classList.add("shut"); room.classList.add("opening");
       skip = make("button", { type: "button", className: "story-skip", textContent: "Skip intro" }); room.append(skip);
       open.addEventListener("playing", () => { open.classList.add("show"); mark(key); }, { once: true });
-      open.addEventListener("ended", settle); open.lastChild.addEventListener("error", settle); skip.addEventListener("click", settle);
+      open.addEventListener("timeupdate", () => { if (open?.currentTime > 1) box.classList.remove("shut"); }); open.addEventListener("ended", settle); open.lastChild.addEventListener("error", settle); skip.addEventListener("click", settle);
       setTimeout(() => { if (state === "open" && on() && !open.classList.contains("show")) settle(); }, 6000);   // a slow line goes straight to the scene
     }
     function settle() {
-      if (state !== "open") return; state = "loop"; const hadFocus = document.activeElement === skip;
+      if (state !== "open") return; state = "loop"; box.classList.remove("shut"); const hadFocus = document.activeElement === skip;
       const gone = () => { open?.remove(); open = null; }; skip.remove(); room.classList.remove("opening");
       if (hadFocus) room.querySelector(".room-copy a")?.focus({ preventScroll: true });
       if (on()) loop.play().then(gone, gone); else gone();
