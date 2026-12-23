@@ -1,21 +1,36 @@
 // Shared nav/footer, Spanda module tabs, listen players, teardown, parts builder.
 (() => {
-  const pages = [["tula.html","Tulā"],["spanda.html","Spanda"],["akasa.html","Ākāśa"],["galana.html","Gālana"],["agni.html","Agni"],["shunya.html","Shunya"],["lahari.html","Lahari"]];
-  const bench = [["laya.html","Laya"],["samya.html","Samya"],["usma.html","Usma"]];  // in development
+  // the ten plug-ins: page, name, colour, the kicker from the home page, picture, smaller links under the name
+  const plugs = [
+    ["tula.html","Tulā","var(--tula)","Mix utility · Free early access","tula-citra",[["buy.html#pro","Tulā Pro"]]],
+    ["spanda.html","Spanda","var(--spanda)","Channel strip · Coming soon","con-noir-hero"],
+    ["akasa.html","Ākāśa","var(--akasa)","Coloured reverb · Coming Q1 2027","akasa-oxblood-hero"],
+    ["galana.html","Gālana","var(--galana)","Creative filter · Coming soon","galana-hero"],
+    ["agni.html","Agni","var(--agni)","Distortion · Coming soon","agni-hero"],
+    ["shunya.html","Shunya","var(--shunya-lt)","Transparent reverb · Coming Q1 2027","shunya-hero"],
+    ["lahari.html","Lahari","var(--lahari)","Modulation · Coming soon","lahari-hero-hw"],
+    ["laya.html","Laya","#88bff4","Compressor · In development","laya-hero",[["laya.html#solid","Solid"],["laya.html#tube","Tube"]]],
+    ["samya.html","Samya","#80d8bc","Equalizer · In development","samya-hero",[["samya.html#tone","Tone"],["samya.html#precision","Precision"]]],
+    ["usma.html","Usma","#e7ab7b","Preamp · In development","usma-hero"],
+  ];
+  const kick = k => k.replace(" · ", "&nbsp;· ").replace("Q1 ", "Q1&nbsp;");   // a wrapped line never starts with the dot
   // "" and "/" are the index, "spanda" or "spanda/" are spanda.html
   let here = location.pathname.replace(/\/+$/, "").split("/").pop() || "index.html";
   if (!/\./.test(here)) here += ".html";
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Main");
-  const links = [pages[0], ["workshop.html","Workshop"], ...pages.slice(1), ...bench,
-    ["buy.html#pro","Tulā Pro"], ["about.html","About"], ["contact.html","Contact"]];
-  // each plug-in's link wears that plug-in's colour; everything else stays gold (the CSS default)
-  const hue = {"tula.html":"var(--tula)","buy.html#pro":"var(--tula)","spanda.html":"var(--spanda)","akasa.html":"var(--akasa)","galana.html":"var(--galana)","agni.html":"var(--agni)","shunya.html":"var(--shunya-lt)","lahari.html":"var(--lahari)","laya.html":"#88bff4","samya.html":"#80d8bc","usma.html":"#e7ab7b"};
-  const link = ([href, label]) => `<a href="${href}"${hue[href] ? ` style="--nc:${hue[href]}"` : ""}${href === here ? ' aria-current="page"' : ''}>${label}</a>`;
+  // each plug-in wears its own colour; everything else stays gold (the CSS default)
+  const subs = (p, extra = {}) => p[5] ? `<span class="subs">${p[5].map(([href, label]) => `<a href="${href}">${extra[href] || label}</a>`).join("")}</span>` : "";
+  const page = ([href, label]) => `<li><a href="${href}">${label}</a></li>`;
+  const rest = [["workshop.html","Workshop"], ["about.html","About"], ["contact.html","Contact"]];
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap">
     <a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a>
-    <ul>${links.map(item => `<li>${link(item)}</li>`).join("")}</ul>
-    <a class="phone-free" href="buy.html">Get Tulā free</a>
+    <ul class="bar"><li class="has-panel">
+      <button class="plugs-open" type="button" aria-expanded="false" aria-controls="plugins-panel">Plug-ins</button>
+      <div class="panel" id="plugins-panel" role="group" aria-label="Plug-ins" hidden><ul>${plugs.map(p => `<li style="--nc:${p[2]}">
+        <a class="unit" href="${p[0]}"><img data-src="img/w/${p[4]}-640.webp" alt="" width="640" height="360" decoding="async"><b>${p[1]}</b><small>${kick(p[3])}</small></a>${subs(p)}</li>`).join("")}</ul></div>
+    </li>${rest.map(page).join("")}</ul>
+    <a class="get-free" href="buy.html">Get Tulā free</a>
     <button class="menu-open" type="button" aria-controls="collection" aria-expanded="false" aria-haspopup="dialog">Menu ☰</button>
   </div>`;
   document.body.prepend(nav);
@@ -30,23 +45,79 @@
   menu.setAttribute("aria-label", "Site menu");
   menu.innerHTML = `<button type="button" autofocus>Close ✕</button>
     <a href="index.html">Home</a><a href="buy.html">Download &amp; free licence</a>
-    <a href="buy.html#pro">Tulā Pro · $10 · Coming soon</a>
     <a href="workshop.html">Workshop · Join a beta</a>
-    <div class="menu-plugins">${[...pages, ...bench].map(link).join("")}
-    </div><a href="about.html">About</a><a href="contact.html">Contact</a>
+    <p>Plug-ins</p>
+    <ul class="menu-plugins">${plugs.map(p => `<li style="--nc:${p[2]}"><a class="unit" href="${p[0]}"><b>${p[1]}</b><small>${kick(p[3])}</small></a>${subs(p, {"buy.html#pro": "Tulā Pro · $10 · Coming soon"})}</li>`).join("")}</ul>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
     <a href="install.html">Installation</a><a href="changes.html">Release notes</a>`;
   document.body.append(menu);
+  const panel = nav.querySelector(".panel"), opener = nav.querySelector(".plugs-open"), holder = opener.parentElement;
   const updateCurrent = () => {
-    for (const a of [...nav.querySelectorAll("ul a,.phone-free"), ...menu.querySelectorAll("a")]) {
-      const [page, fragment] = a.getAttribute("href").split("#");
-      const current = page === here && (page !== "buy.html" ||
-        (a.closest("ul") || (fragment === "pro") === (location.hash === "#pro")));
-      if (current) a.setAttribute("aria-current", "page");
+    for (const a of [...nav.querySelectorAll(".bar a,.get-free"), ...menu.querySelectorAll("a")]) {
+      const [file, fragment] = a.getAttribute("href").split("#");
+      const current = file === here && (fragment ? location.hash === "#" + fragment : file !== "buy.html" || location.hash !== "#pro");
+      if (current) a.setAttribute("aria-current", fragment ? "location" : "page");
       else a.removeAttribute("aria-current");
     }
+    if (panel.querySelector("[aria-current]")) opener.setAttribute("aria-current", "true");
+    else opener.removeAttribute("aria-current");
   };
   updateCurrent();
   addEventListener("hashchange", updateCurrent);
+
+  // Plug-ins panel: click or tap; a mouse may also just rest on it.
+  {
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)");
+    let byHover = false, timer = 0;
+    const isOpen = () => !panel.hidden;
+    const open = hover => {
+      clearTimeout(timer); byHover = hover;
+      if (isOpen()) return;
+      panel.querySelectorAll("img[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+      panel.hidden = false; opener.setAttribute("aria-expanded", "true");
+    };
+    const shut = () => { clearTimeout(timer); panel.hidden = true; opener.setAttribute("aria-expanded", "false"); };
+    // a click on a panel already open from hover keeps it; the next click closes it
+    opener.addEventListener("click", () => { if (isOpen() && !byHover) shut(); else open(false); });
+    holder.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "mouse" || !mouse.matches) return;
+      clearTimeout(timer);
+      if (!isOpen()) timer = setTimeout(open, 130, true);
+    });
+    holder.addEventListener("pointerleave", e => {
+      if (e.pointerType !== "mouse" || !mouse.matches) return;
+      clearTimeout(timer);
+      if (isOpen() && byHover) timer = setTimeout(() => { if (!panel.contains(document.activeElement)) shut(); }, 350);
+    });
+    holder.addEventListener("focusout", e => { if (e.relatedTarget && !holder.contains(e.relatedTarget)) shut(); });
+    document.addEventListener("pointerdown", e => { if (isOpen() && !holder.contains(e.target)) shut(); });
+    document.addEventListener("keydown", e => {
+      if (!isOpen() || e.key !== "Escape") return;
+      const give = holder.contains(document.activeElement) || !byHover;
+      shut(); if (give) opener.focus();
+    });
+    // Arrows walk the links as Tab does; Down from the button opens the panel and steps into it.
+    holder.addEventListener("keydown", e => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: "first", End: "last" }[e.key];
+      if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
+      const items = [...panel.querySelectorAll("a")], at = items.indexOf(document.activeElement);
+      if (at < 0) { if (e.key !== "ArrowDown") return; open(false); items[0].focus(); }
+      else if (step === "first") items[0].focus();
+      else if (step === "last") items[items.length - 1].focus();
+      else if (at + step < 0) opener.focus();
+      else items[Math.min(at + step, items.length - 1)].focus();
+      e.preventDefault();
+    });
+    // a link to a part of this same page does not reload it, so the panel has to close itself
+    panel.addEventListener("click", e => {
+      const a = e.target.closest("a"); if (!a) return;
+      if (a.pathname === location.pathname) opener.focus({ preventScroll: true });
+      shut();
+    });
+    addEventListener("pageshow", shut);
+    matchMedia("(max-width: 760px)").addEventListener("change", e => { if (e.matches) shut(); });
+  }
+
   const trigger = nav.querySelector(".menu-open");
   trigger.addEventListener("click", () => {
     menu.showModal();
@@ -56,7 +127,7 @@
   menu.addEventListener("click", e => {
     if (e.target.closest("a,button") || e.clientX < menu.getBoundingClientRect().left) menu.close();
   });
-  matchMedia("(min-width: 1061px)").addEventListener("change", e => {
+  matchMedia("(min-width: 761px)").addEventListener("change", e => {
     if (e.matches && menu.open) menu.close();
   });
   const foot = document.createElement("footer");
@@ -85,7 +156,7 @@
     ["*", "#skins .head", "paint", "Same sound, different paint job. Pick whichever one makes you want to mix."],
     ["*", ".cta", "point", document.querySelector(".soon-banner") ? "While you wait.. Tulā is out, and it's free." : here === "tula.html" ? "It's free, so put it on every track. That's what it's for." : "Put the trial on a real track. If it doesn't click, no hard feelings."],
   ];
-  const product = pages.some(([h]) => h === here);
+  const product = plugs.slice(0, 7).some(([h]) => h === here);   // the seven with a full product page
   SAY.filter(([pg]) => pg === here || (pg === "*" && product)).forEach(([, sel, pose, line]) => {
     const at = document.querySelector(sel);
     if (!at) return;
