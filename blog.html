@@ -46,7 +46,11 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
 .pieces{list-style:none;margin:0;padding:0;display:grid;gap:30px}
 .pieces a{font:400 clamp(22px,2.4vw,30px)/1.3 var(--display);text-decoration:underline;text-decoration-color:#e8b04a66;text-underline-offset:6px;text-decoration-thickness:1px;display:inline-block;padding-block:8px}
 .pieces a:hover{text-decoration-color:var(--tula)}
-.pieces small{display:block;margin-top:6px;font:400 13px var(--mono);color:var(--mute)}
+.pieces small{display:block;margin-top:4px;font:400 13px/1.6 var(--mono);color:var(--mute)}
+.pieces .new a{font-size:clamp(28px,3.4vw,44px);line-height:1.15}
+.pieces .new p{margin:8px 0 10px;max-width:34em;font-size:18px;line-height:1.55;color:var(--fg)}
+.pieces .new{padding-bottom:6px}
+.open{display:block}
 .none{margin:0;align-self:center;color:var(--mute);font-size:18px}
 .topic{scroll-margin-top:var(--nav-h)}
 @media (max-width:760px),(max-aspect-ratio:1/1){
@@ -76,8 +80,14 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
     <div class="under"><h2 id="spirituality-h">Spirituality</h2><p class="none">Nothing here yet.</p></div></div>
 </section>
 <section class="topic" id="dsp" aria-labelledby="dsp-h">
-  <div class="wrap"><div class="frame" style="--gx:81.5%;--gy:27.5%"><img src="img/blog/dsp-1344.webp" srcset="img/blog/dsp-800.webp 800w, img/blog/dsp-1344.webp 1344w" width="1344" height="756" alt="Pale sand settled into curved, symmetrical wave patterns on a square brass plate in a dim workshop, a small oil lamp beside it." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
-    <div class="under"><h2 id="dsp-h">DSP</h2><ul class="pieces"><li><a href="usma.html#story-loud-tests">The loud tests lied to me</a><small>Usma · Development notes</small></li><li><a href="laya.html#story-dry-half">The dry half of the mix</a><small>Laya · Development notes</small></li><li><a href="samya.html#story-two-eqs">One passive EQ turned into two plug-ins</a><small>Samya · Development notes</small></li><li><a href="about.html#wrong">This feels right! And it's fast as hell! And it talks like Jean-Luc Picard!!</a><small>About Me</small></li></ul></div></div>
+  <div class="wrap"><div class="frame" style="--gx:81.5%;--gy:27.5%"><a class="open" href="usma.html#story-loud-tests" tabindex="-1" aria-hidden="true"><img src="img/blog/dsp-1344.webp" srcset="img/blog/dsp-800.webp 800w, img/blog/dsp-1344.webp 1344w" width="1344" height="756" alt="Pale sand settled into curved, symmetrical wave patterns on a square brass plate in a dim workshop, a small oil lamp beside it." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></a></div>
+    <div class="under"><h2 id="dsp-h">DSP</h2><ul class="pieces">
+      <!-- newest first; the first one (class "new") also shows its own opening words. Small line: where it lives · up to three tags -->
+      <li class="new"><a href="usma.html#story-loud-tests">The loud tests lied to me</a><p>Well.. they told me exactly what I asked them. I was asking the wrong question.</p><small>Usma · measuring · Volterra · doubt</small></li>
+      <li><a href="laya.html#story-dry-half">The dry half of the mix</a><small>Laya · phase · mixing</small></li>
+      <li><a href="samya.html#story-two-eqs">One passive EQ turned into two plug-ins</a><small>Samya · EQ · beginnings</small></li>
+      <li><a href="about.html#wrong">This feels right! And it's fast as hell! And it talks like Jean-Luc Picard!!</a><small>About Me · listening · Volterra · AI</small></li>
+    </ul></div></div>
 </section>
 </main>
 <script src="site.js?v=blog1"></script>
