@@ -20,7 +20,9 @@
     else if (r.dataset.status === "soon") b.setAttribute("aria-label", name(r) + ", not out yet");
     b.addEventListener("click", () => show(k)); li.append(b); strip.append(li); return b;
   });
-  let i = Math.max(0, rooms.findIndex(r => "#" + r.id === location.hash));
+  // A link names a room, or one version of it (#solid: the room with that button in its switch).
+  const at = h => rooms.findIndex(r => "#" + r.id === h || [...r.querySelectorAll(".versions [data-v]")].some(b => "#" + b.dataset.v === h));
+  let i = Math.max(0, at(location.hash));
   function show(k, quiet) {
     i = (k + n) % n;
     rooms.forEach((r, j) => { const on = j === i; r.classList.toggle("on", on); r.inert = !on; r.setAttribute("aria-hidden", !on); });
@@ -44,7 +46,7 @@
   // In-page links such as "Start with Tulā" point at a room.
   box.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
-    const k = rooms.findIndex(r => "#" + r.id === a.getAttribute("href")); if (k < 0) return;
+    const k = at(a.getAttribute("href")); if (k < 0) return;
     e.preventDefault(); show(k);
   });
   // Arrow keys step the rooms only when nothing else wants them: focus on the page itself or inside the rooms.
@@ -60,7 +62,7 @@
     if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(i + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  addEventListener("hashchange", () => { const k = rooms.findIndex(r => "#" + r.id === location.hash); if (k >= 0) show(k, true); });
+  addEventListener("hashchange", () => { const k = at(location.hash); if (k >= 0) show(k, true); });
   // Hear it: a dry / processed player in each room that has a clip (audio/clips.json). Switching keeps the playhead;
   // changing room stops it.
   const ICON = { play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>',
