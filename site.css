@@ -655,7 +655,7 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 /* a room as a storybook (story.js): finished footage over the whole stage, under the words; the still and its dream layers step aside */
 .room>.story{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;background:#010506}
 .room>.story.live{opacity:1}
-.room>.story>:is(img,video){position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:78% 60%}
+.room>.story>:is(img,video,canvas){position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:78% 60%}
 .room>.story>video{opacity:0}
 .room>.story>video.show{opacity:1}
 .js .room[data-story]:not(.flat)>:is(img,.room-dream,.film-tint){opacity:0;transition:none}      /* the old still only returns if the scene's own still fails (.flat) */
@@ -663,19 +663,19 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 .story.shut>img{opacity:0}                                   /* the scene must not show before its book opens */
 .story>video.book{transition:opacity .5s}
 .room:has(>.story.live)::after{display:none}
-@media (min-width:701px){#akasa>.story>:is(img,video){object-position:78% 72%}}   /* short screens: keep the unit's bottom row of knobs on the stage */
+@media (min-width:701px){#akasa>.story>:is(img,video,canvas){object-position:78% 72%}}   /* short screens: keep the unit's bottom row of knobs on the stage */
 @media (min-width:701px){
-  #samya>.story>:is(img,video){object-position:78% 30%}             /* short screens: lose roots before the tree crowns */
+  #samya>.story>:is(img,video,canvas){object-position:78% 30%}             /* short screens: lose roots before the tree crowns */
   /* Laya's whale, Gālana's lamp, Shunya's eclipse, Agni's crucible and Spanda's fan sit at the top: past about 2:1 the footage stops growing with the width and stays on the right; its dark left edge fades into the stage */
   :is(#laya,#galana,#usma,#shunya,#agni,#spanda,#home)>.story{container-type:size}
-  :is(#laya,#galana,#usma,#shunya,#agni,#spanda,#home)>.story>:is(img,video){left:auto;right:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
-  #laya>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 33%}
-  #galana>.story>:is(img,video){width:min(100%,205cqh);object-position:78% 25%}
-  #usma>.story>:is(img,video){width:min(100%,194cqh);object-position:78% 0%}   /* the trams pass along the top, the unit's buttons sit near the bottom */
-  #shunya>.story>:is(img,video){width:min(100%,199cqh);object-position:78% 22%}
-  #agni>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 0%}
-  #spanda>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 0%}
-  #home>.story>:is(img,video){width:min(100%,185cqh);object-position:78% 30%}   /* a longer column of words: the picture stands further right */
+  :is(#laya,#galana,#usma,#shunya,#agni,#spanda,#home)>.story>:is(img,video,canvas){left:auto;right:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
+  #laya>.story>:is(img,video,canvas){width:min(100%,206cqh);object-position:78% 33%}
+  #galana>.story>:is(img,video,canvas){width:min(100%,205cqh);object-position:78% 25%}
+  #usma>.story>:is(img,video,canvas){width:min(100%,194cqh);object-position:78% 0%}   /* the trams pass along the top, the unit's buttons sit near the bottom */
+  #shunya>.story>:is(img,video,canvas){width:min(100%,199cqh);object-position:78% 22%}
+  #agni>.story>:is(img,video,canvas){width:min(100%,206cqh);object-position:78% 0%}
+  #spanda>.story>:is(img,video,canvas){width:min(100%,206cqh);object-position:78% 0%}
+  #home>.story>:is(img,video,canvas){width:min(100%,185cqh);object-position:78% 30%}   /* a longer column of words: the picture stands further right */
   /* Home is the front door: its words never wait for the film. The opening gets a shade behind them that lifts as the loop takes over. */
   #home>.story::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d 32%,#0000 62%);opacity:0;transition:opacity .9s}
   #home.opening>.story::after{opacity:1}
@@ -683,6 +683,23 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 .room[data-story]>.room-copy{transition:opacity .9s .1s}
 .room.opening>.room-copy{opacity:0;pointer-events:none;transition:none}
 #home.opening>.room-copy{opacity:1;pointer-events:auto}
+/* two versions of one room: a two-way switch under its name; the changeover plays over the running loop (story.js) */
+.versions{justify-self:start;flex-wrap:nowrap}
+.versions[hidden]{display:none}
+.versions button{min-width:96px}
+.room .versions button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--on-accent)}
+.versions button:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+/* beside the words, a change's leaves and clouds pass in the shade, so the words stay readable; it comes and goes softly */
+@media (min-width:701px){
+  #samya>.story::after,#laya>.story::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d 43%,#0000 60%);opacity:0;transition:opacity .6s}
+  #samya>.story.turning::after,#laya>.story.turning::after{opacity:1;transition-duration:.25s}
+}
+@media (min-width:701px) and (max-width:999px){#samya>.story::after,#laya>.story::after{background:linear-gradient(90deg,#000d 48%,#0000 68%)}
+  /* here the words lie on the picture, so the shade stays; only the opening, which hides the words, goes without */
+  #samya:not(.opening)>.story::after,#laya:not(.opening)>.story::after{opacity:.86}
+  #samya:not(.opening)>.story.turning::after,#laya:not(.opening)>.story.turning::after{opacity:1}}
+@media (min-width:1000px){#laya>.story::after{content:none}}   /* wide screens: Laya's clouds are dark enough beside its words */
+@media (max-width:700px){.versions button{min-height:44px}}
 .story-skip{position:absolute;right:max(16px,calc((100cqw - 1200px) / 2 + 16px));top:20px;z-index:3;min-height:44px;padding:0 18px;font:600 14px/1 var(--body);color:var(--fg);background:#010506b8;border:1px solid #ffffff5c;border-radius:999px;cursor:pointer}
 .story-skip:hover{border-color:var(--c)}
 .story-skip:focus-visible{outline:2px solid var(--c);outline-offset:3px}
@@ -697,7 +714,7 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 @media (max-width:700px){
   .rooms .room[data-story]>img{aspect-ratio:16/11.5}
   .room>.story{bottom:auto;aspect-ratio:16/11.5;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
-  .room>.story>:is(img,video){object-position:50% 50%}
+  .room>.story>:is(img,video,canvas){object-position:50% 50%}
   :is(#laya,#samya,#galana)>.story{-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent);mask-image:linear-gradient(180deg,#000 90%,transparent)}   /* these units sit low: a shorter fade keeps their bottom knobs */
   :is(#usma,#shunya,#agni,#spanda,#home)>.story{-webkit-mask-image:linear-gradient(180deg,#000 94%,transparent);mask-image:linear-gradient(180deg,#000 94%,transparent)}
   .story-skip{top:12px;right:12px}
