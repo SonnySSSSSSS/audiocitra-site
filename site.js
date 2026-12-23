@@ -22,7 +22,7 @@
   // each plug-in wears its own colour; everything else stays gold (the CSS default)
   const subs = (p, extra = {}) => p[5] ? `<span class="subs">${p[5].map(([href, label]) => `<a href="${href}">${extra[href] || label}</a>`).join("")}</span>` : "";
   const page = ([href, label]) => `<li><a href="${href}">${label}</a></li>`;
-  const rest = [["workshop.html","Workshop"], ["about.html","About"], ["contact.html","Contact"]];
+  const rest = [["workshop.html","Workshop"], ["about.html","About"], ["blog.html","Blog"], ["contact.html","Contact"]];
   nav.innerHTML = `${document.getElementById("main") ? '<a class="skip" href="#main">Skip to content</a>' : ""}<div class="wrap">
     <a class="logo" href="index.html" aria-label="Audio Citra, home"><img src="img/logo-lotus.webp" alt="" width="151" height="120"><span class="wordmark" aria-hidden="true">Audio Citra</span></a>
     <ul class="bar"><li class="has-panel">
@@ -48,7 +48,7 @@
     <a href="workshop.html">Workshop · Join a beta</a>
     <p>Plug-ins</p>
     <ul class="menu-plugins">${plugs.map(p => `<li style="--nc:${p[2]}"><a class="unit" href="${p[0]}"><b>${p[1]}</b><small>${kick(p[3])}</small></a>${subs(p, {"buy.html#pro": "Tulā Pro · $10 · Coming soon"})}</li>`).join("")}</ul>
-    <a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="about.html">About</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a>
     <a href="install.html">Installation</a><a href="changes.html">Release notes</a>`;
   document.body.append(menu);
   const panel = nav.querySelector(".panel"), opener = nav.querySelector(".plugs-open"), holder = opener.parentElement;
@@ -131,7 +131,7 @@
     if (e.matches && menu.open) menu.close();
   });
   const foot = document.createElement("footer");
-  foot.innerHTML = `<div class="wrap"><span>Audio Citra · VST3 · Windows</span><span><a href="about.html">About</a> · <a href="buy.html">Get Tulā free</a> · <a href="buy.html#pro">Tulā Pro</a> · <a href="install.html">Install</a> · <a href="changes.html">Changes</a> · <a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a> · <button type="button" class="motion-toggle" aria-pressed="false">Pause motion</button></span></div>`;
+  foot.innerHTML = `<div class="wrap"><span>Audio Citra · VST3 · Windows</span><span><a href="about.html">About</a> · <a href="blog.html">Blog</a> · <a href="buy.html">Get Tulā free</a> · <a href="buy.html#pro">Tulā Pro</a> · <a href="install.html">Install</a> · <a href="changes.html">Changes</a> · <a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="credits.html">Credits</a> · <button type="button" class="motion-toggle" aria-pressed="false">Pause motion</button></span></div>`;
   document.body.append(foot);
   {
     const root = document.documentElement, mt = foot.querySelector(".motion-toggle");

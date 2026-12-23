@@ -14,7 +14,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
-<link rel="stylesheet" href="site.css?v=film17">
+<link rel="stylesheet" href="site.css?v=film18">
 <link rel="stylesheet" href="voice.css">
 <style>
 .room-polaroid .polaroid-print{position:absolute;right:clamp(24px,6vw,96px);top:50%;margin:0;width:min(46%,560px);padding:14px 14px 52px;border-radius:2px;background:var(--paper);color:var(--ink);box-shadow:0 18px 36px -12px #000c,0 2px 6px #0006;transform:translateY(-50%) rotate(var(--pr,-2deg));z-index:1}
@@ -42,21 +42,21 @@
 }
 @media (min-width:701px){
   #home .room-copy{gap:14px;padding-block:20px}
-  #home h2{font-size:clamp(40px,4.3cqw,68px);line-height:.96}
-  #home .home-why{gap:8px;max-width:540px}
-  #home .home-why span{font-size:16px;line-height:1.38}
+  #home h2{font-size:clamp(38px,4cqw,62px);line-height:1}
+  #home .home-say{gap:8px;max-width:540px}
+  #home .home-say p{font-size:16px;line-height:1.38}
 }
 @media (min-width:701px) and (max-height:720px){
   #home .room-copy{gap:10px;padding-block:14px}
-  #home .home-why{gap:6px}
-  #home .home-why span{font-size:15px;line-height:1.32}
+  #home .home-say{gap:6px}
+  #home .home-say p{font-size:15px;line-height:1.32}
 }
 @media (max-width:700px){
   #home .room-copy{gap:10px;padding:4px 16px 18px}
   #home .room-kick{font-size:12px}
-  #home h2{font-size:clamp(32px,10vw,44px);line-height:.96}
-  #home .home-why{gap:6px}
-  #home .home-why span{font-size:14px;line-height:1.34}
+  #home h2{font-size:clamp(30px,9.2vw,42px);line-height:1}
+  #home .home-say{gap:6px}
+  #home .home-say p{font-size:14px;line-height:1.34}
   #home .room-hear{gap:8px 10px}
 }
 </style>
@@ -69,12 +69,14 @@
   <img fetchpriority="high" src="img/lim-noir-hero.webp" srcset="img/w/lim-noir-hero-640.webp 640w, img/w/lim-noir-hero-1280.webp 1280w" sizes="(max-width:700px) 100vw, 62vw" alt="Spanda Limiter (coming soon) in the Noir skin, rendered as rack gear" width="1280" height="720">
   <a class="gear-caption" href="spanda.html">Spanda · Limiter ↗</a>
   <div class="room-copy"><span class="room-kick">VST3 · Windows · 1 in early access · 9 on the bench</span>
-  <h2>Yeah.. but does it <em>SOUND</em> right?</h2>
-  <ul class="home-why">
-    <li><b>01</b><span>I make stuff I use. <em>Two decades complaining about plug-ins. Figured it was my turn.</em></span></li>
-    <li><b>02</b><span>Behaviour AND tone. <em>The curves line up beautifully. So why the hell doesn't it sound right?</em></span></li>
-    <li><b>03</b><span>Built with AI. <em>We disagree often. Especially when it tells me something sounds better. It doesn't have ears.</em></span></li>
-  </ul>
+  <h2>A lost dreamer.. <em>In the audience chamber of life</em></h2>
+  <div class="home-say">
+    <p>I make audio plugins..</p>
+    <p>I write about <a href="blog.html">philosophy, spirituality and DSP</a></p>
+    <p>I laugh at and loathe myself sometimes</p>
+    <p class="you">You.. you are who I'd love to share with</p>
+    <p>And this is where I do it...</p>
+  </div>
   <div class="row"><a class="btn solid" href="tula.html">Get free Tulā early access</a><a class="btn" href="workshop.html">Workshop · Betas</a></div>
   <div class="room-hear" aria-label="Spanda audio preview" data-clip="spanda-3"></div>
   <p class="room-trust">Tulā 1.0 · Launching soon · Q1 2027</p></div>
@@ -170,7 +172,7 @@
 </div>
 </section>
 </main>
-<script src="site.js?v=soon2"></script>
+<script src="site.js?v=blog1"></script>
 <script src="department.js?v=award1" defer></script>
 <script src="voice.js?v=26" defer></script>
 <script src="rooms.js?v=two1"></script>
