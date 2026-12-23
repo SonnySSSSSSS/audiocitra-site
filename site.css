@@ -664,6 +664,14 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 .story>video.book{transition:opacity .5s}
 .room:has(>.story.live)::after{display:none}
 @media (min-width:701px){#akasa>.story>:is(img,video){object-position:78% 72%}}   /* short screens: keep the unit's bottom row of knobs on the stage */
+@media (min-width:701px){
+  #samya>.story>:is(img,video){object-position:78% 30%}             /* short screens: lose roots before the tree crowns */
+  /* Laya's whale and Gālana's lamp sit at the top: past about 2:1 the footage stops growing with the width and stays on the right; its dark left edge fades into the stage */
+  :is(#laya,#galana)>.story{container-type:size}
+  :is(#laya,#galana)>.story>:is(img,video){left:auto;right:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
+  #laya>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 33%}
+  #galana>.story>:is(img,video){width:min(100%,205cqh);object-position:78% 25%}
+}
 .room[data-story]>.room-copy{transition:opacity .9s .1s}
 .room.opening>.room-copy{opacity:0;pointer-events:none;transition:none}
 .story-skip{position:absolute;right:max(16px,calc((100cqw - 1200px) / 2 + 16px));top:20px;z-index:3;min-height:44px;padding:0 18px;font:600 14px/1 var(--body);color:var(--fg);background:#010506b8;border:1px solid #ffffff5c;border-radius:999px;cursor:pointer}
@@ -681,8 +689,10 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
   .rooms .room[data-story]>img{aspect-ratio:16/11.5}
   .room>.story{bottom:auto;aspect-ratio:16/11.5;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
   .room>.story>:is(img,video){object-position:50% 50%}
+  :is(#laya,#samya,#galana)>.story{-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent);mask-image:linear-gradient(180deg,#000 90%,transparent)}   /* these units sit low: a shorter fade keeps their bottom knobs */
   .story-skip{top:12px;right:12px}
   .story-replay{top:12px;right:12px}
+  #laya>.story-replay{right:auto;left:12px}   /* top right is the whale's head; top left is empty sky */
 }
 .room>.h3d{position:absolute;overflow:hidden;opacity:0;transition:opacity .6s;pointer-events:none}
 .room>.h3d.live{opacity:1}
