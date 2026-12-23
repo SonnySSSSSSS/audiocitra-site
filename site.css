@@ -666,14 +666,15 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
 @media (min-width:701px){#akasa>.story>:is(img,video){object-position:78% 72%}}   /* short screens: keep the unit's bottom row of knobs on the stage */
 @media (min-width:701px){
   #samya>.story>:is(img,video){object-position:78% 30%}             /* short screens: lose roots before the tree crowns */
-  /* Laya's whale, Gālana's lamp, Shunya's eclipse and Agni's crucible sit at the top: past about 2:1 the footage stops growing with the width and stays on the right; its dark left edge fades into the stage */
-  :is(#laya,#galana,#usma,#shunya,#agni)>.story{container-type:size}
-  :is(#laya,#galana,#usma,#shunya,#agni)>.story>:is(img,video){left:auto;right:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
+  /* Laya's whale, Gālana's lamp, Shunya's eclipse, Agni's crucible and Spanda's fan sit at the top: past about 2:1 the footage stops growing with the width and stays on the right; its dark left edge fades into the stage */
+  :is(#laya,#galana,#usma,#shunya,#agni,#spanda)>.story{container-type:size}
+  :is(#laya,#galana,#usma,#shunya,#agni,#spanda)>.story>:is(img,video){left:auto;right:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%)}
   #laya>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 33%}
   #galana>.story>:is(img,video){width:min(100%,205cqh);object-position:78% 25%}
   #usma>.story>:is(img,video){width:min(100%,194cqh);object-position:78% 0%}   /* the trams pass along the top, the unit's buttons sit near the bottom */
   #shunya>.story>:is(img,video){width:min(100%,199cqh);object-position:78% 22%}
   #agni>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 0%}
+  #spanda>.story>:is(img,video){width:min(100%,206cqh);object-position:78% 0%}
 }
 .room[data-story]>.room-copy{transition:opacity .9s .1s}
 .room.opening>.room-copy{opacity:0;pointer-events:none;transition:none}
@@ -693,10 +694,10 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
   .room>.story{bottom:auto;aspect-ratio:16/11.5;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent);mask-image:linear-gradient(180deg,#000 84%,transparent)}
   .room>.story>:is(img,video){object-position:50% 50%}
   :is(#laya,#samya,#galana)>.story{-webkit-mask-image:linear-gradient(180deg,#000 90%,transparent);mask-image:linear-gradient(180deg,#000 90%,transparent)}   /* these units sit low: a shorter fade keeps their bottom knobs */
-  :is(#usma,#shunya,#agni)>.story{-webkit-mask-image:linear-gradient(180deg,#000 94%,transparent);mask-image:linear-gradient(180deg,#000 94%,transparent)}
+  :is(#usma,#shunya,#agni,#spanda)>.story{-webkit-mask-image:linear-gradient(180deg,#000 94%,transparent);mask-image:linear-gradient(180deg,#000 94%,transparent)}
   .story-skip{top:12px;right:12px}
   .story-replay{top:12px;right:12px}
-  :is(#laya,#usma,#shunya,#agni)>.story-replay{right:auto;left:12px}   /* top right holds the whale's head, Usma's trams, Shunya's eclipse or Agni's crucible; top left is empty */
+  :is(#laya,#usma,#shunya,#agni,#spanda)>.story-replay{right:auto;left:12px}   /* top right holds the whale's head, Usma's trams, Shunya's eclipse, Agni's crucible or Spanda's fireworks; top left is empty */
 }
 .room>.h3d{position:absolute;overflow:hidden;opacity:0;transition:opacity .6s;pointer-events:none}
 .room>.h3d.live{opacity:1}
