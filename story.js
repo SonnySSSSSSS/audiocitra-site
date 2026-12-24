@@ -22,7 +22,7 @@
     const dir = room.dataset.story, key = "story:" + dir; let box, loop, open, skip, replay, size, timer, state = "idle";
     // The versions: `want` is the one chosen (the buttons show it at once), `shown` the one on the stage.
     const sw = room.querySelector(".versions"), still0 = room.querySelector(":scope>img"), store = "version:" + room.id;
-    const vers = sw ? [...sw.querySelectorAll("button[data-v]")].map((b, i) => ({ b, id: b.dataset.v, dir: b.dataset.story || dir, tag: b.dataset.story ? "a1" : "s4", alt: b.dataset.alt || still0.alt, still: b.dataset.still, lead: (+b.dataset.lead || 0) / 24 })) : [{ dir, tag: "s4" }];
+    const vers = sw ? [...sw.querySelectorAll("button[data-v]")].map((b, i) => ({ b, id: b.dataset.v, dir: b.dataset.story || dir, tag: b.dataset.story ? "a2" : "s5", alt: b.dataset.alt || still0.alt, still: b.dataset.still, lead: (+b.dataset.lead || 0) / 24 })) : [{ dir, tag: "s5" }];
     const linked = () => vers.findIndex(v => v.id && "#" + v.id === location.hash);
     const kept = () => { try { return localStorage.getItem(store); } catch { return null; } };
     let want = Math.max(0, linked() >= 0 ? linked() : vers.findIndex(v => v.id && v.id === kept())), shown = want, change, spare, early;
