@@ -13,29 +13,33 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&family=Cinzel:wght@600&family=Yuji+Boku&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&family=Cinzel:wght@600&family=Yuji+Boku&display=swap"></noscript>
-<script>try{if(!sessionStorage.getItem("ac-blog-seen")){document.documentElement.classList.add("first");sessionStorage.setItem("ac-blog-seen","1")}}catch(e){}</script>
+<script>/* first visit: the whole poem plays once; after that only its last line */(d=>{let seen=0;try{seen=localStorage.getItem("ac-poem")}catch(e){}if(!seen&&!location.hash)d.classList.add("first")})(document.documentElement)</script>
 <script>document.documentElement.classList.add("falls-on");addEventListener("load",()=>{if(!window.__falls)document.documentElement.classList.remove("falls-on")})</script>
 <link rel="stylesheet" href="site.css?v=film20">
 <style>
 body{--accent:var(--tula)}
-.chamber{position:relative;display:grid;align-items:center;min-height:calc(100svh - var(--nav-h) - var(--soon-h));overflow:hidden;background:var(--bg)}
-.chamber>*{grid-area:1/1;min-width:0}
-.chamber .art{justify-self:end;width:min(100%,calc((100svh - var(--nav-h) - var(--soon-h)) * 16 / 9));-webkit-mask-image:linear-gradient(90deg,#0000,#000 22%);mask-image:linear-gradient(90deg,#0000,#000 22%)}
-.chamber .words{position:relative;width:100%;padding-block:40px;text-shadow:0 1px 18px #000,0 0 4px #000}
-.chamber::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),#0c0b1000 16%),linear-gradient(90deg,var(--bg) 8%,#0c0b10b3 40%,#0c0b1000 62%);pointer-events:none}
-.chamber .words{z-index:1}
-.chamber h1{margin:0 0 34px;color:var(--mute)}
-.poem{margin:0;max-width:min(680px,52vw);font:italic 400 clamp(25px,2.8vw,42px)/1.35 var(--display)}
+/* the poem plays over the top of the falls, a verse at a time; the last one stays */
+.cave{position:relative}
+.verse{padding:40px 16px;text-align:center;text-shadow:0 0 3px #060a14,0 1px 10px #060a14e6,0 0 30px #060a14b3}
+.poem{margin:0;font:italic 400 clamp(25px,2.8vw,42px)/1.3 var(--display);color:#f6f1e8}
 .breath{display:block}
-.breath.two{margin-top:1.5em;font-size:.8em;color:var(--lahari)}
-.breath.three{margin-top:1.5em;font-size:.8em;color:#9fb0c6}
+.breath+.breath{margin-top:1.2em}
+.breath.two{color:#6fe3bb}
+.breath.three{color:#d5e2f2}
 .ph{display:inline-block;text-wrap:balance}
-@media (prefers-reduced-motion:no-preference){
-html.first:not(.still) .breath{animation:inhale 2.8s ease-out both}
-html.first:not(.still) .breath.two{animation-delay:3.2s}
-html.first:not(.still) .breath.three{animation-delay:6.4s}
-}
-@keyframes inhale{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+html.js:not(.first) .breath:not(.three){display:none}
+html.falls-on .verse{position:absolute;z-index:1;top:var(--poem-y,17%);left:var(--poem-x,12%);right:var(--poem-x,12%);padding:0;pointer-events:none}
+html.falls-on .poem{display:grid;font-size:min(clamp(22px,2.7vw,46px),calc(var(--poem-h,200px)/2.7))}
+html.falls-on .breath{grid-area:1/1;margin:0}
+html.falls-on .breath:not(.three) .ph{display:block}
+html.falls-on .breath.three{animation:verse-in 2.6s ease-out .5s both}
+html.falls-on.first .breath{animation:verse 7s linear .6s both}
+html.falls-on.first .breath.two{animation-delay:7.4s}
+html.falls-on.first .breath.three{animation:verse-in 2.8s ease-out 14.2s both}
+html.falls-on.still .breath{--rise:0px;--fall:0px;--mist:0px}
+@media (prefers-reduced-motion:reduce){html.falls-on .breath{--rise:0px;--fall:0px;--mist:0px}}
+@keyframes verse-in{from{opacity:0;translate:0 var(--rise,-8px);filter:blur(var(--mist,6px))}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes verse{0%{opacity:0;translate:0 var(--rise,-8px);filter:blur(var(--mist,6px));animation-timing-function:ease-out}30%,80%{opacity:1;translate:0 0;filter:blur(0);animation-timing-function:ease-in}100%{opacity:0;translate:0 var(--fall,26px);filter:blur(var(--mist,6px))}}
 .frame{position:relative}.frame img{width:100%}
 .glow{position:absolute;left:var(--gx);top:var(--gy);width:22%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,#ffbe6e40,#ffbe6e14 38%,transparent 68%);opacity:.55}
 @media (prefers-reduced-motion:no-preference){html:not(.still) .glow{animation:ember 9s ease-in-out infinite alternate}}
@@ -58,15 +62,17 @@ html.first:not(.still) .breath.three{animation-delay:6.4s}
 .topic{scroll-margin-top:var(--nav-h)}
 /* the falls (falls.js): three words behind a waterfall; the buttons are the controls, the canvas is the picture */
 .falls{display:none}
-html.falls-on .falls{display:block;position:relative;height:clamp(560px,88svh,900px);padding:0;border:0;overflow:hidden;background:var(--bg)}
+html.falls-on .falls{display:block;position:relative;z-index:0;height:clamp(560px,calc(100svh - var(--nav-h) - var(--soon-h)),1000px);padding:0;border:0;overflow:hidden;background:var(--bg)}
 .falls canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-@media (min-width:1700px){html.falls-on .falls{height:clamp(560px,min(calc(100svh - 56px),54vw),1600px)}}
+@media (min-width:1700px){html.falls-on .falls{height:clamp(560px,min(calc(100svh - var(--nav-h) - var(--soon-h)),54vw),1600px)}}
 .falls button{position:absolute;translate:-50% -50%;margin:0;padding:0;border:0;border-radius:999px;background:none;color:transparent;font-size:64px;line-height:1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .falls button:nth-of-type(1){left:22%;top:56%;font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.015em}
 .falls button:nth-of-type(2){left:58%;top:49%;font-family:var(--body);font-weight:400;letter-spacing:.15em}
 .falls button:nth-of-type(3){left:86%;top:57%;font-family:"Yuji Boku",Georgia,serif;letter-spacing:.02em}
 .falls button::selection{background:none}
 .falls button:focus-visible{outline:1px solid #cfdcef;outline-offset:10px;box-shadow:0 0 0 10px #0c0b1066,0 0 34px 12px #9fb8dc40}
+.falls::before{content:"";position:absolute;inset:0;z-index:2;background:var(--bg);pointer-events:none;opacity:0;transition:opacity 1.6s ease-out}
+.falls.dark::before{opacity:1;transition:none}
 .falls.no-gl canvas{visibility:hidden}
 .falls.no-gl{background:var(--bg) center top/auto 100% no-repeat}
 .falls.no-gl::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--bg),transparent 11%,transparent 87%,var(--bg))}
@@ -91,23 +97,16 @@ html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,20
 .falls button:nth-of-type(1){top:20%;font-size:11vw}
 .falls button:nth-of-type(2){top:49%;font-size:13vw}
 .falls button:nth-of-type(3){top:79%;font-size:30vw}
-.chamber{display:block;min-height:0}
-.chamber::after{content:none}
-.chamber .art{width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
-.chamber .art .frame{width:133.34%;margin-left:-30%}
-.chamber .words{padding-block:8px 24px}
-.poem{max-width:none;font-size:clamp(23px,6.2vw,36px)}
-.chamber h1{margin-bottom:24px}
+html.falls-on .poem{font-size:min(38px,calc(var(--poem-w,320px)/14.1),calc(var(--poem-h,110px)/4.1))}   /* three lines at most */
 }
 @media (max-width:760px){.under{grid-template-columns:minmax(0,1fr);padding-inline:0}}
 </style></head><body>
 <main id="main">
-<header class="chamber">
-  <div class="art"><div class="frame" style="--gx:72.7%;--gy:85.7%"><img src="img/blog/header-1344.webp" srcset="img/blog/header-800.webp 800w, img/blog/header-1344.webp 1344w" width="1344" height="756" alt="An immense columned hall open to the stars at night, with one empty wooden chair and a small lamp on the floor beside it." fetchpriority="high" sizes="100vw"><i class="glow" aria-hidden="true"></i></div></div>
-  <div class="words wrap"><h1 class="eyebrow">The audience chamber</h1>
+<div class="cave">
+<header class="verse"><h1 class="sr">The audience chamber</h1>
   <p class="poem"><span class="breath one"><span class="ph">How do you summarize the sound of a poem?</span> <span class="ph">a roller coaster ride?</span></span>
   <span class="breath two"><span class="ph">Let us write not for knowledge..</span> <span class="ph">but the experience of inhaling each line..</span></span>
-  <span class="breath three"><span class="ph">lest our memories..</span> <span class="ph">be lost like tears in rain..</span></span></p></div>
+  <span class="breath three"><span class="ph">lest our memories..</span> <span class="ph">be lost like tears in rain..</span></span></p>
 </header>
 <section class="falls" aria-labelledby="falls-h">
   <h2 class="sr" id="falls-h">Topics: philosophy, science and art</h2>
@@ -116,6 +115,7 @@ html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,20
   <button type="button" aria-expanded="false" aria-controls="science">SCIENCE</button>
   <button type="button" aria-expanded="false" aria-controls="art">Art</button>
 </section>
+</div>
 <section class="topic" id="philosophy" aria-labelledby="philosophy-h">
   <div class="wrap"><div class="frame" style="--gx:61.4%;--gy:70%"><img src="img/blog/philosophy-1344.webp" srcset="img/blog/philosophy-800.webp 800w, img/blog/philosophy-1344.webp 1344w" width="1344" height="756" alt="An open book with blank pages on a worn stone step at night, lit by a small round candle glow." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
     <div class="under"><h2 id="philosophy-h">Philosophy</h2><p class="none">Nothing here yet.</p></div></div>
@@ -137,6 +137,6 @@ html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,20
 </section>
 </main>
 <script src="site.js?v=blog1"></script>
-<script src="falls.js?v=6" onerror="document.documentElement.classList.remove('falls-on')"></script>
+<script src="falls.js?v=7" onerror="document.documentElement.classList.remove('falls-on')"></script>
 <script src="film.js?v=film15"></script>
 </body></html>
