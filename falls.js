@@ -25,8 +25,9 @@ let hover = -1, focus = -1, touched = -1, opened = -1, down = null;
 const open = [0, 0, 0, 0], vel = [0, 0, 0, 0];          // words 0-2, and 3 for the bare pointer
 const ptr = { on: false, x: 0, y: 0, sx: 0, sy: 0 };
 let intro = -1, introDone = false;
+const lull = root.classList.contains("first") ? 16.5 : 2;   // the water stirs over each word once the poem has settled
 const aim = k => (k === opened || k === hover || k === focus || k === touched) ? 1
-  : (intro >= 0 && intro - k * .75 > 0 && intro - k * .75 < .95) ? .55 : 0;
+  : (intro - lull - k * .75 > 0 && intro - lull - k * .75 < .95) ? .55 : 0;
 const stopIntro = () => { intro = -1; introDone = true; };
 
 function sync() {
@@ -111,13 +112,13 @@ function layout() {
   let size, cx, cy;
   if (stacked) {
     size = [Math.min(92, MW * .9 / em[0]), Math.min(108, MW * .86 / em[1]), Math.min(170, MW * .34, H * .17)];
-    cx = [mid, mid, mid]; cy = [.265 * H, .475 * H, .69 * H];
+    cx = [mid, mid, mid]; cy = [.35 * H, .525 * H, .74 * H];
   } else {
     const rel = [1, 1.06, 1.9], f = Math.min(Math.max(130, W * .075), MW * .9 / (em[0] * rel[0] + em[1] * rel[1] + em[2] * rel[2]));
     size = rel.map(r => r * f);
     const wide = size.map((s, i) => s * em[i]), rest = MW - wide[0] - wide[1] - wide[2];
     cx = [left + rest * .28 + wide[0] / 2, left + rest * .5 + wide[0] + wide[1] / 2, left + rest * .72 + wide[0] + wide[1] + wide[2] / 2];
-    cy = [.55 * H, .46 * H, .555 * H];
+    cy = [.59 * H, .495 * H, .595 * H];
   }
   L = WORDS.map((w, i) => {
     const s = size[i], wide = s * em[i];
@@ -128,6 +129,9 @@ function layout() {
     st.left = o.cx + "px"; st.top = o.cy + "px"; st.width = Math.max(44, o.wide + o.s * .2) + "px"; st.height = Math.max(48, o.s * (i === 2 ? 1 : 1.15)) + "px";
     st.fontSize = o.s + "px";
   });
+  // the poem hangs over the water between the ceiling and the highest word
+  const y = (m.mouth[2] + (stacked ? .012 : .03)) * H, room = Math.min(...L.map(o => o.cy - o.s * .5)) - y - (stacked ? 10 : 24);
+  for (const [k, v] of [["y", y], ["h", room], ["x", left + MW * .03], ["w", MW * .94]]) box.parentElement.style.setProperty("--poem-" + k, v + "px");
   // without WebGL the still is the backdrop, placed the same way
   box.style.backgroundImage = box.classList.contains("no-gl") ? `url(img/blog/falls/${name}.webp)` : "";
   box.style.backgroundSize = `${pw}px ${H}px`;
@@ -839,7 +843,7 @@ function record() {
   hist[a + 1] = x >> 8; hist[a + 2] = x & 255; hist[a + 3] = Math.round(Math.max(0, Math.min(1, ptr.sy / H)) * 255);
 }
 function step(dt) {
-  if (intro >= 0) { intro += dt; if (intro > 3) stopIntro(); }
+  if (intro >= 0) { intro += dt; if (intro > lull + 3) stopIntro(); }
   for (let k = 0; k < 4; k++) {
     const to = k < 3 ? aim(k) : ptr.on && hover < 0 ? 1 : 0;
     const w = k === 3 ? (to > open[k] ? 14 : 5) : to > open[k] ? 7.6 : 4.7;                  // critically damped: about 0.6 s to part, 1 s to close
@@ -879,6 +883,7 @@ function draw() {
   gl.uniform1f(U.uMove, calm ? 0 : 1);
   gl.uniform1f(U.uShiver, (time * 31) % (Math.PI * 20));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (shown === P.name) box.classList.remove("dark");
 }
 function frame(now) {
   raf = 0;
@@ -902,7 +907,7 @@ function frame(now) {
 const running = () => gl && seen && !document.hidden && !still();
 function wake() { play(); if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } }
 
-function fallback(on) { box.classList.toggle("no-gl", on); if (on) drop(); }
+function fallback(on) { box.classList.toggle("no-gl", on); if (on) { drop(); box.classList.remove("dark"); } }
 function start() {
   try { fallback(!initGL()); } catch (e) { console.warn("falls:", e.message); gl = null; fallback(true); }
   resize(); footage();
@@ -934,6 +939,13 @@ const refont = () => { const now = WORDS.map(w => emWidth(w).toFixed(3)).join();
 document.fonts.addEventListener("loadingdone", refont);
 addEventListener("load", () => fonts().then(refont));
 fonts().then(refont);
+
+// the poem has been heard once its last line stands
+const poem = document.querySelector(".breath.three");
+if (poem && root.classList.contains("first")) poem.addEventListener("animationend", () => {
+  root.classList.remove("first"); try { localStorage.setItem("ac-poem", "1"); } catch {}
+}, { once: true });
+box.classList.add("dark");                                // the cave comes out of the dark when its picture is ready
 
 window.__falls = true;
 if (window.__FALLS_TEST) {                                // only the test scripts set this, before the page's own scripts
