@@ -2,18 +2,19 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blog · Audio Citra</title>
-<meta name="description" content="Philosophy, spirituality and DSP, from Audio Citra.">
+<meta name="description" content="Philosophy, science and art, from Audio Citra.">
 <link rel="canonical" href="https://audiocitra.com/blog.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Audio Citra">
 <meta property="og:title" content="Blog · Audio Citra">
-<meta property="og:description" content="Philosophy, spirituality and DSP, from Audio Citra.">
+<meta property="og:description" content="Philosophy, science and art, from Audio Citra.">
 <meta property="og:image" content="https://audiocitra.com/img/blog/header-share.jpg">
 <meta property="og:url" content="https://audiocitra.com/blog.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
+<script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&family=Cinzel:wght@600&family=Yuji+Boku&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&family=Cinzel:wght@600&family=Yuji+Boku&display=swap"></noscript>
 <script>try{if(!sessionStorage.getItem("ac-blog-seen")){document.documentElement.classList.add("first");sessionStorage.setItem("ac-blog-seen","1")}}catch(e){}</script>
+<script>document.documentElement.classList.add("falls-on");addEventListener("load",()=>{if(!window.__falls)document.documentElement.classList.remove("falls-on")})</script>
 <link rel="stylesheet" href="site.css?v=film20">
 <style>
 body{--accent:var(--tula)}
@@ -27,10 +28,12 @@ body{--accent:var(--tula)}
 .poem{margin:0;max-width:min(680px,52vw);font:italic 400 clamp(25px,2.8vw,42px)/1.35 var(--display)}
 .breath{display:block}
 .breath.two{margin-top:1.5em;font-size:.8em;color:var(--lahari)}
+.breath.three{margin-top:1.5em;font-size:.8em;color:#9fb0c6}
 .ph{display:inline-block;text-wrap:balance}
 @media (prefers-reduced-motion:no-preference){
 html.first:not(.still) .breath{animation:inhale 2.8s ease-out both}
 html.first:not(.still) .breath.two{animation-delay:3.2s}
+html.first:not(.still) .breath.three{animation-delay:6.4s}
 }
 @keyframes inhale{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 .frame{position:relative}.frame img{width:100%}
@@ -53,7 +56,41 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
 .open{display:block}
 .none{margin:0;align-self:center;color:var(--mute);font-size:18px}
 .topic{scroll-margin-top:var(--nav-h)}
+/* the falls (falls.js): three words behind a waterfall; the buttons are the controls, the canvas is the picture */
+.falls{display:none}
+html.falls-on .falls{display:block;position:relative;height:clamp(560px,88svh,900px);padding:0;border:0;overflow:hidden;background:var(--bg)}
+.falls canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (min-width:1700px){html.falls-on .falls{height:clamp(560px,min(calc(100svh - 56px),54vw),1600px)}}
+.falls button{position:absolute;translate:-50% -50%;margin:0;padding:0;border:0;border-radius:999px;background:none;color:transparent;font-size:64px;line-height:1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.falls button:nth-of-type(1){left:22%;top:56%;font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.015em}
+.falls button:nth-of-type(2){left:58%;top:49%;font-family:var(--body);font-weight:400;letter-spacing:.15em}
+.falls button:nth-of-type(3){left:86%;top:57%;font-family:"Yuji Boku",Georgia,serif;letter-spacing:.02em}
+.falls button::selection{background:none}
+.falls button:focus-visible{outline:1px solid #cfdcef;outline-offset:10px;box-shadow:0 0 0 10px #0c0b1066,0 0 34px 12px #9fb8dc40}
+.falls.no-gl canvas{visibility:hidden}
+.falls.no-gl{background:var(--bg) center top/auto 100% no-repeat}
+.falls.no-gl::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--bg),transparent 11%,transparent 87%,var(--bg))}
+.falls.no-gl button{z-index:1}
+.falls.no-gl button:nth-of-type(1){color:#e6d2b2;text-shadow:-1px -1px 0 #000,0 0 6px #05070c,0 0 18px #05070c,0 0 34px #05070c}
+.falls.no-gl button:nth-of-type(2){color:#f0d488;text-shadow:0 0 6px #05070c,0 0 18px #05070c,0 0 34px #05070c}
+.falls.no-gl button:nth-of-type(3){color:#ffb27a;text-shadow:3px 4px 0 #1b2560,0 0 8px #05070c,0 0 20px #05070c,0 0 36px #05070c}
+@media (forced-colors:active){.falls canvas,.falls video{display:none}.falls button,.falls.no-gl button{color:ButtonText;text-shadow:none}}
+html.falls-on .topic:not(.shown){display:none}
+html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,200px)}
+.topic{position:relative}
+.anchor{position:absolute;top:0;scroll-margin-top:var(--nav-h)}
+/* opening: the water runs off the panel from the top down, then the words come */
+.topic.pouring>.wrap{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 250' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-10%25' width='140%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='.7 5'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-10-20H110V132L104 138 99 129 95 131 91 152 87 134 80 130 76 143 71 128 63 133 59 160 55 135 48 129 43 146 39 131 31 136 27 127 22 155 18 132 12 130 8 142 3 129-10 136Z'/%3E%3C/svg%3E") 0 0/100% 250% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 250' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-10%25' width='140%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='.7 5'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-10-20H110V132L104 138 99 129 95 131 91 152 87 134 80 130 76 143 71 128 63 133 59 160 55 135 48 129 43 146 39 131 31 136 27 127 22 155 18 132 12 130 8 142 3 129-10 136Z'/%3E%3C/svg%3E") 0 0/100% 250% no-repeat;animation:pour .9s cubic-bezier(.45,.05,.55,.95) both}
+.topic.pouring .under>*{animation:rise .5s ease-out .55s both}
+.topic.pouring .under>:nth-child(2){animation-delay:.68s}
+@keyframes pour{from{-webkit-mask-position:0 95%;mask-position:0 95%}to{-webkit-mask-position:0 17%;mask-position:0 17%}}
+@keyframes rise{from{opacity:0;translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.topic.pouring>.wrap{-webkit-mask:none;mask:none;animation:none}.topic.pouring .under>*{animation:none}}
 @media (max-width:760px),(max-aspect-ratio:1/1){
+.falls button:nth-of-type(n){left:50%}
+.falls button:nth-of-type(1){top:20%;font-size:11vw}
+.falls button:nth-of-type(2){top:49%;font-size:13vw}
+.falls button:nth-of-type(3){top:79%;font-size:30vw}
 .chamber{display:block;min-height:0}
 .chamber::after{content:none}
 .chamber .art{width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
@@ -68,20 +105,25 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
 <header class="chamber">
   <div class="art"><div class="frame" style="--gx:72.7%;--gy:85.7%"><img src="img/blog/header-1344.webp" srcset="img/blog/header-800.webp 800w, img/blog/header-1344.webp 1344w" width="1344" height="756" alt="An immense columned hall open to the stars at night, with one empty wooden chair and a small lamp on the floor beside it." fetchpriority="high" sizes="100vw"><i class="glow" aria-hidden="true"></i></div></div>
   <div class="words wrap"><h1 class="eyebrow">The audience chamber</h1>
-  <p class="poem"><span class="breath one"><span class="ph">How do you summarize a poem?</span> <span class="ph">a roller coaster ride?</span></span>
-  <span class="breath two"><span class="ph">Let us write not for knowledge..</span> <span class="ph">but the experience of inhaling each line..</span></span></p></div>
+  <p class="poem"><span class="breath one"><span class="ph">How do you summarize the sound of a poem?</span> <span class="ph">a roller coaster ride?</span></span>
+  <span class="breath two"><span class="ph">Let us write not for knowledge..</span> <span class="ph">but the experience of inhaling each line..</span></span>
+  <span class="breath three"><span class="ph">lest our memories..</span> <span class="ph">be lost like tears in rain..</span></span></p></div>
 </header>
+<section class="falls" aria-labelledby="falls-h">
+  <h2 class="sr" id="falls-h">Topics: philosophy, science and art</h2>
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" aria-expanded="false" aria-controls="philosophy">PHILOSOPHY</button>
+  <button type="button" aria-expanded="false" aria-controls="science">SCIENCE</button>
+  <button type="button" aria-expanded="false" aria-controls="art">Art</button>
+</section>
 <section class="topic" id="philosophy" aria-labelledby="philosophy-h">
   <div class="wrap"><div class="frame" style="--gx:61.4%;--gy:70%"><img src="img/blog/philosophy-1344.webp" srcset="img/blog/philosophy-800.webp 800w, img/blog/philosophy-1344.webp 1344w" width="1344" height="756" alt="An open book with blank pages on a worn stone step at night, lit by a small round candle glow." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
     <div class="under"><h2 id="philosophy-h">Philosophy</h2><p class="none">Nothing here yet.</p></div></div>
 </section>
-<section class="topic" id="spirituality" aria-labelledby="spirituality-h">
-  <div class="wrap"><div class="frame" style="--gx:59.9%;--gy:42.6%"><img src="img/blog/spirituality-1344.webp" srcset="img/blog/spirituality-800.webp 800w, img/blog/spirituality-1344.webp 1344w" width="1344" height="756" alt="A vast dark stone building rising from still water at night, with one small arched window where a lamp is left lit." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
-    <div class="under"><h2 id="spirituality-h">Spirituality</h2><p class="none">Nothing here yet.</p></div></div>
-</section>
-<section class="topic" id="dsp" aria-labelledby="dsp-h">
+<section class="topic" id="science" aria-labelledby="science-h">
+  <span class="anchor" id="dsp"></span>
   <div class="wrap"><div class="frame" style="--gx:81.5%;--gy:27.5%"><a class="open" href="usma.html#story-loud-tests" tabindex="-1" aria-hidden="true"><img src="img/blog/dsp-1344.webp" srcset="img/blog/dsp-800.webp 800w, img/blog/dsp-1344.webp 1344w" width="1344" height="756" alt="Pale sand settled into curved, symmetrical wave patterns on a square brass plate in a dim workshop, a small oil lamp beside it." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></a></div>
-    <div class="under"><h2 id="dsp-h">DSP</h2><ul class="pieces">
+    <div class="under"><h2 id="science-h">Science</h2><ul class="pieces">
       <!-- newest first; the first one (class "new") also shows its own opening words. Small line: where it lives · up to three tags -->
       <li class="new"><a href="usma.html#story-loud-tests">The loud tests lied to me</a><p>Well.. they told me exactly what I asked them. I was asking the wrong question.</p><small>Usma · measuring · Volterra · doubt</small></li>
       <li><a href="laya.html#story-dry-half">The dry half of the mix</a><small>Laya · phase · mixing</small></li>
@@ -89,7 +131,12 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
       <li><a href="about.html#wrong">This feels right! And it's fast as hell! And it talks like Jean-Luc Picard!!</a><small>About Me · listening · Volterra · AI</small></li>
     </ul></div></div>
 </section>
+<section class="topic" id="art" aria-labelledby="art-h">
+  <div class="wrap"><div class="frame" style="--gx:59.9%;--gy:42.6%"><img src="img/blog/spirituality-1344.webp" srcset="img/blog/spirituality-800.webp 800w, img/blog/spirituality-1344.webp 1344w" width="1344" height="756" alt="A vast dark stone building rising from still water at night, with one small arched window where a lamp is left lit." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
+    <div class="under"><h2 id="art-h">Art</h2><p class="none">Nothing here yet.</p></div></div>
+</section>
 </main>
 <script src="site.js?v=blog1"></script>
+<script src="falls.js?v=6" onerror="document.documentElement.classList.remove('falls-on')"></script>
 <script src="film.js?v=film15"></script>
 </body></html>

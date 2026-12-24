@@ -153,6 +153,8 @@ Each product page sets `--accent` to its plug-in's colour, and the home rooms se
 ### Named Rules
 **The One Accent Rule.** A page wears one plug-in's colour. Don't mix two plug-in accents on one page except in navigation strips that list all of them.
 
+**The Falls Exception.** The blog's falls break the One Accent Rule and the type system on purpose: three words, three materials (carved stone, brass sand, wet pigment), with their own faces (Cinzel, Yuji Boku) used only there (owner request, 2026-12-24). The picture behind them is photographic, not drawn: a cave mouth veiled by falling water (still plate, one looped film per screen shape that packs the far sheet, the near strands, the landing mist and the torch flames, and one shader; media in `img/blog/falls/`), with each word itself a warm light standing behind the sheet: at rest it is veiled (bent, cut into slivers and crossed by the falling water, still readable), and only pointing at it parts the water (it strikes an uneven arch over the word, is carried round it in heavier falls, hangs ragged at the edge and stays open to the floor, as falling water does (on a phone the gap above another word fills with drips again), a new shape each time, as round a hand held in a fall; never a clean-edged hole) and shows it bare, crisp and whole against a misty dusk. Without WebGL or in forced colours the words are plain. The cave walls carry two torches and old worn paintings.
+
 **The Night Stays Night Rule.** Elements that must stay dark on the pale page use the `--night*` tokens, never `--bg`/`--fg`, which flip there.
 
 ## Typography
