@@ -904,3 +904,10 @@ body.pale>nav .get-free:hover,body.pale>nav .get-free[aria-current]{background:#
 /* home hero: SOUND takes the limiter display's teal, against the oxblood; numbers gold; the Tulā button Tulā's brass */
 #home h2 em{display:block;font-size:.72em;line-height:1.08;margin-top:.14em;color:var(--lahari)}
 #home .btn.solid{background:var(--tula);border-color:var(--tula)}
+
+.room>.ember{position:absolute;pointer-events:none}
+.room>.ember.shade{mix-blend-mode:multiply}
+.room>.ember.water{mix-blend-mode:screen}
+.room>.ember.gone{opacity:0;transition:opacity .25s}
+.room>.ember.calm{opacity:0;transition:opacity .7s}
+.room>.ember.calm.in{opacity:1}
