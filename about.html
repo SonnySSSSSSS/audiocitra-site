@@ -14,28 +14,43 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
 <link rel="stylesheet" href="site.css?v=film20">
-<style>body{--accent:var(--spanda)}.prose{max-width:60ch;display:grid;gap:18px}.prose p{margin:0;font-size:17px;line-height:1.7}.prose a{color:var(--accent)}</style>
-</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&display=swap">
+<link rel="stylesheet" href="about.css?v=light5">
+<link rel="stylesheet" href="about-film.css?v=3">
+<script>if(!location.hash||location.hash==="#main")document.documentElement.classList.add("film-on")</script>
+<style>.prose{max-width:60ch;display:grid;gap:18px}.prose p{margin:0;font-size:17px;line-height:1.7}.prose a{color:var(--accent)}</style>
+</head><body class="about">
 <main id="main">
+<section class="fp" aria-label="About me, the film">
+  <h1 class="sr-only">About Me</h1>
+  <div class="fp-pic"><video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Silent film, about three minutes: a small cloud of golden sparks with two black eyes acts out the words shown underneath"></video>
+    <button type="button" class="fp-start" aria-label="Play the film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg></button>
+    <div class="fp-end" hidden><button type="button" class="fp-again">Watch again</button><a href="#text">Text only</a></div></div>
+  <p class="fp-words"></p>
+  <div class="fp-bar"><button type="button" class="fp-play" aria-label="Play the film"><svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
+    <input class="fp-seek" type="range" min="0" max="196.9" step="0.1" value="0" aria-label="Place in the film">
+    <button type="button" class="fp-full" aria-label="Full screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v2H4v4H2zM12 2h6v6h-2V4h-4zM2 12h2v4h4v2H2zM16 12h2v6h-6v-2h4z"/></svg></button>
+    <a class="to-text" href="#text">Text only</a></div>
+</section>
 <div class="wrap">
-  <header class="hero hero-tight"><img src="img/citra-listening.webp" width="136" height="136" style="border:5px solid var(--paper);flex-shrink:0;aspect-ratio:1;object-fit:contain" alt="AI-created artist portrait of Citra"><span class="eyebrow">About Me</span>
-  <h1>Hi. I'm no audio genius. <em>But I work hard!</em></h1>
-  <p>I don't have equations memorized. I use PluginDoctor like everyone else. And with everything I do, I often struggle, doubt, and just drag myself through the insecurity dredges so often that sometimes I don't know if anything I do is worth a damn. After every feature or decision comes "Is this good enough? Would this actually help someone else?" Imposter syndrome refuses to go away, but instead just changes costumes and pretends it's something new!</p></header>
-  <div class="prose" style="padding-bottom:64px">
-    <p>I have to tell myself "Yo, you've been doing some sort of audio production, mixing and mastering for over two decades!" I've even had the pleasure of working briefly with two Grammy award winners, and what I've tried to do is just, sorta, be the best parts of what I noticed in them.</p>
-    <p>I miss you Mike T.. Ken L.. you taught me professionalism!</p>
-    <p>I'm not doing this to show off... My only claim to fame.. or infamy.. is that I produced an album for Mai Khôi. She made a video with nudity for it.. the VN government banned it.. she criticized the government.. they banned her from performing.. and the rest is downhill.. Next thing ya know, Obama, sitting right NEXT to her at a press conference, basically giving the VN government A diplomatic, metaphorical finger wagging:  “Na bruh.. that ain't right..” But that's not my story. I was just a supporting character in it..</p>
-    <p>I'm also not trying to make a quick buck.. though I am broke as hell often! :D</p>
-    <p>I actually use these plug-ins, and I had many of the same complaints as everyone else. The company I held up on a pedestal became a plugin factory that produced a new plugin every week and stopped doing QA, everything kinda became the same, with different skin. Now, I have but only a handful of their plugins installed, and am working to replace everything from them, giving things my OWN spin and my OWN needs.</p>
-    <p>The thing is it all started personal: Why doesn't this sound "3D", like hardware? Why is the behaviour right, but never the tone? Why can't it be like <em>that one</em>? More often than not, I just wasn't satisfied. Especially as I built up my own very humble analog chain and kept running into problems that just seemed ridiculously complicated versus just plugging in analog gear and it just working…</p>
+  <header class="hero hero-tight"><img class="portrait" src="img/citra-listening.webp" width="600" height="600" alt="AI-created artist portrait of Citra"><span class="eyebrow">About Me</span>
+  <h1 data-light="peek">Hi. I'm no audio genius. <em data-light="grin">But I work hard!</em></h1>
+  <p><span data-light="doubt">I don't have equations memorized. I use PluginDoctor like everyone else. And with everything I do, I often struggle, doubt, and just drag myself through the insecurity dredges so often that sometimes I don't know if anything I do is worth a damn. After every feature or decision comes "Is this good enough? Would this actually help someone else?"</span> <span data-light="masks">Imposter syndrome refuses to go away, but instead just changes costumes and pretends it's something new!</span></p></header>
+  <div class="prose story" style="padding-bottom:64px">
+    <p class="two"><span data-light="pep">I have to tell myself "Yo, you've been doing some sort of audio production, mixing and mastering for over two decades!"</span> <span data-light="friends">I've even had the pleasure of working briefly with two Grammy award winners, and what I've tried to do is just, sorta, be the best parts of what I noticed in them.</span></p>
+    <p><span data-light="friends:1">I miss you <span data-card="mike">Mike T</span>.. <span data-card="ken">Ken L</span>.. you taught me professionalism!</span></p>
+    <p class="three"><span data-light="mic">I'm not doing this to show off... My only claim to fame.. or infamy.. is that I produced an album for Mai Khôi. She made a video with nudity for it..</span> <span data-light="mic:1">the VN government banned it.. she criticized the government.. they banned her from performing.. and the rest is downhill.. Next thing ya know, <span data-card="hanoi">Obama, sitting right NEXT to her</span> at a press conference, basically giving the VN government A diplomatic, metaphorical finger wagging:  “Na bruh.. that ain't right..”</span> <span data-light="mic:2">But that's not my story. I was just a supporting character in it..</span></p>
+    <p><span data-light="coin">I'm also not trying to make a quick buck.. though I am broke as hell often! :D</span></p>
+    <p class="two"><span data-light="belt">I actually use these plug-ins, and I had many of the same complaints as everyone else. The company I held up on a pedestal became a plugin factory that produced a new plugin every week and stopped doing QA, everything kinda became the same, with different skin.</span> <span data-light="belt:1">Now, I have but only a handful of their plugins installed, and am working to replace everything from them, giving things my OWN spin and my OWN needs.</span></p>
+    <p class="two"><span data-light="flat">The thing is it all started personal: Why doesn't this sound "3D", like hardware? Why is the behaviour right, but never the tone? Why can't it be like <em>that one</em>? More often than not, I just wasn't satisfied. Especially as I built up my own very humble analog chain and kept running into problems that just seemed ridiculously complicated versus</span> <span data-light="flat:1">just plugging in analog gear and it just working…</span></p>
   </div>
 </div>
 <section id="ai"><div class="wrap">
-  <div class="head"><span class="eyebrow">Me and AI</span><h2>Then AI <em>poofed into existence.</em></h2></div>
-  <div class="prose">
-    <p>I lost my job to AI.. thus the broke assness :D</p>
+  <div class="beat"><div class="head"><span class="eyebrow">Me and AI</span><h2>Then AI <em>poofed into existence.</em></h2></div></div>
+  <div class="prose story">
+    <p><span data-light="slip">I was a tutor.. college essay writing and literature.. I lost my job to AI.. thus the broke assness :D</span></p>
     <p>It's completely different from what I had expected.</p>
-    <p>AI today ain't Terminator AI, or the AI from <em>Her</em>. There isn't an "I" in there, no spark of consciousness or.. qualia as they call it. It's got no rational, self-interested perspective. But it's built on maybe everything mankind has ever written down. But that ain't proof of greatness. It's a great big black-box mystery: but also interesting -- what is it about language that can produce coherent, thoughtful answers to our questions?</p>
+    <p>AI today ain't Terminator AI, or the AI from <em>Her</em>. <span data-light="noi">There isn't an "I" in there</span>, no spark of consciousness or.. qualia as they call it. It's got no rational, self-interested perspective. But it's built on maybe everything mankind has ever written down. But that ain't proof of greatness. It's a great big black-box mystery: but also interesting -- what is it about language that can produce coherent, thoughtful answers to our questions?</p>
     <p>When I ask why a certain reverb sounds the way it does, it gives me responses. But I don't want an AI decision maker! I want an AI collaborator! And I chased that as far as it would take me, scarfing down the knowledge it could give me. But damn.. I also had to learn the hard way that I had to fact-check it constantly! I'm not proud to say it but I've raged at the AI so many times..</p>
     <p>"What do you mean you ran a dozen tests we didn't need??"</p>
     <p>Gemini 1.0, ChatGPT 3.5 and Claude 3.. I was there from near the start. Used plenty of others, too. But that let me see each one's quirks, weaknesses and its strengths. That's what, I think, lets me make the plug-ins I dream about today.. or at least chase that dream. Good UI, a lot of options, the most ease of use I can give you, intuitive, and it sounds good.</p>
@@ -95,6 +110,8 @@
   </ul>
 </div></section>
 </main>
+<a class="to-film" href="#main">Watch the film</a>
 <script src="site.js?v=blog1"></script>
 <script src="film.js?v=film15"></script>
+<script src="about-film.js?v=1"></script>
 </body></html>
