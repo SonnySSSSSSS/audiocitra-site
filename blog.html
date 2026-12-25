@@ -64,6 +64,9 @@ html.falls-on.still .breath{--rise:0px;--fall:0px;--mist:0px}
 .falls{display:none}
 html.falls-on .falls{display:block;position:relative;z-index:0;height:clamp(560px,calc(100svh - var(--nav-h) - var(--soon-h)),1000px);padding:0;border:0;overflow:hidden;background:var(--bg)}
 .falls canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.falls-hole{position:absolute;inset:0;overflow:hidden;background:var(--bg);pointer-events:none}
+.falls-hole[hidden],.falls.no-gl .falls-hole{display:none}
+.falls-hole img{position:absolute;max-width:none}
 @media (min-width:1700px){html.falls-on .falls{height:clamp(560px,min(calc(100svh - var(--nav-h) - var(--soon-h)),54vw),1600px)}}
 .falls button{position:absolute;translate:-50% -50%;margin:0;padding:0;border:0;border-radius:999px;background:none;color:transparent;font-size:64px;line-height:1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .falls button:nth-of-type(1){left:22%;top:56%;font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.015em}
@@ -80,7 +83,7 @@ html.falls-on .falls{display:block;position:relative;z-index:0;height:clamp(560p
 .falls.no-gl button:nth-of-type(1){color:#e6d2b2;text-shadow:-1px -1px 0 #000,0 0 6px #05070c,0 0 18px #05070c,0 0 34px #05070c}
 .falls.no-gl button:nth-of-type(2){color:#f0d488;text-shadow:0 0 6px #05070c,0 0 18px #05070c,0 0 34px #05070c}
 .falls.no-gl button:nth-of-type(3){color:#ffb27a;text-shadow:3px 4px 0 #1b2560,0 0 8px #05070c,0 0 20px #05070c,0 0 36px #05070c}
-@media (forced-colors:active){.falls canvas,.falls video{display:none}.falls button,.falls.no-gl button{color:ButtonText;text-shadow:none}}
+@media (forced-colors:active){.falls canvas,.falls video,.falls-hole{display:none}.falls button,.falls.no-gl button{color:ButtonText;text-shadow:none}}
 html.falls-on .topic:not(.shown){display:none}
 html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,200px)}
 .topic{position:relative}
@@ -92,6 +95,94 @@ html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,20
 @keyframes pour{from{-webkit-mask-position:0 95%;mask-position:0 95%}to{-webkit-mask-position:0 17%;mask-position:0 17%}}
 @keyframes rise{from{opacity:0;translate:0 -10px}}
 @media (prefers-reduced-motion:reduce){.topic.pouring>.wrap{-webkit-mask:none;mask:none;animation:none}.topic.pouring .under>*{animation:none}}
+/* the room behind the falls (cave.js): Science. It sits where the falls are, and grows below them only when stacked. */
+html.falls-on .cave.open{display:grid;grid-template-columns:minmax(0,1fr)}
+.cave.open>.falls,.cave>.nook{grid-area:1/1}
+.cave.open>.falls{align-self:start}
+.cave.inside>.falls,.cave.inside>.verse{visibility:hidden}
+.nook{position:relative;z-index:2;overflow:clip;background:var(--bg);contain:size;scroll-margin-top:var(--nav-h)}
+.nook[hidden]{display:none}
+html.falls-on .nook[hidden] .topic.topic{display:none}
+.nook-view{position:absolute;inset:0;overflow:clip}
+/* the picture's own left side is nearly black rock; the fade joins it to the page */
+.nook-view.lead .nook-pic{-webkit-mask-image:linear-gradient(90deg,#0000 var(--fade),#000 calc(var(--fade) + 22%));mask-image:linear-gradient(90deg,#0000 var(--fade),#000 calc(var(--fade) + 22%))}
+.nook-pic{position:absolute}
+.nook-wall{display:none;position:absolute;inset:0 auto 0 0;-webkit-mask-image:linear-gradient(90deg,#000 62%,#0000);mask-image:linear-gradient(90deg,#000 62%,#0000)}
+.nook.r-science .nook-view.lead .nook-wall{display:block;background:url(img/blog/cave/science-wall.webp) left/cover}
+.nook-view.shifted .nook-pic>img{-webkit-mask-image:linear-gradient(90deg,#0000,#000 3%);mask-image:linear-gradient(90deg,#0000,#000 3%)}
+.nook-view.lifted{-webkit-mask-image:linear-gradient(#000 92%,#0000);mask-image:linear-gradient(#000 92%,#0000)}
+.nook-pic>img{display:block;width:100%;height:100%}
+.nook-pic canvas,.nook-film{position:absolute;pointer-events:none}
+.nook-films,.nook-toy{position:absolute;inset:0;pointer-events:none}
+.nook-toy button,.nook-spot{pointer-events:auto}
+.nook-glow{mix-blend-mode:screen}
+.nook-spot{position:absolute;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nook-film{object-fit:fill;opacity:0;transition:opacity .8s;-webkit-mask-image:radial-gradient(closest-side,#000 45%,#0000 98%);mask-image:radial-gradient(closest-side,#000 45%,#0000 98%)}
+.nook-film.on{opacity:1}
+.nook-tool,.nook-far{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nook-tool{border-radius:14px}
+.nook-tool:focus-visible,.nook-back:focus-visible{outline:1px solid #cfdcef;outline-offset:3px;box-shadow:0 0 0 3px #0c0b1066,0 0 24px 8px #9fb8dc55}
+.nook-tool.plate{border-radius:0}
+.nook-tool.fork svg{display:none}
+.nook-tool.fork.cell{border-radius:0}
+.nook-tool.fork.cell:focus-visible{outline:0;box-shadow:none}
+.nook-tool.fork.cell svg{display:block;width:100%;height:100%}
+.nook-tool.fork.cell polygon{fill:none;stroke:none}
+.nook-tool.fork.cell:focus-visible polygon{stroke:#cfdcef;stroke-width:4;vector-effect:non-scaling-stroke;fill:#9fb8dc14}
+.nook-tool.plate:focus-visible,.nook-tool.circle:focus-visible{outline:0;box-shadow:none}
+.nook-tool.plate svg,.nook-tool.circle svg{display:block;width:100%;height:100%;overflow:visible}
+.nook-tool.plate polygon,.nook-tool.circle ellipse{fill:none;stroke:none}
+.nook-tool.plate:focus-visible polygon,.nook-tool.circle:focus-visible ellipse{stroke:#cfdcef;stroke-width:4;fill:#9fb8dc14}
+.nook-back{position:absolute;z-index:3;top:12px;min-height:40px;margin:0;padding:8px 14px;border:1px solid #cfdcef33;border-radius:999px;background:#0c0b10b3;color:var(--fg);cursor:pointer}
+.nook-back:hover{border-color:#cfdcef88}
+.nook-hint{margin:0}
+.nook-hint.gone{opacity:0;transition:opacity 1.2s}
+html.falls-on .nook .topic.topic{display:none}
+html.falls-on .nook:not([hidden]) .topic.topic.on{display:block;margin:0;padding:0;border:0}
+/* a room with no posts yet: the heading stands in the middle of the dark, not up in a corner */
+html.falls-on .nook:not([hidden]):not(.is-tall):not(.r-science) .topic.topic.on{margin-top:auto}
+.nook .topic .wrap{max-width:none;margin:0;padding:0}
+.nook .under{display:block;padding:0}
+.nook .topic h2{margin:0 0 calc(var(--f,1) * 16px);font-size:calc(var(--f,1) * 46px);line-height:1.05}
+.nook .topic h2:focus:not(:focus-visible){outline:0}
+.nook .pieces{gap:calc(var(--f,1) * 16px)}
+.nook .pieces a{font-size:calc(var(--f,1) * 20px);line-height:1.25;padding-block:2px}
+.nook:not(.is-tall) .pieces li:not(.new) a{max-width:var(--clear);text-wrap:balance}
+.nook .pieces .new{padding:0}
+.nook .pieces .new a{font-size:calc(var(--f,1) * 29px);line-height:1.15}
+.nook .pieces .new p{margin:6px 0;font-size:calc(var(--f,1) * 16px);line-height:1.45}
+.nook .pieces small{margin-top:2px;font-size:12px;line-height:1.5}
+/* wide: the words stand over the dark rock at the left */
+.nook:not(.is-tall)::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--scrim,40%);pointer-events:none;background:linear-gradient(90deg,#0c0b10e6 0,#0c0b10c4 62%,#0c0b1000)}
+.nook.walled::after{background:linear-gradient(90deg,#0c0b1000,#0c0b108c 40%,#0c0b1099 72%,#0c0b1000)}
+.nook:not(.is-tall) .nook-col{position:absolute;z-index:1;top:64px;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;text-shadow:0 0 6px #0c0b10,0 0 14px #0c0b10}
+.nook:not(.is-tall) .nook-col>:first-child{margin-top:auto}
+.nook:not(.is-tall) .nook-col>:last-child{margin-bottom:auto}
+.nook:not(.is-tall) .nook-col>*{flex:none}
+.nook:not(.is-tall) .nook-hint{margin-top:calc(var(--f,1) * 18px)}
+/* stacked: the picture on top, fading into the page, the words under it */
+.nook.is-tall{contain:none;display:flex;flex-direction:column}
+.nook.is-tall .nook-view{position:relative;inset:auto;order:1;flex:none;-webkit-mask-image:linear-gradient(#000 94%,#0000);mask-image:linear-gradient(#000 94%,#0000)}
+.nook.is-tall .nook-hint{order:2;text-align:center;padding:12px 16px 0}
+.nook.is-tall .nook-col{order:3;box-sizing:border-box;width:100%;max-width:640px;margin-inline:auto;padding:28px max(20px,env(safe-area-inset-left,0px)) 56px}
+.nook.is-tall .pieces{gap:24px}
+/* the move (cave.js): the film fills the window over the page, the falls canvas alone stands in front of it, and the
+   finished room takes its place underneath at the end */
+.shot{position:fixed;inset:0;z-index:25;overflow:hidden;touch-action:none}
+.shot.gone{pointer-events:none}
+.shot-bg{position:absolute;inset:0;background:var(--bg)}
+.shot-bg[hidden]{display:none}
+.shot-clip,.shot-film{position:absolute;overflow:hidden}
+.shot-film>*{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:fill}
+.shot-film>video{opacity:.996}/* at .999 and above Chrome gives the film a screen layer of its own and stands still for a fifth of a second at the start */
+html.falls-on .falls.flown{z-index:auto}
+.cave>.verse{transition:opacity .35s}
+html.flying .cave>.verse{z-index:27;opacity:0}
+.nook.flying{z-index:auto;pointer-events:none}
+.nook.flying .nook-col,.nook.flying .nook-hint,.nook.flying .nook-back{z-index:27}
+.nook.flying.is-tall .nook-col,.nook.flying.is-tall .nook-hint{position:relative}
+.nook.flying:not(.is-tall)::after{z-index:26;opacity:var(--lit,1)}
+@media (forced-colors:active){.nook-film,.nook-glow{display:none}.nook::after{display:none}.nook-col{background:Canvas}}
 @media (max-width:760px),(max-aspect-ratio:1/1){
 .falls button:nth-of-type(n){left:50%}
 .falls button:nth-of-type(1){top:20%;font-size:11vw}
@@ -137,6 +228,7 @@ html.falls-on .poem{font-size:min(38px,calc(var(--poem-w,320px)/14.1),calc(var(-
 </section>
 </main>
 <script src="site.js?v=blog1"></script>
-<script src="falls.js?v=7" onerror="document.documentElement.classList.remove('falls-on')"></script>
+<script src="falls.js?v=10" onerror="document.documentElement.classList.remove('falls-on')"></script>
+<script src="cave.js?v=8"></script>
 <script src="film.js?v=film15"></script>
 </body></html>
