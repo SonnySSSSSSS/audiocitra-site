@@ -2,37 +2,44 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blog · Audio Citra</title>
-<meta name="description" content="Philosophy, spirituality and DSP, from Audio Citra.">
+<meta name="description" content="Philosophy, science and art, from Audio Citra.">
 <link rel="canonical" href="https://audiocitra.com/blog.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Audio Citra">
 <meta property="og:title" content="Blog · Audio Citra">
-<meta property="og:description" content="Philosophy, spirituality and DSP, from Audio Citra.">
+<meta property="og:description" content="Philosophy, science and art, from Audio Citra.">
 <meta property="og:image" content="https://audiocitra.com/img/blog/header-share.jpg">
 <meta property="og:url" content="https://audiocitra.com/blog.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
-<script>try{if(!sessionStorage.getItem("ac-blog-seen")){document.documentElement.classList.add("first");sessionStorage.setItem("ac-blog-seen","1")}}catch(e){}</script>
+<script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&family=Cinzel:wght@600&family=Yuji+Boku&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&family=Cinzel:wght@600&family=Yuji+Boku&display=swap"></noscript>
+<script>/* first visit: the whole poem plays once; after that only its last line */(d=>{let seen=0;try{seen=localStorage.getItem("ac-poem")}catch(e){}if(!seen&&!location.hash)d.classList.add("first")})(document.documentElement)</script>
+<script>document.documentElement.classList.add("falls-on");addEventListener("load",()=>{if(!window.__falls)document.documentElement.classList.remove("falls-on")})</script>
 <link rel="stylesheet" href="site.css?v=film20">
 <style>
 body{--accent:var(--tula)}
-.chamber{position:relative;display:grid;align-items:center;min-height:calc(100svh - var(--nav-h) - var(--soon-h));overflow:hidden;background:var(--bg)}
-.chamber>*{grid-area:1/1;min-width:0}
-.chamber .art{justify-self:end;width:min(100%,calc((100svh - var(--nav-h) - var(--soon-h)) * 16 / 9));-webkit-mask-image:linear-gradient(90deg,#0000,#000 22%);mask-image:linear-gradient(90deg,#0000,#000 22%)}
-.chamber .words{position:relative;width:100%;padding-block:40px;text-shadow:0 1px 18px #000,0 0 4px #000}
-.chamber::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),#0c0b1000 16%),linear-gradient(90deg,var(--bg) 8%,#0c0b10b3 40%,#0c0b1000 62%);pointer-events:none}
-.chamber .words{z-index:1}
-.chamber h1{margin:0 0 34px;color:var(--mute)}
-.poem{margin:0;max-width:min(680px,52vw);font:italic 400 clamp(25px,2.8vw,42px)/1.35 var(--display)}
+/* the poem plays over the top of the falls, a verse at a time; the last one stays */
+.cave{position:relative}
+.verse{padding:40px 16px;text-align:center;text-shadow:0 0 3px #060a14,0 1px 10px #060a14e6,0 0 30px #060a14b3}
+.poem{margin:0;font:italic 400 clamp(25px,2.8vw,42px)/1.3 var(--display);color:#f6f1e8}
 .breath{display:block}
-.breath.two{margin-top:1.5em;font-size:.8em;color:var(--lahari)}
+.breath+.breath{margin-top:1.2em}
+.breath.two{color:#6fe3bb}
+.breath.three{color:#d5e2f2}
 .ph{display:inline-block;text-wrap:balance}
-@media (prefers-reduced-motion:no-preference){
-html.first:not(.still) .breath{animation:inhale 2.8s ease-out both}
-html.first:not(.still) .breath.two{animation-delay:3.2s}
-}
-@keyframes inhale{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+html.js:not(.first) .breath:not(.three){display:none}
+html.falls-on .verse{position:absolute;z-index:1;top:var(--poem-y,17%);left:var(--poem-x,12%);right:var(--poem-x,12%);padding:0;pointer-events:none}
+html.falls-on .poem{display:grid;font-size:min(clamp(22px,2.7vw,46px),calc(var(--poem-h,200px)/2.7))}
+html.falls-on .breath{grid-area:1/1;margin:0}
+html.falls-on .breath:not(.three) .ph{display:block}
+html.falls-on .breath.three{animation:verse-in 2.6s ease-out .5s both}
+html.falls-on.first .breath{animation:verse 7s linear .6s both}
+html.falls-on.first .breath.two{animation-delay:7.4s}
+html.falls-on.first .breath.three{animation:verse-in 2.8s ease-out 14.2s both}
+html.falls-on.still .breath{--rise:0px;--fall:0px;--mist:0px}
+@media (prefers-reduced-motion:reduce){html.falls-on .breath{--rise:0px;--fall:0px;--mist:0px}}
+@keyframes verse-in{from{opacity:0;translate:0 var(--rise,-8px);filter:blur(var(--mist,6px))}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes verse{0%{opacity:0;translate:0 var(--rise,-8px);filter:blur(var(--mist,6px));animation-timing-function:ease-out}30%,80%{opacity:1;translate:0 0;filter:blur(0);animation-timing-function:ease-in}100%{opacity:0;translate:0 var(--fall,26px);filter:blur(var(--mist,6px))}}
 .frame{position:relative}.frame img{width:100%}
 .glow{position:absolute;left:var(--gx);top:var(--gy);width:22%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,#ffbe6e40,#ffbe6e14 38%,transparent 68%);opacity:.55}
 @media (prefers-reduced-motion:no-preference){html:not(.still) .glow{animation:ember 9s ease-in-out infinite alternate}}
@@ -53,35 +60,161 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
 .open{display:block}
 .none{margin:0;align-self:center;color:var(--mute);font-size:18px}
 .topic{scroll-margin-top:var(--nav-h)}
+/* the falls (falls.js): three words behind a waterfall; the buttons are the controls, the canvas is the picture */
+.falls{display:none}
+html.falls-on .falls{display:block;position:relative;z-index:0;height:clamp(560px,calc(100svh - var(--nav-h) - var(--soon-h)),1000px);padding:0;border:0;overflow:hidden;background:var(--bg)}
+.falls canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.falls-hole{position:absolute;inset:0;overflow:hidden;background:var(--bg);pointer-events:none}
+.falls-hole[hidden],.falls.no-gl .falls-hole{display:none}
+.falls-hole img{position:absolute;max-width:none}
+@media (min-width:1700px){html.falls-on .falls{height:clamp(560px,min(calc(100svh - var(--nav-h) - var(--soon-h)),54vw),1600px)}}
+.falls button{position:absolute;translate:-50% -50%;margin:0;padding:0;border:0;border-radius:999px;background:none;color:transparent;font-size:64px;line-height:1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.falls button:nth-of-type(1){left:22%;top:56%;font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.015em}
+.falls button:nth-of-type(2){left:58%;top:49%;font-family:var(--body);font-weight:400;letter-spacing:.15em}
+.falls button:nth-of-type(3){left:86%;top:57%;font-family:"Yuji Boku",Georgia,serif;letter-spacing:.02em}
+.falls button::selection{background:none}
+.falls button:focus-visible{outline:1px solid #cfdcef;outline-offset:10px;box-shadow:0 0 0 10px #0c0b1066,0 0 34px 12px #9fb8dc40}
+.falls::before{content:"";position:absolute;inset:0;z-index:2;background:var(--bg);pointer-events:none;opacity:0;transition:opacity 1.6s ease-out}
+.falls.dark::before{opacity:1;transition:none}
+.falls.no-gl canvas{visibility:hidden}
+.falls.no-gl{background:var(--bg) center top/auto 100% no-repeat}
+.falls.no-gl::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--bg),transparent 11%,transparent 87%,var(--bg))}
+.falls.no-gl button{z-index:1}
+.falls.no-gl button:nth-of-type(1){color:#e6d2b2;text-shadow:-1px -1px 0 #000,0 0 6px #05070c,0 0 18px #05070c,0 0 34px #05070c}
+.falls.no-gl button:nth-of-type(2){color:#f0d488;text-shadow:0 0 6px #05070c,0 0 18px #05070c,0 0 34px #05070c}
+.falls.no-gl button:nth-of-type(3){color:#ffb27a;text-shadow:3px 4px 0 #1b2560,0 0 8px #05070c,0 0 20px #05070c,0 0 36px #05070c}
+@media (forced-colors:active){.falls canvas,.falls video,.falls-hole{display:none}.falls button,.falls.no-gl button{color:ButtonText;text-shadow:none}}
+html.falls-on .topic:not(.shown){display:none}
+html.falls-on .topic.shown{padding-block:clamp(40px,6vh,88px) clamp(96px,16vh,200px)}
+.topic{position:relative}
+.anchor{position:absolute;top:0;scroll-margin-top:var(--nav-h)}
+/* opening: the water runs off the panel from the top down, then the words come */
+.topic.pouring>.wrap{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 250' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-10%25' width='140%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='.7 5'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-10-20H110V132L104 138 99 129 95 131 91 152 87 134 80 130 76 143 71 128 63 133 59 160 55 135 48 129 43 146 39 131 31 136 27 127 22 155 18 132 12 130 8 142 3 129-10 136Z'/%3E%3C/svg%3E") 0 0/100% 250% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 250' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-10%25' width='140%25' height='120%25'%3E%3CfeGaussianBlur stdDeviation='.7 5'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M-10-20H110V132L104 138 99 129 95 131 91 152 87 134 80 130 76 143 71 128 63 133 59 160 55 135 48 129 43 146 39 131 31 136 27 127 22 155 18 132 12 130 8 142 3 129-10 136Z'/%3E%3C/svg%3E") 0 0/100% 250% no-repeat;animation:pour .9s cubic-bezier(.45,.05,.55,.95) both}
+.topic.pouring .under>*{animation:rise .5s ease-out .55s both}
+.topic.pouring .under>:nth-child(2){animation-delay:.68s}
+@keyframes pour{from{-webkit-mask-position:0 95%;mask-position:0 95%}to{-webkit-mask-position:0 17%;mask-position:0 17%}}
+@keyframes rise{from{opacity:0;translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.topic.pouring>.wrap{-webkit-mask:none;mask:none;animation:none}.topic.pouring .under>*{animation:none}}
+/* the room behind the falls (cave.js): Science. It sits where the falls are, and grows below them only when stacked. */
+html.falls-on .cave.open{display:grid;grid-template-columns:minmax(0,1fr)}
+.cave.open>.falls,.cave>.nook{grid-area:1/1}
+.cave.open>.falls{align-self:start}
+.cave.inside>.falls,.cave.inside>.verse{visibility:hidden}
+.nook{position:relative;z-index:2;overflow:clip;background:var(--bg);contain:size;scroll-margin-top:var(--nav-h)}
+.nook[hidden]{display:none}
+html.falls-on .nook[hidden] .topic.topic{display:none}
+.nook-view{position:absolute;inset:0;overflow:clip}
+/* the picture's own left side is nearly black rock; the fade joins it to the page */
+.nook-view.lead .nook-pic{-webkit-mask-image:linear-gradient(90deg,#0000 var(--fade),#000 calc(var(--fade) + 22%));mask-image:linear-gradient(90deg,#0000 var(--fade),#000 calc(var(--fade) + 22%))}
+.nook-pic{position:absolute}
+.nook-wall{display:none;position:absolute;inset:0 auto 0 0;-webkit-mask-image:linear-gradient(90deg,#000 62%,#0000);mask-image:linear-gradient(90deg,#000 62%,#0000)}
+.nook.r-science .nook-view.lead .nook-wall{display:block;background:url(img/blog/cave/science-wall.webp) left/cover}
+.nook-view.shifted .nook-pic>img{-webkit-mask-image:linear-gradient(90deg,#0000,#000 3%);mask-image:linear-gradient(90deg,#0000,#000 3%)}
+.nook-view.lifted{-webkit-mask-image:linear-gradient(#000 92%,#0000);mask-image:linear-gradient(#000 92%,#0000)}
+.nook-pic>img{display:block;width:100%;height:100%}
+.nook-pic canvas,.nook-film{position:absolute;pointer-events:none}
+.nook-films,.nook-toy{position:absolute;inset:0;pointer-events:none}
+.nook-toy button,.nook-spot{pointer-events:auto}
+.nook-glow{mix-blend-mode:screen}
+.nook-spot{position:absolute;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nook-film{object-fit:fill;opacity:0;transition:opacity .8s;-webkit-mask-image:radial-gradient(closest-side,#000 45%,#0000 98%);mask-image:radial-gradient(closest-side,#000 45%,#0000 98%)}
+.nook-film.on{opacity:1}
+.nook-tool,.nook-far{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nook-tool{border-radius:14px}
+.nook-tool:focus-visible,.nook-back:focus-visible{outline:1px solid #cfdcef;outline-offset:3px;box-shadow:0 0 0 3px #0c0b1066,0 0 24px 8px #9fb8dc55}
+.nook-tool.plate{border-radius:0}
+.nook-tool.fork svg{display:none}
+.nook-tool.fork.cell{border-radius:0}
+.nook-tool.fork.cell:focus-visible{outline:0;box-shadow:none}
+.nook-tool.fork.cell svg{display:block;width:100%;height:100%}
+.nook-tool.fork.cell polygon{fill:none;stroke:none}
+.nook-tool.fork.cell:focus-visible polygon{stroke:#cfdcef;stroke-width:4;vector-effect:non-scaling-stroke;fill:#9fb8dc14}
+.nook-tool.plate:focus-visible,.nook-tool.circle:focus-visible{outline:0;box-shadow:none}
+.nook-tool.plate svg,.nook-tool.circle svg{display:block;width:100%;height:100%;overflow:visible}
+.nook-tool.plate polygon,.nook-tool.circle ellipse{fill:none;stroke:none}
+.nook-tool.plate:focus-visible polygon,.nook-tool.circle:focus-visible ellipse{stroke:#cfdcef;stroke-width:4;fill:#9fb8dc14}
+.nook-back{position:absolute;z-index:3;top:12px;min-height:40px;margin:0;padding:8px 14px;border:1px solid #cfdcef33;border-radius:999px;background:#0c0b10b3;color:var(--fg);cursor:pointer}
+.nook-back:hover{border-color:#cfdcef88}
+.nook-hint{margin:0}
+.nook-hint.gone{opacity:0;transition:opacity 1.2s}
+html.falls-on .nook .topic.topic{display:none}
+html.falls-on .nook:not([hidden]) .topic.topic.on{display:block;margin:0;padding:0;border:0}
+/* a room with no posts yet: the heading stands in the middle of the dark, not up in a corner */
+html.falls-on .nook:not([hidden]):not(.is-tall):not(.r-science) .topic.topic.on{margin-top:auto}
+.nook .topic .wrap{max-width:none;margin:0;padding:0}
+.nook .under{display:block;padding:0}
+.nook .topic h2{margin:0 0 calc(var(--f,1) * 16px);font-size:calc(var(--f,1) * 46px);line-height:1.05}
+.nook .topic h2:focus:not(:focus-visible){outline:0}
+.nook .pieces{gap:calc(var(--f,1) * 16px)}
+.nook .pieces a{font-size:calc(var(--f,1) * 20px);line-height:1.25;padding-block:2px}
+.nook:not(.is-tall) .pieces li:not(.new) a{max-width:var(--clear);text-wrap:balance}
+.nook .pieces .new{padding:0}
+.nook .pieces .new a{font-size:calc(var(--f,1) * 29px);line-height:1.15}
+.nook .pieces .new p{margin:6px 0;font-size:calc(var(--f,1) * 16px);line-height:1.45}
+.nook .pieces small{margin-top:2px;font-size:12px;line-height:1.5}
+/* wide: the words stand over the dark rock at the left */
+.nook:not(.is-tall)::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--scrim,40%);pointer-events:none;background:linear-gradient(90deg,#0c0b10e6 0,#0c0b10c4 62%,#0c0b1000)}
+.nook.walled::after{background:linear-gradient(90deg,#0c0b1000,#0c0b108c 40%,#0c0b1099 72%,#0c0b1000)}
+.nook:not(.is-tall) .nook-col{position:absolute;z-index:1;top:64px;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;text-shadow:0 0 6px #0c0b10,0 0 14px #0c0b10}
+.nook:not(.is-tall) .nook-col>:first-child{margin-top:auto}
+.nook:not(.is-tall) .nook-col>:last-child{margin-bottom:auto}
+.nook:not(.is-tall) .nook-col>*{flex:none}
+.nook:not(.is-tall) .nook-hint{margin-top:calc(var(--f,1) * 18px)}
+/* stacked: the picture on top, fading into the page, the words under it */
+.nook.is-tall{contain:none;display:flex;flex-direction:column}
+.nook.is-tall .nook-view{position:relative;inset:auto;order:1;flex:none;-webkit-mask-image:linear-gradient(#000 94%,#0000);mask-image:linear-gradient(#000 94%,#0000)}
+.nook.is-tall .nook-hint{order:2;text-align:center;padding:12px 16px 0}
+.nook.is-tall .nook-col{order:3;box-sizing:border-box;width:100%;max-width:640px;margin-inline:auto;padding:28px max(20px,env(safe-area-inset-left,0px)) 56px}
+.nook.is-tall .pieces{gap:24px}
+/* the move (cave.js): the film fills the window over the page, the falls canvas alone stands in front of it, and the
+   finished room takes its place underneath at the end */
+.shot{position:fixed;inset:0;z-index:25;overflow:hidden;touch-action:none}
+.shot.gone{pointer-events:none}
+.shot-bg{position:absolute;inset:0;background:var(--bg)}
+.shot-bg[hidden]{display:none}
+.shot-clip,.shot-film{position:absolute;overflow:hidden}
+.shot-film>*{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:fill}
+.shot-film>video{opacity:.996}/* at .999 and above Chrome gives the film a screen layer of its own and stands still for a fifth of a second at the start */
+html.falls-on .falls.flown{z-index:auto}
+.cave>.verse{transition:opacity .35s}
+html.flying .cave>.verse{z-index:27;opacity:0}
+.nook.flying{z-index:auto;pointer-events:none}
+.nook.flying .nook-col,.nook.flying .nook-hint,.nook.flying .nook-back{z-index:27}
+.nook.flying.is-tall .nook-col,.nook.flying.is-tall .nook-hint{position:relative}
+.nook.flying:not(.is-tall)::after{z-index:26;opacity:var(--lit,1)}
+@media (forced-colors:active){.nook-film,.nook-glow{display:none}.nook::after{display:none}.nook-col{background:Canvas}}
 @media (max-width:760px),(max-aspect-ratio:1/1){
-.chamber{display:block;min-height:0}
-.chamber::after{content:none}
-.chamber .art{width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,#0000);mask-image:linear-gradient(#000 70%,#0000)}
-.chamber .art .frame{width:133.34%;margin-left:-30%}
-.chamber .words{padding-block:8px 24px}
-.poem{max-width:none;font-size:clamp(23px,6.2vw,36px)}
-.chamber h1{margin-bottom:24px}
+.falls button:nth-of-type(n){left:50%}
+.falls button:nth-of-type(1){top:20%;font-size:11vw}
+.falls button:nth-of-type(2){top:49%;font-size:13vw}
+.falls button:nth-of-type(3){top:79%;font-size:30vw}
+html.falls-on .poem{font-size:min(38px,calc(var(--poem-w,320px)/14.1),calc(var(--poem-h,110px)/4.1))}   /* three lines at most */
 }
 @media (max-width:760px){.under{grid-template-columns:minmax(0,1fr);padding-inline:0}}
 </style></head><body>
 <main id="main">
-<header class="chamber">
-  <div class="art"><div class="frame" style="--gx:72.7%;--gy:85.7%"><img src="img/blog/header-1344.webp" srcset="img/blog/header-800.webp 800w, img/blog/header-1344.webp 1344w" width="1344" height="756" alt="An immense columned hall open to the stars at night, with one empty wooden chair and a small lamp on the floor beside it." fetchpriority="high" sizes="100vw"><i class="glow" aria-hidden="true"></i></div></div>
-  <div class="words wrap"><h1 class="eyebrow">The audience chamber</h1>
-  <p class="poem"><span class="breath one"><span class="ph">How do you summarize a poem?</span> <span class="ph">a roller coaster ride?</span></span>
-  <span class="breath two"><span class="ph">Let us write not for knowledge..</span> <span class="ph">but the experience of inhaling each line..</span></span></p></div>
+<div class="cave">
+<header class="verse"><h1 class="sr">The audience chamber</h1>
+  <p class="poem"><span class="breath one"><span class="ph">How do you summarize the sound of a poem?</span> <span class="ph">a roller coaster ride?</span></span>
+  <span class="breath two"><span class="ph">Let us write not for knowledge..</span> <span class="ph">but the experience of inhaling each line..</span></span>
+  <span class="breath three"><span class="ph">lest our memories..</span> <span class="ph">be lost like tears in rain..</span></span></p>
 </header>
+<section class="falls" aria-labelledby="falls-h">
+  <h2 class="sr" id="falls-h">Topics: philosophy, science and art</h2>
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" aria-expanded="false" aria-controls="philosophy">PHILOSOPHY</button>
+  <button type="button" aria-expanded="false" aria-controls="science">SCIENCE</button>
+  <button type="button" aria-expanded="false" aria-controls="art">Art</button>
+</section>
+</div>
 <section class="topic" id="philosophy" aria-labelledby="philosophy-h">
   <div class="wrap"><div class="frame" style="--gx:61.4%;--gy:70%"><img src="img/blog/philosophy-1344.webp" srcset="img/blog/philosophy-800.webp 800w, img/blog/philosophy-1344.webp 1344w" width="1344" height="756" alt="An open book with blank pages on a worn stone step at night, lit by a small round candle glow." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
     <div class="under"><h2 id="philosophy-h">Philosophy</h2><p class="none">Nothing here yet.</p></div></div>
 </section>
-<section class="topic" id="spirituality" aria-labelledby="spirituality-h">
-  <div class="wrap"><div class="frame" style="--gx:59.9%;--gy:42.6%"><img src="img/blog/spirituality-1344.webp" srcset="img/blog/spirituality-800.webp 800w, img/blog/spirituality-1344.webp 1344w" width="1344" height="756" alt="A vast dark stone building rising from still water at night, with one small arched window where a lamp is left lit." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
-    <div class="under"><h2 id="spirituality-h">Spirituality</h2><p class="none">Nothing here yet.</p></div></div>
-</section>
-<section class="topic" id="dsp" aria-labelledby="dsp-h">
+<section class="topic" id="science" aria-labelledby="science-h">
+  <span class="anchor" id="dsp"></span>
   <div class="wrap"><div class="frame" style="--gx:81.5%;--gy:27.5%"><a class="open" href="usma.html#story-loud-tests" tabindex="-1" aria-hidden="true"><img src="img/blog/dsp-1344.webp" srcset="img/blog/dsp-800.webp 800w, img/blog/dsp-1344.webp 1344w" width="1344" height="756" alt="Pale sand settled into curved, symmetrical wave patterns on a square brass plate in a dim workshop, a small oil lamp beside it." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></a></div>
-    <div class="under"><h2 id="dsp-h">DSP</h2><ul class="pieces">
+    <div class="under"><h2 id="science-h">Science</h2><ul class="pieces">
       <!-- newest first; the first one (class "new") also shows its own opening words. Small line: where it lives · up to three tags -->
       <li class="new"><a href="usma.html#story-loud-tests">The loud tests lied to me</a><p>Well.. they told me exactly what I asked them. I was asking the wrong question.</p><small>Usma · measuring · Volterra · doubt</small></li>
       <li><a href="laya.html#story-dry-half">The dry half of the mix</a><small>Laya · phase · mixing</small></li>
@@ -89,7 +222,13 @@ html.first:not(.still) .breath.two{animation-delay:3.2s}
       <li><a href="about.html#wrong">This feels right! And it's fast as hell! And it talks like Jean-Luc Picard!!</a><small>About Me · listening · Volterra · AI</small></li>
     </ul></div></div>
 </section>
+<section class="topic" id="art" aria-labelledby="art-h">
+  <div class="wrap"><div class="frame" style="--gx:59.9%;--gy:42.6%"><img src="img/blog/spirituality-1344.webp" srcset="img/blog/spirituality-800.webp 800w, img/blog/spirituality-1344.webp 1344w" width="1344" height="756" alt="A vast dark stone building rising from still water at night, with one small arched window where a lamp is left lit." loading="lazy" decoding="async" sizes="(max-width:1232px) 100vw, 1200px"><i class="glow" aria-hidden="true"></i></div>
+    <div class="under"><h2 id="art-h">Art</h2><p class="none">Nothing here yet.</p></div></div>
+</section>
 </main>
 <script src="site.js?v=blog1"></script>
+<script src="falls.js?v=10" onerror="document.documentElement.classList.remove('falls-on')"></script>
+<script src="cave.js?v=8"></script>
 <script src="film.js?v=film15"></script>
 </body></html>
