@@ -106,7 +106,14 @@
   }
   function reveal(h, k) {
     if (h === "#" + items[k].id) return;
-    requestAnimationFrame(() => document.querySelector(h)?.scrollIntoView({ block: "start" }));
+    const go = () => document.querySelector(h)?.scrollIntoView({ block: "start" });
+    requestAnimationFrame(go);
+    // on a fresh page the browser makes its own jump to the slide's id once everything has loaded, so go there again after it,
+    // unless the visitor has moved on by then
+    if (document.readyState === "complete") return;
+    let moved = false; const mark = () => { moved = true; }, on = ["wheel", "touchstart", "pointerdown", "keydown"];
+    on.forEach(t => addEventListener(t, mark, { passive: true, capture: true }));
+    addEventListener("load", () => setTimeout(() => { on.forEach(t => removeEventListener(t, mark, true)); if (!moved && dlg.open && cur === k) go(); }, 50), { once: true });
   }
   // any link on the page to a section opens its slide (hero buttons, the reel, teardown links)
   document.addEventListener("click", e => {

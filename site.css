@@ -285,9 +285,6 @@ footer a:hover{color:var(--fg)}
 .room h2{font-size:clamp(56px,9vw,120px);font-weight:800;line-height:.9;color:var(--c)}
 .room p{margin:0;font-size:19px;color:#ddd9e4}
 .room .btn.solid{background:var(--c);border-color:var(--c);color:var(--on-accent)}
-.room-spec{display:flex;gap:40px;margin:0;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}
-.room-spec dt{font-family:var(--mono);font-size:11px;color:var(--mute);text-transform:uppercase}
-.room-spec dd{margin:0;font-family:var(--display);font-size:30px}
 :is(.rooms.js,html.js .rooms){height:calc(100svh - var(--nav-h) - var(--soon-h));min-height:520px;overflow:hidden}
 :is(.rooms.js,html.js .rooms) .room{position:absolute;inset:0 140px 0 0;min-height:0;border:0;opacity:0;visibility:hidden}
 .rooms.ready .room{transition:opacity .45s,visibility 0s .45s}
@@ -330,7 +327,6 @@ footer a:hover{color:var(--fg)}
   .room-copy{padding:0 16px 104px;gap:12px}
   .room h2{font-size:clamp(40px,13vw,56px)}
   .room p{font-size:16px}
-  .room-spec{gap:28px}.room-spec dd{font-size:22px}
   .room-peek{width:28px;bottom:44%}
   .room-peek span{display:none}
   .room-bar{left:16px;right:16px;bottom:20px;gap:8px}
