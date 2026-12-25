@@ -19,6 +19,7 @@ const still = () => reduce.matches || root.classList.contains("still");
 const forced = matchMedia("(forced-colors: active)");
 const readable = () => still() || forced.matches || box.classList.contains("no-gl");
 const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(1913);
+let parked = false;                                      // a room behind the water is up (cave.js): nothing here draws or plays
 
 // ---- state: what each word is doing, independent of how it is drawn ----
 let hover = -1, focus = -1, touched = -1, opened = -1, down = null;
@@ -37,6 +38,10 @@ function sync() {
 function show(k, how) {                                  // how: "mouse" | "key" | "hash" | "touch"
   const changed = k !== opened;
   opened = k;
+  // a room may take a topic over (cave.js, Science): it cancels this event and nothing opens below
+  if (!dispatchEvent(new CustomEvent("falls:open", { cancelable: true, detail: { k, how } }))) {
+    topics.forEach(t => t.classList.remove("shown", "pouring")); sync(); return;
+  }
   topics.forEach((t, i) => { t.classList.toggle("shown", i === k); if (i !== k) t.classList.remove("pouring"); });
   if (k >= 0) {
     const t = topics[k];
@@ -165,7 +170,7 @@ function clip(sources, onFrame) {
   for (const [src, type] of sources) { const s = document.createElement("source"); s.src = src; s.type = type; v.append(s); }
   if (v.requestVideoFrameCallback) { const tick = () => { onFrame(); if (v === video) v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
   v.addEventListener("seeked", onFrame);
-  box.insertBefore(v, cv);
+  box.insertBefore(v, hole);
   return v;
 }
 function footage() {
@@ -178,7 +183,7 @@ function footage() {
   play();
 }
 function play() {
-  if (held || !video || !seen || document.hidden || still()) return;
+  if (held || parked || !video || !seen || document.hidden || still()) return;
   if (!video.paused) return;
   const v = video, p = v.play();
   if (p) p.then(() => { refused = false; }, e => { if (video === v && e.name !== "AbortError") { refused = true; live = false; } });
@@ -189,6 +194,21 @@ addEventListener("pointerup", () => { if (refused) play(); }, { passive: true })
 
 // ---- drawing ----
 let gl = null, prog = null, U = {}, tex = {}, scale = 1, textScale = 1, shown = "";
+// The cave picture the parted water shows: under the canvas, over the raw footage, with the page's dark round it. It lies
+// as the first frame of cave.js's films does: as wide as the plate, its middle on the canvas's middle.
+const CAVE = { wide: [1672, 941], tall: [1122, 1300] };
+const hole = document.createElement("div"), view = document.createElement("img");
+hole.className = "falls-hole"; hole.setAttribute("aria-hidden", "true"); hole.hidden = true;
+view.alt = ""; view.draggable = false; hole.append(view); box.insertBefore(hole, cv);
+let holed = "";                                            // the format whose cave picture has arrived
+view.onload = () => { holed = view.dataset.name; hole.hidden = false; if (still()) draw(); else wake(); };
+view.onerror = () => { holed = ""; hole.hidden = true; };
+function behind() {
+  if (!P) return;
+  const [pw, ph] = CAVE[P.name], h = P.w * ph / pw;
+  view.style.cssText = `left:${P.x}px;top:${(H - h) / 2}px;width:${P.w}px;height:${h}px`;
+  if (view.dataset.name !== P.name) { view.dataset.name = P.name; holed = ""; hole.hidden = true; view.src = `img/blog/cave/cave-${P.name}.webp`; }
+}
 const HN = 128, hist = new Uint8Array(HN * 4 * 4), flow = new Float32Array(4);
 let t = 7.3, acc = 0, last = 0, raf = 0, seen = false, slow = 0, frames = 0, before = 0, adapting = true;
 const SPEEDS = [7.4, 4.9, 2.1, 1.3];                   // features of noise per second, fine to broad
@@ -198,7 +218,7 @@ const FRAG = `
 uniform vec2 uRes, uCss; uniform float uPx, uSpeed, uWake, uCandle, uShiver, uTime, uVid, uScroll, uHave, uStack;
 uniform sampler2D uN, uT, uH, uP, uV, uB, uS;
 uniform vec4 uFar, uNear, uMist, uFlame;      // where each film sits in the packed frame
-uniform vec4 uTorch, uFire; uniform float uFh, uMove, uExt;
+uniform vec4 uTorch, uFire; uniform float uFh, uMove, uExt, uHole;
 uniform vec4 uSh[3];                          // each word's parting: reach left, reach right, tail length, this opening's seed
 uniform vec3 uHt;                 // how high each word's arch may reach
 uniform vec4 uO[3], uFlow, uPlate, uCrop, uMouth; uniform vec3 uSize; uniform vec4 uBk;
@@ -404,6 +424,9 @@ void main(){
   vec4 m1 = N(vec2(p.x/(70.*128.)+uTime*.006, p.y/(30.*128.)+uTime*.001));
   vec3 back = max((texture2D(uB, bk).rgb - vec3(.25,.325,.43))*2.5 + vec3(.15,.215,.325), 0.) + vec3(.03,.045,.07)*smoothstep(.45,.9,m1.r)*smoothstep(.35,.75,v);
   back *= mix(vec3(1.), vec3(.6,.72,.8), uStack);                 // the narrow screen's gap is mostly sky: deeper, or it reads as more water
+  // With the cave picture under the canvas (uHole), what lies beyond is that picture: here it is left black, and "see" carries
+  // how much of it shows through this pixel: less for everything laid over it, unchanged by light that is only added.
+  vec3 sky = back; if(uHole > .5) back = vec3(0.);
 
   // ---- the word nearest this pixel ----
   int k = 0; float best = 1e5, next = 1e5;
@@ -435,7 +458,8 @@ void main(){
   vec3 bleed = pull*(.25+1.25*column)*mix(1., flick, mine) + hue*T.b*(.22+.22*gate)*mine*flick;
   float lit = mix(.4, 1., cov);
   water = 1. - (1.-clamp(water,0.,1.))*(1.-clamp(bleed*lit,0.,1.));
-  back = 1. - (1.-back)*(1.-clamp(hue*T.b*.42*mine,0.,1.));      // and on the mist when nothing is in front
+  vec3 glow = clamp(hue*T.b*.42*mine,0.,1.);
+  back = 1. - (1.-back)*(1.-glow);                                // and on the mist when nothing is in front
 
   // ---- put the sheet in front ----
   float torn = smoothstep(.6,.86, N(vec2(mix(x,p.x,opening)/(3.*128.)+.6, tau*(6./128.)-uFlow.y)).b);
@@ -446,6 +470,7 @@ void main(){
   float alpha = 1. - opening*(1. - thin - drop*.75);
   water += vec3(.16,.2,.27)*drop*opening;
   vec3 col = mix(back, water, clamp(alpha,0.,1.));
+  float see = uHole*(1.-clamp(alpha,0.,1.))*(1.-lum(glow));
 
   // the letters as you see them: broken up behind the water, or bare with nothing in front
   vec3 litCol = vec3(0.), mat = vec3(0.); float cover = 0.;
@@ -494,22 +519,24 @@ void main(){
     }
     mat = mix(mat, litCol*(.8+.35*lum(mat)), .4);                  // uncovered, the letters still burn: nothing dims them now
     // light from the dusk wraps the edges, and the plate's grain lies over them too
-    mat = mix(mat, back*1.7, (1.-smoothstep(.45,1.,T.g))*.2);
+    mat = mix(mat, sky*1.7, (1.-smoothstep(.45,1.,T.g))*.2);
     mat += (N(gl_FragCoord.xy/397.+uFlow.x*3.).g-.5)*.09;
     // ---- bare: nothing in front, crisp, full material ----
-    vec3 bare = col;
+    vec3 bare = col; float seeB = see, seeV = see;
     if(cov < .999){
       if(k==2){
         float rx = p.x+(en2.b-.5)*10.;
         float run = max(words(vec2(rx, p.y-size*.42)).g, words(vec2(rx, p.y-size*.8)).g*.7);
         float drip = smoothstep(.46,.8, N(vec2(rx/(2.6*128.), tau*(2.5/128.)-uFlow.z)).g);
-        bare = mix(bare, mix(vec3(.66,.2,.13), vec3(.66,.43,.14), u), smoothstep(0.,.3,run)*smoothstep(o.y+size*.1, o.y+size*.45, p.y)*drip*.5*(1.-smoothstep(.02,.12,T.g))*mine);
+        float ran = smoothstep(0.,.3,run)*smoothstep(o.y+size*.1, o.y+size*.45, p.y)*drip*.5*(1.-smoothstep(.02,.12,T.g))*mine;
+        bare = mix(bare, mix(vec3(.66,.2,.13), vec3(.66,.43,.14), u), ran); seeB *= 1.-ran;
       }
       float ring = max(smoothstep(.01,.16, T.g), smoothstep(.02,.15, T.b))*(1.-smoothstep(.75,1.,shape));
       float L_ = lum(bare), cap = k==2 ? .28 : .32;
-      if(L_ > cap) bare *= mix(1., (cap + (L_-cap)*.1)/L_, ring);
-      bare *= 1. - .34*smoothstep(.02,.45, T.b)*mine;
-      bare = mix(bare, clamp(mat*1.18+.07, 0., 1.), cover);
+      if(L_ > cap){ float dim = mix(1., (cap + (L_-cap)*.1)/L_, ring); bare *= dim; seeB *= dim; }
+      float under_ = 1. - .34*smoothstep(.02,.45, T.b)*mine;
+      bare *= under_; seeB *= under_;
+      bare = mix(bare, clamp(mat*1.18+.07, 0., 1.), cover); seeB *= 1.-cover;
     }
     // ---- veiled: a light standing behind moving water ----
     vec3 veiled = col;
@@ -540,12 +567,14 @@ void main(){
       float torn = N(vec2(p.x/(size*.07*128.)+.67, p.y/(size*.14*128.) - uTime*(300./(size*.14))/128.)).r;
       pass *= 1. - (k==1 ? .5 : k==2 ? .3 : .35)*smoothstep(.54,.7,torn);
       float shade = smoothstep(.02,.4, max(T.b*1.3, T.g));           // the light throws the water round it into shadow
-      veiled = mix(col*(1. - (k==1 ? .72 : .54)*shade), clamp(emit, 0., 1.), body*((k==1 ? .5 : k==2 ? .3 : .54) + (k==1 ? .5 : k==2 ? .7 : .46)*pass));
+      float lamp = body*((k==1 ? .5 : k==2 ? .3 : .54) + (k==1 ? .5 : k==2 ? .7 : .46)*pass);
+      veiled = mix(col*(1. - (k==1 ? .72 : .54)*shade), clamp(emit, 0., 1.), lamp); seeV *= (1. - (k==1 ? .72 : .54)*shade)*(1.-lamp);
       // warm glow in the water round it, and the pale water itself crossing in front
-      veiled = 1. - (1.-veiled)*(1. - clamp(hue*T.b*.2*mine, 0., 1.));
-      veiled = 1. - (1.-veiled)*(1. - vec3(.45,.6,.85)*smoothstep(.22,.52,lf)*(.6 - .28*uStack)*smoothstep(.02,.4,body));
+      vec3 warm = clamp(hue*T.b*.2*mine, 0., 1.), pale = vec3(.45,.6,.85)*smoothstep(.22,.52,lf)*(.6 - .28*uStack)*smoothstep(.02,.4,body);
+      veiled = 1. - (1.-veiled)*(1. - warm);
+      veiled = 1. - (1.-veiled)*(1. - pale); seeV *= (1.-lum(warm))*(1.-lum(pale));
     }
-    col = mix(bare, veiled, cov);
+    col = mix(bare, veiled, cov); see = mix(seeB, seeV, cov);
   }
 
   // strings and drops off the torn edge, spray where the water strikes
@@ -556,20 +585,23 @@ void main(){
     if(inw > -.3 && inw < 1.1){
       vec3 f = pk(uNear, vec2(fract(p.x/(rs*2.7) + rseed), fract((p.y - uTime*uSpeed*.95)/(rs*5.5) + rseed*.5)));
       f = max(f, .7*pk(uNear, vec2(fract(.37 - p.x/(rs*1.9)), fract((p.y - uTime*uSpeed*.8)/(rs*4.1)))));
-      col = 1. - (1.-col)*(1. - clamp(f*vec3(.8,.92,1.05)*1.25, 0., 1.)*rin*clear_*max(1.-smoothstep(-rs*.4, rs*.2, ry), .5*smoothstep(rs*.4, rs*1.1, ry))*smoothstep(-.3,0.,inw)*(1.-smoothstep(.3,1.1,inw)));
+      vec3 str = clamp(f*vec3(.8,.92,1.05)*1.25, 0., 1.)*rin*clear_*max(1.-smoothstep(-rs*.4, rs*.2, ry), .5*smoothstep(rs*.4, rs*1.1, ry))*smoothstep(-.3,0.,inw)*(1.-smoothstep(.3,1.1,inw));
+      col = 1. - (1.-col)*(1. - str); see *= 1.-lum(str);
     }
     if(splashH > -.25 && splashH < 1.){
       float jag = N(vec2(splashU*1.6+.2, uTime*3./128.)).g - .5, up = splashH + jag*.22;
       vec3 f = pk(uMist, vec2(fract(splashU*1.7), .66 - .66*max(up,0.)));                  // above the clip's solid foot
       float burst = smoothstep(.42,.7, N(vec2(splashU*.17, uTime*1.5/128.)).r)*.75 + smoothstep(.5,.72, N(vec2(splashU*.5+.6, uTime*4./128.)).a)*.4;
-      col = 1. - (1.-col)*(1. - clamp(f*vec3(.66,.8,1.), 0., 1.)*arch*clear_*mix(1.,.6,uStack)*(.1 + burst)*smoothstep(-.12,.16,up)*1.15);
+      vec3 spray = clamp(f*vec3(.66,.8,1.), 0., 1.)*arch*clear_*mix(1.,.6,uStack)*(.1 + burst)*smoothstep(-.12,.16,up)*1.15;
+      col = 1. - (1.-col)*(1. - spray); see *= clamp(1.-lum(spray), 0., 1.);
     }
   }
 
   // the near strands are in front of everything in the water, and catch the words' light and the torches'
   if(uVid > .5){
     vec3 lit_ = vec3(.86,.94,1.) + hue*T.b*1.6*mine;
-    col = 1. - (1.-col)*(1. - clamp(near3*lit_*.95*clear_, 0., 1.));
+    vec3 front = clamp(near3*lit_*.95*clear_, 0., 1.);
+    col = 1. - (1.-col)*(1. - front); see *= 1.-lum(front);
   }
   {
     float bright = smoothstep(.3,.75, lum(water) + lum(near3))*matte(onPlate(p))*(1.-opening);
@@ -596,7 +628,7 @@ void main(){
     lit += gold*exp(-dot((p-q1.xy)/(uSize.y*3.6),(p-q1.xy)/(uSize.y*3.6)))*.8;
     lit += red*exp(-dot((p-q2.xy)/(uSize.z*1.8),(p-q2.xy)/(uSize.z*1.8)))*.5;
     rock += lit*(rock*2.2 + sq(lum(rock))*3.);
-    col = mix(rock, col, m);
+    col = mix(rock, col, m); see *= m;
   }
   col += vec3(.11,.052,.012)*(g0*uFire.x+g1*uFire.y)*.7*smoothstep(.0,1.,m);      // and warms the nearest water (everywhere, or the matte's steps show)
   // the landing: mist boiling low along the floor, spray thrown on the boulders, wet rock shining at the edge
@@ -609,8 +641,9 @@ void main(){
     if(mt.y > 0. && mt.y < 1. && mt.x > -.08 && mt.x < 1.08){
       vec3 mist = max(pk(uMist, vec2(fract(mt.x), mt.y)), .7*pk(uMist, vec2(fract(.47 - mt.x*1.6), mt.y*1.15 - .12)));
       float side = smoothstep(-.08,.04,mt.x)*(1.-smoothstep(.96,1.08,mt.x));
-      col = 1. - (1.-col)*(1. - clamp(mist*vec3(.62,.74,.92), 0., 1.)*side*mix(.42, .85, m)*(1.-.92*opening)*clamp(1.+under*.7, .35, 1.7)
-            *(.3 + .6*still_ + .75*burst)*(.25+.75*smoothstep(.2,.56, N(vec2(p.x/(58.*128.)+.34, uTime/(3.*128.))).g))*smoothstep(0.,.35,mt.y)*(1.-smoothstep(.48,.86,mt.y)));
+      vec3 haze = clamp(mist*vec3(.62,.74,.92), 0., 1.)*side*mix(.42, .85, m)*(1.-.92*opening)*clamp(1.+under*.7, .35, 1.7)
+            *(.3 + .6*still_ + .75*burst)*(.25+.75*smoothstep(.2,.56, N(vec2(p.x/(58.*128.)+.34, uTime/(3.*128.))).g))*smoothstep(0.,.35,mt.y)*(1.-smoothstep(.48,.86,mt.y));
+      col = 1. - (1.-col)*(1. - haze); see *= clamp(1.-lum(haze), 0., 1.);
     }
     if(m < .9){
       float wet = max(matte(q - vec2(0., .022)), max(matte(q - vec2(.012, 0.)), matte(q + vec2(.012, 0.))))*(1.-m);
@@ -622,7 +655,8 @@ void main(){
   }
   // the plate's own edges, then the chamber above and the page below
   float end = (q.x+uExt)/(1.+2.*uExt), edge = smoothstep(0., .08, end)*(1.-smoothstep(.92, 1., end))*smoothstep(0., .03, p.x/W)*(1.-smoothstep(.97, 1., p.x/W));
-  col = mix(BG, col, edge*smoothstep(0., mix(.11,.035,uStack), v)*(1.-smoothstep(.87, .995, v)));
+  float inside = edge*smoothstep(0., mix(.11,.035,uStack), v)*(1.-smoothstep(.87, .995, v));
+  col = mix(BG, col, inside); see *= inside;
   // ---- the two torches: filmed flame added as light, a little halo, a few embers ----
   for(int i=0;i<2;i++){
     vec2 b = uTorch.xy; float I = uFire.x;
@@ -632,7 +666,8 @@ void main(){
     vec2 uv = vec2(d.x/(uFh*180./440.) + .5, d.y/uFh + .87);
     if(uVid > .5 && uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1.){
       vec3 f = pk(uFlame, vec2((uv.x+float(i))*.5, uv.y));
-      col = 1. - (1.-col)*(1.-max(f*.86 - .008, 0.));
+      vec3 fire = max(f*.86 - .008, 0.);
+      col = 1. - (1.-col)*(1.-fire); see *= clamp(1.-lum(fire), 0., 1.);
     }
     vec2 hd = vec2(d.x, d.y + uFh*.36)/(uFh*.5);
     col += vec3(.13,.055,.012)*exp(-dot(hd,hd))*I;
@@ -643,7 +678,7 @@ void main(){
     }
   }
   col += (N(gl_FragCoord.xy/512.+uFlow.x).a-.5)*(3./255.);
-  gl_FragColor = vec4(col, 1.);
+  gl_FragColor = vec4(col, 1. - clamp(see, 0., 1.));
 }
 `;
 
@@ -736,7 +771,7 @@ function bristles(k, w, h, px) {
 }
 
 function initGL() {
-  gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false });
+  gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
   if (!gl || gl.isContextLost()) { gl = null; return false; }
   const high = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0;
   prog = gl.createProgram();
@@ -749,7 +784,7 @@ function initGL() {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   U = {};
-  for (const n of ["uSh[0]", "uHt", "uRes", "uCss", "uPx", "uSpeed", "uCandle", "uShiver", "uTime", "uVid", "uScroll", "uHave", "uStack", "uBk", "uN", "uT", "uH", "uP", "uV", "uB", "uS", "uFar", "uNear", "uMist", "uFlame", "uTorch", "uFire", "uFh", "uMove", "uExt", "uO[0]", "uFlow", "uPlate", "uCrop", "uMouth", "uSize"]) U[n.replace("[0]", "")] = gl.getUniformLocation(prog, n);
+  for (const n of ["uSh[0]", "uHt", "uRes", "uCss", "uPx", "uSpeed", "uCandle", "uShiver", "uTime", "uVid", "uScroll", "uHave", "uStack", "uBk", "uN", "uT", "uH", "uP", "uV", "uB", "uS", "uFar", "uNear", "uMist", "uFlame", "uTorch", "uFire", "uFh", "uMove", "uExt", "uHole", "uO[0]", "uFlow", "uPlate", "uCrop", "uMouth", "uSize"]) U[n.replace("[0]", "")] = gl.getUniformLocation(prog, n);
   tex = {};
   ["n", "t", "h", "p", "f", "v", "b", "s"].forEach((k, i) => tex[k] = texture(i, k === "n" ? gl.REPEAT : gl.CLAMP_TO_EDGE, gl.LINEAR));
   shown = ""; live = false; fresh = true;
@@ -782,7 +817,7 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   gl.viewport(0, 0, cv.width, cv.height);
   paintWords();
-  plates(P.name); upload();
+  plates(P.name); upload(); behind();
   if (videoFor && videoFor !== P.name) footage();
   gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uCss, W, H); gl.uniform1f(U.uPx, W / cv.width);
   gl.uniform3f(U.uSize, L[0].s, L[1].s, L[2].s);
@@ -860,7 +895,7 @@ function settle() {                                       // the still frame: th
 
 let drawnAt = -1, uploads = 0;
 function draw() {
-  if (!gl || !L || gl.isContextLost()) return;
+  if (parked || !gl || !L || gl.isContextLost()) return;
   const calm = still(), time = calm ? 7.3 : t;
   if (calm) settle();
   const clip = !calm && video && videoFor === shown;
@@ -871,6 +906,7 @@ function draw() {
   gl.uniform1f(U.uVid, shown && shown === P.name ? 1 : 0);
   gl.uniform1f(U.uScroll, !calm && (refused || saving()) ? 1 : 0);
   gl.uniform1f(U.uTime, time % 1000);
+  gl.uniform1f(U.uHole, holed === P.name ? 1 : 0);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex.h);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, HN, 4, gl.RGBA, gl.UNSIGNED_BYTE, hist);
   for (let i = 0; i < 4; i++) flow[i] = (time * SPEEDS[i] / 128) % 1;
@@ -904,7 +940,7 @@ function frame(now) {
   draw();
   raf = requestAnimationFrame(frame);
 }
-const running = () => gl && seen && !document.hidden && !still();
+const running = () => !parked && gl && seen && !document.hidden && !still();
 function wake() { play(); if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } }
 
 function fallback(on) { box.classList.toggle("no-gl", on); if (on) { drop(); box.classList.remove("dark"); } }
@@ -947,7 +983,18 @@ if (poem && root.classList.contains("first")) poem.addEventListener("animationen
 }, { once: true });
 box.classList.add("dark");                                // the cave comes out of the dark when its picture is ready
 
-window.__falls = true;
+// what a room behind the water needs from here
+window.__falls = {
+  pause() { parked = true; cancelAnimationFrame(raf); raf = 0; rest(); },
+  resume() { parked = false; resize(); draw(); wake(); },
+  close() { opened = touched = -1; hover = focus = -1; sync(); },
+  opened: () => opened,
+  openness: k => readable() ? 1 : open[k],
+  plain: () => box.classList.contains("no-gl"),           // no water to walk through
+  // the parted water round a word, in the section's px: its middle, width, letter size, and how far down it stays open
+  gap: k => L ? { x: L[k].cx, y: L[k].cy, w: L[k].hw * 2, s: L[k].s, tail: uSh[k * 4 + 2] || H - L[k].cy } : null,
+  plate: () => P ? { name: P.name, x: P.x, w: P.w } : null,
+};
 if (window.__FALLS_TEST) {                                // only the test scripts set this, before the page's own scripts
   window.__fallsMedia = () => ({ plate: shown, video: video && videoFor, time: video && video.currentTime, paused: !video || video.paused, live, refused, uploads });
   window.__fallsTest = {
