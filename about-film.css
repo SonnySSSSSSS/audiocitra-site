@@ -4,8 +4,8 @@ html.film-on main>:not(.fp),html.film-on .to-film{display:none}
 html.film-on .fp{--bar:56px;--line:clamp(21px,calc(var(--w)*.035),54px);
   --room:calc(100svh - var(--nav-h) - var(--soon-h,0px));
   --w:min(100vw,calc((var(--room) - var(--bar) - 104px)*2.1818));
-  display:grid;grid-template-rows:1fr auto auto 1fr var(--bar);justify-items:center;height:var(--room);min-height:340px;padding:0;border:0;background:#000;color:#f4eedd;position:relative;overflow:hidden}
-.fp-pic{grid-row:2;position:relative;width:var(--w);aspect-ratio:1920/880}
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto 1fr var(--bar);justify-items:center;height:var(--room);min-height:340px;padding:0;border:0;background:#000;color:#f4eedd;position:relative;overflow:hidden}
+.fp-pic{grid-row:2;position:relative;width:min(100%,var(--w));aspect-ratio:1920/880}
 .fp video{display:block;width:100%;height:100%;opacity:.996;cursor:pointer;background:#000}
 .fp-words{grid-row:3;display:grid;width:min(100%,calc(var(--w) + 40px));margin:0;padding:clamp(12px,2.2svh,26px) 20px 0;box-sizing:border-box;min-height:calc(var(--line)*1.25 + 24px);
   font:400 var(--line)/1.2 "IM Fell Double Pica",Georgia,serif;text-align:center;text-wrap:balance}
@@ -22,7 +22,7 @@ html.film-on .fp{--bar:56px;--line:clamp(21px,calc(var(--w)*.035),54px);
 .fp-bar .to-text,.to-film,.fp-end :is(a,button){display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #d8b87899;border-radius:2px;background:#0c0b10d9;text-decoration:none;white-space:nowrap;cursor:pointer}
 .fp-bar .to-text:hover,.to-film:hover,.fp-end :is(a,button):hover{border-color:#d8b878;color:#d8b878}
 .fp :is(button,a,input):focus-visible,.to-film:focus-visible{outline:2px solid #d8b878;outline-offset:2px}
-.fp-start{display:none;position:absolute;inset:0;margin:auto;width:84px;height:84px;border:1px solid #d8b878;border-radius:50%;background:#0c0b10b3;cursor:pointer;place-items:center}
+.fp-start{display:none;position:absolute;inset:auto 0 5%;margin:auto;width:84px;height:84px;border:1px solid #d8b878;border-radius:50%;background:#0c0b10b3;cursor:pointer;place-items:center}
 .fp-start svg{width:30px;height:30px;margin-left:5px;fill:#d8b878}
 .fp.waiting .fp-start{display:grid}
 .fp-end{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:16px;align-items:center;align-content:center;justify-content:center}
@@ -32,6 +32,8 @@ html.film-on .fp{--bar:56px;--line:clamp(21px,calc(var(--w)*.035),54px);
 html:not(.js) .to-film{display:none}
 @media (max-width:600px){.fp-bar{gap:6px}.fp-bar .to-text{padding:0 12px}
   html.film-on .fp{--w:min(100vw,calc((var(--room) - var(--bar) - 84px)*2.1818))}.fp-words{min-height:calc(var(--line)*2.4 + 20px)}}
-@media (max-height:480px){html.film-on .fp{--bar:46px;--w:min(100vw,calc((var(--room) - var(--bar) - 46px)*2.1818));--line:clamp(18px,calc(var(--w)*.035),24px)}.fp-words{padding-top:8px;min-height:0}}
+@media (max-height:480px){html.film-on .fp{min-height:240px;--bar:46px;--w:min(100vw,calc((var(--room) - var(--bar) - 46px)*2.1818));--line:clamp(18px,calc(var(--w)*.035),24px)}.fp-words{padding-top:8px;min-height:0}}
 @media (prefers-reduced-motion:reduce){.fp-words span,.fp-words .on{transition:none}}
 .fp h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the film has its own grain and dark edges */
+html.film-on .page-film{display:none}
