@@ -37,10 +37,9 @@ body{--accent:var(--tula)}
 <div class="free-edition">
   <div>
     <h2>Free forever</h2>
-    <p>Gain staging, level matching, Mix Map, phase tools and eight FX slots. Your personal licence covers every computer you use. Please keep your licence file private.</p>
-    <div class="row"><a class="btn solid" href="https://support.audiocitra.com/download/tula">1 · Download Tulā</a>
-    <a class="btn" id="claim" href="https://support.audiocitra.com/claim/tula">2 · Get free licence</a></div>
-    <p>Enter your name and email, then save the licence or paste it into Tulā. <a href="install.html">Installation guide</a> · <a href="https://github.com/SonnySSSSSSS/audiocitra-releases/releases/download/acfree-build-174/Tula-174-Tester-Guide.txt">Beta guide and feedback questionnaire</a></p>
+    <p>Gain staging, level matching, Mix Map, phase tools and eight FX slots. No licence, no sign-up. Use it on every computer you have.</p>
+    <div class="row"><a class="btn solid" href="https://support.audiocitra.com/download/tula">Download Tulā</a></div>
+    <p><a href="install.html">Installation guide</a> · <a href="https://github.com/SonnySSSSSSS/audiocitra-releases/releases/download/acfree-build-174/Tula-174-Tester-Guide.txt">Beta guide and feedback questionnaire</a></p>
     <p id="notice" hidden></p>
   </div>
   <a href="tula.html"><img width="1260" height="822" src="img/skins/tula-studio.webp" alt="Explore Tulā in the Studio skin"></a>
@@ -53,15 +52,15 @@ body{--accent:var(--tula)}
 </section>
 <div class="faq">
     <h2>Why does the plug-in say trial?</h2>
-    <p>You can run Tulā for 14 days without a licence. Add your free licence to keep processing audio after that.</p>
+    <p>That's the Pro trial. Your first 14 days include the Pro preamps. After that, Tulā stays free: you keep every mixing tool and the Console preamp, and you don't need a licence. Still on build 174 or earlier? <a href="install.html#older">Update first</a>.</p>
     <h2>What do I need?</h2>
     <p>Windows 10 or 11, 64-bit, and a DAW that loads VST3 (Studio One, Ableton Live, Reaper, FL Studio, Cubase and others). Mac isn't supported yet.</p>
     <h2>How do I install it?</h2>
     <p>It's a folder you copy into your VST3 folder. <a href="install.html">Here's how</a>.</p>
     <h2>How many computers?</h2>
-    <p>All the computers you personally use. The licence is a file checked offline: no activation server, no dongle, no account.</p>
+    <p>All the computers you personally use. Tulā Free needs no licence. A Pro licence is a file checked offline: no activation server, no dongle, no account.</p>
 </div></main>
-<script src="site.js?v=blog1"></script>
+<script src="site.js?v=free1"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
@@ -71,7 +70,12 @@ body{--accent:var(--tula)}
     note.hidden = false;
     note.textContent = "This link was for another product. Only Tulā Free is available here.";
   } else if (/^[0-9a-f]{32}$/.test(ref || "")) {
-    document.getElementById("claim").href += "?ref=" + ref;
+    // the Licence page of build 174 and earlier sends people here for a free licence: those builds still need one
+    const note = document.getElementById("notice"), claim = document.createElement("a");
+    claim.href = "https://support.audiocitra.com/claim/tula?ref=" + ref;
+    claim.textContent = "Get a free licence for build 174 or earlier";
+    note.hidden = false;
+    note.append("The latest Tulā needs no licence, so updating is all you need. Can't update yet? ", claim, ".");
   }
 })();
 </script>
