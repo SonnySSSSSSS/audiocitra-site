@@ -14,7 +14,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>(d=>{d.classList.add("js");addEventListener("load",()=>{if((document.querySelector(".rooms")&&!document.querySelector(".rooms.js"))||(document.body.classList.contains("projector")&&!document.querySelector("dialog.proj")))d.classList.remove("js")})})(document.documentElement)</script><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap"></noscript>
-<link rel="stylesheet" href="site.css?v=film20">
+<link rel="stylesheet" href="site.css?v=film21">
 <link rel="stylesheet" href="voice.css">
 <style>
 .room-polaroid .polaroid-print{position:absolute;right:clamp(24px,6vw,96px);top:50%;margin:0;width:min(46%,560px);padding:14px 14px 52px;border-radius:2px;background:var(--paper);color:var(--ink);box-shadow:0 18px 36px -12px #000c,0 2px 6px #0006;transform:translateY(-50%) rotate(var(--pr,-2deg));z-index:1}
@@ -59,6 +59,43 @@
   #home .home-say p{font-size:14px;line-height:1.34}
   #home .room-hear{gap:8px 10px}
 }
+/* why this one: three short points under a room's buttons, each a way into its page */
+.room-points{list-style:none;margin:0;padding:0;display:grid;font-size:clamp(15px,1.18cqw,16px);line-height:1.3;color:#ddd9e4;text-shadow:0 1px 4px #000,0 0 14px #000}
+.room-points li{position:relative;padding-left:20px}
+.room-points li::before{content:"✦";content:"✦"/"";position:absolute;left:0;top:4px;font-size:12px;line-height:20.8px;color:var(--c)}
+.room-points li>:is(a,span){display:block;width:fit-content;padding:4.25px 0;color:inherit;text-decoration:none}
+.room-points b{font-weight:600;color:#fbfaff}
+.room-points a::after{content:"\A0→";content:"\A0→"/"";position:relative;left:0;color:#ddd9e47a}
+.room-points a:is(:hover,:focus-visible){text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:1px;text-underline-offset:4px}
+.room-points a:is(:hover,:focus-visible)::after{left:3px;color:var(--c)}
+.room-points a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+@media (max-width:700px){
+  .room{flex-direction:column;align-items:stretch}   /* without JS too: the words go under the picture, not off the side */
+  .room-points{font-size:14px}
+  .room-points li>:is(a,span){padding:9px 0}
+  .room-points li::before{top:9px;line-height:18.2px}
+}
+@media (min-width:701px) and (max-width:999px){.room-points{text-shadow:0 0 3px #000,0 1px 3px #000,0 0 8px #000,0 0 16px #000}}   /* here the points lie on the picture */
+@media (min-width:701px) and (max-width:999px){   /* so the shade Home, Laya and Samya already have there goes behind the other rooms' words as well */
+  .room:not(#home,#laya,#samya)>.story::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d 40%,#0000 66%);opacity:.86;transition:opacity .6s}
+  .room.opening:not(#home,#laya,#samya)>.story::after{opacity:0}
+}
+@media (min-width:701px){
+  /* the product rooms' words ride higher: one part of the spare height above them, three below (the picture does not move) */
+  :is(.rooms.js,html.js .rooms) .room:not(#home){flex-direction:column}
+  :is(.rooms.js,html.js .rooms) .room:not(#home)::before{content:"";flex:1 1 0}
+  :is(.rooms.js,html.js .rooms) .room:not(#home)>.room-copy{margin-block:0;flex:3 0 auto;align-content:start}
+}
+@media (min-width:701px) and (max-height:760px){
+  :is(.rooms.js,html.js .rooms) .room:not(#home)>.room-copy{gap:10px;padding-block:14px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .room-points a::after{transition:left .2s,color .2s}
+  .room.on:not(.opening) .room-points li{animation:point-in .5s ease-out .3s backwards}
+  .room.on:not(.opening) .room-points li:nth-child(2){animation-delay:.39s}
+  .room.on:not(.opening) .room-points li:nth-child(3){animation-delay:.48s}
+  @keyframes point-in{from{opacity:0;transform:translateY(6px)}}
+}
 </style>
 </head><body class="home">
 <main id="main">
@@ -86,15 +123,16 @@
   <div class="room-copy"><span class="room-kick">01 · Mix utility · Free early access</span>
   <h2>Tulā</h2>
   <p>I got tired of gain staging. Sure, that shit's important. But fucking 80 tracks of importance ain't fun! So.. one click. Things got a little out of hand. :D</p>
-  <div class="row"><a class="btn solid" href="buy.html?product=tula">Get it free</a><a class="btn" href="tula.html">Details</a></div></div>
+  <div class="row"><a class="btn solid" href="buy.html?product=tula">Get it free</a><a class="btn" href="tula.html">Details</a></div>
+  <ul class="room-points" aria-label="Why Tulā"><li><a href="tula.html#listen-all"><b>Gain stage an entire linked session</b> in one pass.</a></li><li><a href="tula.html#mix-map">See <b>which tracks are masking each other</b> and where.</a></li><li><a href="tula.html#fx-host"><b>Host up to eight effects</b> and blind-test your processing.</a></li></ul></div>
 </article>
 <article class="room" id="spanda" data-status="soon" data-story="3d/story/spanda" data-event="1" style="--c:var(--spanda)" aria-roledescription="slide" aria-label="Spanda">
   <img src="img/con-noir-hero.webp" srcset="img/w/con-noir-hero-640.webp 640w, img/w/con-noir-hero-1280.webp 1280w" sizes="(max-width:700px) 100vw, 62vw" alt="Spanda console module in the Noir skin" width="1280" height="720" loading="lazy">
   <div class="room-copy"><span class="room-kick">02 · Channel strip · Coming soon</span>
   <h2>Spanda</h2>
   <p>You ever go to the hardware store for ONE thing? Yeah. Seven modules. Four skins. I think I went in for a compressor.</p>
-  <dl class="room-spec"><div><dt>Modules</dt><dd>7</dd></div><div><dt>Skins</dt><dd>4</dd></div></dl>
   <div class="row"><a class="btn solid" href="spanda.html">See what&#39;s coming</a><a class="btn" href="workshop.html#beta-spanda" aria-label="Join the Spanda beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Spanda"><li><a href="spanda.html#parts"><b>Build your own compressor</b> from 45 circuit parts.</a></li><li><a href="spanda.html#walk-mixer"><b>Run tracks, buses and master</b> from one window.</a></li><li><a href="spanda.html#inside"><b>Take the signal path apart</b>, layer by layer.</a></li></ul>
   <div class="room-hear" data-clip="spanda-1"></div></div>
 </article>
 <article class="room" id="akasa" data-status="soon" data-story="3d/story/akasa" style="--c:var(--akasa)" aria-roledescription="slide" aria-label="Ākāśa">
@@ -103,6 +141,7 @@
   <h2>Ākāśa</h2>
   <p>Remember when digital reverbs were trying really hard to sound natural? Thank God they failed. Vintage converters optional.</p>
   <div class="row"><a class="btn solid" href="akasa.html">See what&#39;s coming</a><a class="btn" href="workshop.html#beta-akasa" aria-label="Join the Ākāśa beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Ākāśa"><li><a href="akasa.html#listen"><b>Eight coloured reverbs</b>, dark halls to springs.</a></li><li><a href="akasa.html#three-slots"><b>Chain three in a row</b>: Early, Mid and Late.</a></li><li><a href="akasa.html#vayu"><b>Freeze the tail</b> and it holds forever.</a></li></ul>
   <div class="room-hear" data-clip="akasa-1"></div></div>
 </article>
 <article class="room" id="galana" data-status="soon" data-story="3d/story/galana" style="--c:var(--galana)" aria-roledescription="slide" aria-label="Gālana">
@@ -110,8 +149,8 @@
   <div class="room-copy"><span class="room-kick">04 · Creative filter · Coming soon</span>
   <h2>Gālana</h2>
   <p>It's a filter. Well.. 22 filters. With chorus, delay, modulation, MIDI and a preamp. At some point I probably should've <button type="button" class="voice-trigger" data-egg="knob">stopped</button>.</p>
-  <dl class="room-spec"><div><dt>Filters</dt><dd>22</dd></div><div><dt>Orders</dt><dd>6</dd></div></dl>
   <div class="row"><a class="btn solid" href="galana.html">See what's coming</a><a class="btn" href="workshop.html#beta-galana" aria-label="Join the Gālana beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Gālana"><li><a href="galana.html#filter-types"><b>22 filters I designed myself</b>, weird ones included.</a></li><li><a href="galana.html#stage-orders"><b>Reorder filter, chorus and delay</b> any way you like.</a></li><li><a href="galana.html#hits-keys"><b>Let your drummer play it</b>: kick, snare and hat apart.</a></li></ul>
   <div class="room-hear" data-clip="galana-1"></div></div>
 </article>
 <article class="room" id="agni" data-status="soon" data-story="3d/story/agni" style="--c:var(--agni)" aria-roledescription="slide" aria-label="Agni">
@@ -119,8 +158,8 @@
   <div class="room-copy"><span class="room-kick">05 · Distortion · Coming soon</span>
   <h2>Agni</h2>
   <p>You know that little red light you're supposed to avoid? <button type="button" class="voice-trigger" data-egg="clip">We're going in.</button></p>
-  <dl class="room-spec"><div><dt>Engines</dt><dd>2</dd></div><div><dt>Pedals</dt><dd>8</dd></div></dl>
   <div class="row"><a class="btn solid" href="agni.html">See what's coming</a><a class="btn" href="workshop.html#beta-agni" aria-label="Join the Agni beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Agni"><li><a href="agni.html#listen"><b>Two distortion engines</b>, ten shapes, eight pedals.</a></li><li><a href="agni.html#routings"><b>Wreck the sustain</b>, leave the pick attack alone.</a></li><li><a href="agni.html#the-lab"><b>Draw your own distortion curve</b> by hand.</a></li></ul>
   <div class="room-hear" data-clip="agni-1"></div></div>
 </article>
 <article class="room" id="shunya" data-status="soon" data-story="3d/story/shunya" style="--c:var(--shunya-lt)" aria-roledescription="slide" aria-label="Shunya">
@@ -129,6 +168,7 @@
   <h2>Shunya</h2>
   <p>Six clean reverbs. No saturation. No drive. No vintage anything. Just getting "<button type="button" class="voice-trigger" data-egg="space" data-sample="audio/pigs-in-spaaace.mp3">lost... in spaaace.</button>"</p>
   <div class="row"><a class="btn solid" href="shunya.html">See what's coming</a><a class="btn" href="workshop.html#beta-shunya" aria-label="Join the Shunya beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Shunya"><li><a href="shunya.html#listen"><b>Reverb with no added grain</b>, unless you ask for it.</a></li><li><a href="shunya.html#three-slots"><b>Chain three spaces</b>, say a room into a hall.</a></li><li><a href="shunya.html#chatur"><b>A hall that ducks while you play</b> and blooms after.</a></li></ul>
   <div class="room-hear" data-clip="shunya-1"></div></div>
 </article>
 <article class="room" id="lahari" data-status="soon" data-story="3d/story/lahari" style="--c:var(--lahari)" aria-roledescription="slide" aria-label="Lahari">
@@ -137,6 +177,7 @@
   <h2>Lahari</h2>
   <p>Because sometimes one guitarist is quite enough. And sometimes you need seventeen slightly drunk ones. Chorus, ensemble, celeste, flanger and phaser.</p>
   <div class="row"><a class="btn solid" href="lahari.html">See what's coming</a><a class="btn" href="workshop.html#beta-lahari" aria-label="Join the Lahari beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Lahari"><li><a href="lahari.html#listen"><b>25 programs</b>, most fitted to classic chorus units.</a></li><li><a href="lahari.html#sync-loop"><b>Lock the wobble to tempo</b>, 8 bars down to 1/32.</a></li><li><a href="lahari.html#bhramara"><b>Crank the flanger</b> until it sounds like a plane.</a></li></ul>
   <div class="room-hear" data-clip="lahari-1"></div></div>
 </article>
 <article class="room" id="laya" data-status="development" data-story="3d/story/laya" style="--c:#88bff4" aria-roledescription="slide" aria-label="Laya">
@@ -145,7 +186,8 @@
   <h2>Laya</h2>
   <div class="seg versions" role="group" aria-label="Laya version" hidden><button type="button" data-v="tube" data-lead="2" aria-pressed="true">Tube</button><button type="button" data-v="solid" data-lead="4" aria-pressed="false" data-story="3d/story/laya-solid" data-still="img/laya-ivory-hero.webp" data-alt="Laya, Ivory skin: a cream rack unit with a gain reduction graph and meters, 3D render">Solid</button></div>
   <p>Seven solid-state compressors. Seven valve designs. Same drum break. Go listen. I'll shut up.</p>
-  <div class="row"><a class="btn solid" href="laya.html">See what's coming</a><a class="btn" href="workshop.html#beta-laya" aria-label="Join the Laya beta">Request beta access ↗</a></div></div>
+  <div class="row"><a class="btn solid" href="laya.html">See what's coming</a><a class="btn" href="workshop.html#beta-laya" aria-label="Join the Laya beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Laya"><li><a href="laya.html#listen"><b>Same drums, Solid or Tube</b>, level matched.</a></li><li><a href="laya.html#story-dry-half"><b>Blend the dry signal back in</b> without phase trouble.</a></li><li><a href="laya.html#colour-only"><b>Keep the colour</b>, skip the compression.</a></li></ul></div>
 </article>
 <article class="room" id="samya" data-status="development" data-story="3d/story/samya" style="--c:#80d8bc" aria-roledescription="slide" aria-label="Samya">
   <img src="img/samya-hero.webp" srcset="img/w/samya-hero-640.webp 640w, img/w/samya-hero-1280.webp 1280w" sizes="(max-width:700px) 100vw, 62vw" alt="Samya in the Nouveau skin: a green and brass cabinet with two needle meters and a glowing valve, 3D render" width="1920" height="1080" loading="lazy">
@@ -153,14 +195,16 @@
   <h2>Samya</h2>
   <div class="seg versions" role="group" aria-label="Samya version" hidden><button type="button" data-v="tone" data-lead="2" aria-pressed="true">Tone</button><button type="button" data-v="precision" data-lead="2" aria-pressed="false" data-story="3d/story/samya-precision" data-still="img/samya-cabinet-hero.webp" data-alt="Samya, Cabinet skin: a grey-green cabinet with two needle meters, 3D render">Precision</button></div>
   <p>Sometimes you need a quarter of a dB. Sometimes you need to grab the bass knob and turn that fucker all the way up! 11 you say? I say <button type="button" class="voice-trigger" data-egg="eleven">111!!!</button></p>
-  <div class="row"><a class="btn solid" href="samya.html">See what's coming</a><a class="btn" href="workshop.html#beta-samya" aria-label="Join the Samya beta">Request beta access ↗</a></div></div>
+  <div class="row"><a class="btn solid" href="samya.html">See what's coming</a><a class="btn" href="workshop.html#beta-samya" aria-label="Join the Samya beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Samya"><li><a href="samya.html#listen"><b>Fourteen EQs</b>, broad strokes to 0.25 dB steps.</a></li><li><a href="samya.html#sides"><b>EQ the middle and the sides</b> separately.</a></li><li><a href="samya.html#measurements"><b>Boost and cut the same lows.</b> They don't cancel.</a></li></ul></div>
 </article>
 <article class="room" id="usma" data-status="development" data-story="3d/story/usma" data-event="1" style="--c:#e7ab7b" aria-roledescription="slide" aria-label="Usma">
   <img src="img/usma-hero.webp" srcset="img/w/usma-hero-640.webp 640w, img/w/usma-hero-1280.webp 1280w" sizes="(max-width:700px) 100vw, 62vw" alt="Usma in the Bold skin: an aluminium preamp between walnut sides with two VU meters, 3D render" width="1920" height="1080" loading="lazy">
   <div class="room-copy"><span class="room-kick">10 · Preamp · In development</span>
   <h2>Usma</h2>
   <p>Who the hell needs <button type="button" class="voice-trigger" data-egg="preamps">25 preamps</button>? Apparently I do. Link a whole kit and vary individual channels.</p>
-  <div class="row"><a class="btn solid" href="usma.html">See what's coming</a><a class="btn" href="workshop.html#beta-usma" aria-label="Join the Usma beta">Request beta access ↗</a></div></div>
+  <div class="row"><a class="btn solid" href="usma.html">See what's coming</a><a class="btn" href="workshop.html#beta-usma" aria-label="Join the Usma beta">Request beta access ↗</a></div>
+  <ul class="room-points" aria-label="Why Usma"><li><a href="usma.html#linked-moves"><b>Turn one knob</b>, move the whole drum kit.</a></li><li><a href="usma.html#group-kit"><b>Set every mic's level</b> from three seconds of drums.</a></li><li><a href="usma.html#clean-low"><b>Drive the kick</b>, keep its low end clean.</a></li></ul></div>
 </article>
 </div>
 <button class="room-peek" type="button" tabindex="-1" aria-hidden="true" hidden><img alt="" src="img/tula-citra.webp" width="1280" height="720"><span></span></button>
