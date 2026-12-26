@@ -767,7 +767,7 @@
       },
     });
     tube.key = "laya:tube"; solid.key = "laya:solid";                    // each scene keeps its own time
-    return { version: src => /laya-solid\//.test(src) ? solid : tube };
+    return { version: src => /laya-outsiders\//.test(src) ? null : /laya-solid\//.test(src) ? solid : tube };   // Outsiders has no light
   })();
 
   // ---- Usma: somebody waits under an umbrella, in the rain below the lantern ------------------------------------------
@@ -2616,7 +2616,7 @@
   function dartEnd() { const d = dart; dart = null; if (!d) return; cancelAnimationFrame(d.raf); d.c.remove(); d.c.width = d.c.height = 0; }
   function dartOff() { return !seenRooms.size || lean() || document.hidden || root.classList.contains("still"); }
   function dartGo(from, to) {
-    dartEnd(); if (dartOff()) return;
+    dartEnd(); if (dartOff() || [from, to].some(r => ROOMS[r.id] && !partOf(r))) return;       // none over a scene without a light, coming or going
     const all = [...box.querySelectorAll(".room")], i = all.indexOf(from), j = all.indexOf(to), n = all.length; if (i < 0 || j < 0 || i === j) return;
     const way = (j - i + n) % n === 1 ? 1 : (i - j + n) % n === 1 ? -1 : j > i ? 1 : -1;
     const copy = to.querySelector(".room-copy"), story = to.querySelector(":scope>.story");
@@ -2671,6 +2671,7 @@
   const allSeen = () => [...box.querySelectorAll(".room")].every(room => {
     if (!ROOMS[room.id] || seenRooms.has(room.id)) return true;
     const part = partOf(room), got = part && geometry(room, part);
+    if (!part) return true;                                                                  // a scene with no light of its own
     return got ? !part.place(got.G, got.P) : false;
   });
   let arrived = true;                                                                        // Home has not been at rest since it was last left
@@ -2723,7 +2724,8 @@
   // A room with two scenes: the one on show.
   function partOf(room) {
     const part = ROOMS[room.id];
-    return part?.version ? part.version(room.querySelector(":scope>.story>img")?.getAttribute("src") || "") : part;
+    // before the room is built, the pressed button names the scene to come
+    return part?.version ? part.version(room.querySelector(":scope>.story>img")?.getAttribute("src") || (room.querySelector('.versions [aria-pressed="true"]')?.dataset.story || "") + "/") : part;
   }
   const keyOf = room => partOf(room)?.key || room.id;
   function prepare(room, part = partOf(room)) {
@@ -2771,11 +2773,11 @@
     look = look.map((v, i) => lerp(v, want[i], k)); shyness = shyness.map((v, i) => lerp(v, -[dx, dy][i] * shy, k));
     for (const u of a.used) { u.g.setTransform(1, 0, 0, 1, 0, 0); u.g.globalAlpha = 1; u.g.globalCompositeOperation = "source-over"; u.g.clearRect(0, 0, u.c.width, u.c.height); u.g.setTransform(a.dpr, 0, 0, a.dpr, -u.l * a.dpr, -u.t * a.dpr); }
     a.part.draw({ ctx: a.ctx, at, t: a.t, peek: a.kind === "peek", v: a.v, look, shy: shyness, still: a.still, end: a.dur, dpr: a.dpr });
-    // never over the unit, the words or the button
+    // never over the unit (or what else the part names), the words or the button
     const copy = a.room.querySelector(".room-copy"), b = a.room.querySelector(":scope>.story-replay");
     for (const u of a.used) {
       const g = u.g; g.globalAlpha = 1; g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000";
-      g.beginPath(); a.poly.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill();
+      for (const poly of [a.poly, ...a.at.also || []]) { g.beginPath(); poly.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); }
       if (copy && !narrow.matches) g.fillRect(copy.offsetLeft, copy.offsetTop, copy.offsetWidth, copy.offsetHeight);
       if (b && !b.hidden && b.offsetWidth) g.fillRect(b.offsetLeft - 2, b.offsetTop - 2, b.offsetWidth + 4, b.offsetHeight + 4);
       g.globalCompositeOperation = "source-over";
@@ -2820,7 +2822,8 @@
     }, { passive: true });
     room.addEventListener("pointerleave", () => { pointer.x = pointer.y = -1e5; });
   }
-  const check = () => { if (now && !free(now.room)) stop(true); };
+  // also when the scene under it was swapped for another version's
+  const check = () => { if (now && (!free(now.room) || (ROOMS[now.room.id].version && partOf(now.room) !== now.part))) stop(true); };
   let shown = null;
   function changed() {
     check(); const room = onRoom();
@@ -2829,7 +2832,7 @@
     if (room?.id === "home") arrived = true; else held = 0;                                 // left: it counts as seen
     shown = room; calm = 0; pointer.x = pointer.y = -1e5; arm();
   }
-  new MutationObserver(changed).observe(box, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(changed).observe(box, { subtree: true, attributes: true, attributeFilter: ["class", "src"] });
   new MutationObserver(() => { check(); if (root.classList.contains("still")) { pairDrop(); dartEnd(); } arm(); }).observe(root, { attributes: true, attributeFilter: ["class"] });
   new ResizeObserver(() => { if (now) stop(true); pairDrop(); dartEnd(); }).observe(box);
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(false); pairDrop(); dartEnd(); clearTimeout(idle); idle = 0; } else arm(); });
