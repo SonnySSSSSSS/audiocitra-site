@@ -44,7 +44,7 @@
   menu.id = "collection";
   menu.setAttribute("aria-label", "Site menu");
   menu.innerHTML = `<button type="button" autofocus>Close ✕</button>
-    <a href="index.html">Home</a><a href="buy.html">Download &amp; free licence</a>
+    <a href="index.html">Home</a><a href="buy.html">Download Tulā</a>
     <a href="workshop.html">Workshop · Join a beta</a>
     <p>Plug-ins</p>
     <ul class="menu-plugins">${plugs.map(p => `<li style="--nc:${p[2]}"><a class="unit" href="${p[0]}"><b>${p[1]}</b><small>${kick(p[3])}</small></a>${subs(p, {"buy.html#pro": "Tulā Pro · $10 · Coming soon"})}</li>`).join("")}</ul>
@@ -148,7 +148,7 @@
     ["shunya.html", ".hero", "fun-shunya", "Clean by default. Your sound, just somewhere bigger."],
     ["lahari.html", ".hero", "fun-lahari", "Lahari means wave. Chorus, flanger, phaser.. surf's up."],
     ["spanda.html", ".hero", "welcome", "Welcome to Spanda! Seven modules in one strip.. scroll down and take it apart."],
-    ["buy.html", ".hero", "thumbs", "One licence covers all your own computers. No account, no dongle, no activation server."],
+    ["buy.html", ".hero", "thumbs", "Tulā is free on all your own computers. No licence, no account, no dongle."],
     ["buy.html", ".faq", "think", "Stuck on something? Use the Contact page, it comes straight to me."],
     ["*", "#measurements .head", "measure", "This is me most nights.. squinting at curves until they look right."],
     ["*", "#listen .head", "listen", "Grab some headphones. This is the part I actually care about."],
