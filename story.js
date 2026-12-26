@@ -10,7 +10,10 @@
 // finished changeover film beside the second scene (to.* there, back.* home again) over the running loop, which ends on the other loop's
 // first frame. Until the clouds or leaves cover the picture it is painted through its coverage (*-matte.webp: one frame's alpha per
 // cell, four to a row), so the old loop shows wherever they have not arrived: nothing is ever cross-faded. The opening belongs to the
-// first scene. #<data-v> links to a version; the choice is kept in localStorage. data-lead: film frames to start past.
+// first scene. #<data-v> links to a version; the choice is kept in localStorage. data-lead: film frames to start past (to / back only).
+// data-pairs="1" on a version button: its folder holds its own changeover films, from-<id> and to-<id>, one pair for every other version.
+// data-open="1": that version has an opening of its own (open.* in its folder). data-tag: the cache tag of a folder's files.
+// With more than two versions nothing is fetched ahead until a button gets the pointer, the focus or a touch.
 (() => {
   const rooms = [...document.querySelectorAll(".room[data-story]")]; if (!rooms.length) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,13 +25,13 @@
     const dir = room.dataset.story, key = "story:" + dir; let box, loop, open, skip, replay, size, timer, state = "idle";
     // The versions: `want` is the one chosen (the buttons show it at once), `shown` the one on the stage.
     const sw = room.querySelector(".versions"), still0 = room.querySelector(":scope>img"), store = "version:" + room.id;
-    const vers = sw ? [...sw.querySelectorAll("button[data-v]")].map((b, i) => ({ b, id: b.dataset.v, dir: b.dataset.story || dir, tag: b.dataset.story ? "a2" : "s5", alt: b.dataset.alt || still0.alt, still: b.dataset.still, lead: (+b.dataset.lead || 0) / 24 })) : [{ dir, tag: "s5" }];
+    const vers = sw ? [...sw.querySelectorAll("button[data-v]")].map((b, i) => ({ b, id: b.dataset.v, dir: b.dataset.story || dir, tag: b.dataset.tag || (b.dataset.story ? "a2" : room.dataset.tag || "s5"), pairs: b.dataset.pairs === "1", open: !i || b.dataset.open === "1", alt: b.dataset.alt || still0.alt, still: b.dataset.still, lead: (+b.dataset.lead || 0) / 24 })) : [{ dir, tag: room.dataset.tag || "s5", open: true }];
     const linked = () => vers.findIndex(v => v.id && "#" + v.id === location.hash);
     const kept = () => { try { return localStorage.getItem(store); } catch { return null; } };
     let want = Math.max(0, linked() >= 0 ? linked() : vers.findIndex(v => v.id && v.id === kept())), shown = want, change, spare, early;
-    const film = (name, o, n = shown) => {
+    const film = (name, o, { dir, tag } = vers[shown]) => {
       const v = make("video", { muted: true, playsInline: true, preload: "auto", disablePictureInPicture: true, ...o }); v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
-      for (const [ext, type] of [["webm", 'video/webm; codecs="av01.0.08M.10"'], ["mp4", "video/mp4"]]) v.append(make("source", { src: `${vers[n].dir}/${name}${size}.${ext}?v=${vers[n].tag}`, type }));
+      for (const [ext, type] of [["webm", 'video/webm; codecs="av01.0.08M.10"'], ["mp4", "video/mp4"]]) v.append(make("source", { src: `${dir}/${name}${size}.${ext}?v=${tag}`, type }));
       return v;
     };
     const on = () => room.classList.contains("on") && !document.hidden;
@@ -87,19 +90,20 @@
       if (lean()) { state = "still"; return; }
       replay = make("button", { type: "button", className: "story-replay", textContent: "↻ Replay intro", hidden: true });
       replay.setAttribute("aria-label", "Replay intro, " + room.getAttribute("aria-label")); room.append(replay);
-      replay.addEventListener("click", () => { if (state === "loop" && !lean() && !shown && !change) { start(true); tick(); } });
+      replay.addEventListener("click", () => { if (state === "loop" && !lean() && vers[shown].open && !change) { start(true); tick(); } });
       loop = loopFor(shown); box.append(loop);
       if (room.dataset.event) { loop.addEventListener("timeupdate", watch); loop.addEventListener("ended", takeOver); }
-      if (shown || seen(key)) state = "loop"; else start(false);        // the opening belongs to the first version
+      if (!vers[shown].open || seen(seenKey())) state = "loop"; else start(false);   // a version with an opening plays it once a visit
     }
+    function seenKey() { return "story:" + vers[shown].dir; }
     function poster0(n) { return `${vers[n].dir}/poster${size}.webp?v=${vers[n].tag}`; }
     function loopFor(n) {
-      const v = film("loop", { loop: true }, n);
-      v.addEventListener("playing", () => { if (v !== loop) return; v.classList.add("show"); tools(); if (sw) { clearTimeout(early); early = setTimeout(prefetch, 800); } });   // only once playback is known to work
+      const v = film("loop", { loop: true }, vers[n]);
+      v.addEventListener("playing", () => { if (v !== loop) return; v.classList.add("show"); tools(); if (vers.length === 2) { clearTimeout(early); early = setTimeout(prefetch, 800); } });   // only once playback is known to work
       return v;
     }
-    // Replay belongs to the first version, and only once its loop is known to play.
-    function tools() { if (replay) replay.hidden = !(state === "loop" && !shown && !want && !change && loop.classList.contains("show")); }
+    // Replay belongs to the versions with an opening, and only once their loop is known to play.
+    function tools() { if (replay) replay.hidden = !(state === "loop" && vers[shown].open && want === shown && !change && loop.classList.contains("show")); }
     // One run of the opening. Everything it sets up is tied to its own video `v`, so a late event from an earlier run changes nothing.
     function start(again) {
       const hadFocus = document.activeElement === replay, v = film("open", { className: "book" });
@@ -108,7 +112,7 @@
       skip = make("button", { type: "button", className: "story-skip", textContent: "Skip intro" }); room.append(skip);
       if (hadFocus) skip.focus({ preventScroll: true });
       const done = () => { if (open === v) settle(again); };
-      v.addEventListener("playing", () => { v.classList.add("show"); mark(key); }, { once: true });
+      const visit = seenKey(); v.addEventListener("playing", () => { v.classList.add("show"); mark(visit); }, { once: true });
       v.addEventListener("timeupdate", () => { if (open === v && v.currentTime > 1) box.classList.remove("shut"); });
       v.addEventListener("ended", done); v.lastChild.addEventListener("error", done); skip.addEventListener("click", done);
       timer = setTimeout(() => { if (on() && !v.classList.contains("show")) done(); }, 6000);   // a slow line goes straight to the scene
@@ -117,7 +121,7 @@
       if (state !== "open") return; state = "loop"; clearTimeout(timer); box.classList.remove("shut");
       const v = open, hadFocus = document.activeElement === skip; open = null; v.pause();
       const gone = () => drop(v);
-      skip.remove(); room.classList.remove("opening"); replay.hidden = !(again && !shown && !want && loop.classList.contains("show"));
+      skip.remove(); room.classList.remove("opening"); replay.hidden = !(again && vers[shown].open && want === shown && loop.classList.contains("show"));
       if (hadFocus) (replay.hidden ? room.querySelector(".room-copy a") : replay)?.focus({ preventScroll: true });
       if (on()) play(loop).then(gone, gone); else gone();
     }
@@ -144,14 +148,21 @@
       if (state === "open") settle();
       go();
     }
-    // The other version's two films, fetched ahead: once this loop runs, or when the switch gets the pointer or the focus.
-    function fetchChange(n) {
-      const name = n ? "to" : "back";
-      return { n, turn: film(name, { className: "turn" }, 1), next: loopFor(n), matte: make("img", { src: `${vers[1].dir}/${name}-matte${size}.webp?v=${vers[1].tag}` }) };
+    // The changeover from version a to version b: whose folder holds it, what it is called, and how far in it starts.
+    function turnOf(a, b) {
+      if (vers[b].pairs) return { at: vers[b], name: "from-" + vers[a].id, lead: 0 };
+      if (vers[a].pairs) return { at: vers[a], name: "to-" + vers[b].id, lead: 0 };
+      return { at: vers[b].dir !== dir ? vers[b] : vers[a], name: vers[b].dir !== dir ? "to" : "back", lead: vers[b].lead };
     }
-    function prefetch() {
-      const n = 1 - shown;
-      if (!sw || !box || change || state !== "loop" || !on() || lean() || spare?.n === n) return;
+    // One changeover's three files: the film, its coverage and the loop it ends on.
+    function fetchChange(n) {
+      const { at, name, lead } = turnOf(shown, n);
+      return { from: shown, n, lead, turn: film(name, { className: "turn" }, at), next: loopFor(n), matte: make("img", { src: `${at.dir}/${name}-matte${size}.webp?v=${at.tag}` }) };
+    }
+    // Fetched ahead: with two versions, the other one, once this loop runs or the switch is reached; with more, only the one reached.
+    function prefetch(n) {
+      if (vers.length === 2) n = 1 - shown;
+      if (!sw || n === undefined || n === shown || !box || change || state !== "loop" || !on() || lean() || (spare?.from === shown && spare.n === n)) return;
       unspare(); spare = fetchChange(n);
       box.append(spare.next, spare.turn);
       for (const v of [spare.turn, spare.next]) v.play().then(() => { if (change?.turn !== v && change?.next !== v && loop !== v) { v.pause(); v.currentTime = 0; } }, () => {});
@@ -164,8 +175,8 @@
       if (want === shown) { if (state === "loop" && on() && !lean()) play(loop); return; }
       if (state !== "loop" || !on() || lean() || !loop.classList.contains("show")) return jump();
       const n = want;
-      if (spare?.n !== n) { unspare(); spare = fetchChange(n); box.append(spare.next, spare.turn); }
-      const c = change = { ...spare, at: 0, stuck: 0 }, v = c.turn, lead = vers[n].lead; spare = null; tools(); box.classList.add("turning");
+      if (spare?.from !== shown || spare.n !== n) { unspare(); spare = fetchChange(n); box.append(spare.next, spare.turn); }
+      const c = change = { ...spare, at: 0, stuck: 0 }, v = c.turn, lead = c.lead; spare = null; tools(); box.classList.add("turning");
       const fail = () => { if (change === c) jump(); };
       v.addEventListener("error", fail); v.lastChild.addEventListener("error", fail); c.matte.addEventListener("error", fail);
       v.addEventListener("ended", () => land(c));
@@ -181,7 +192,8 @@
       // a film that never starts, or stops on the way, gives up its turn to the still
       c.watch = setInterval(() => {
         c.stuck = v.currentTime === c.at ? c.stuck + 1 : 0; c.at = v.currentTime;
-        if (change === c && !c.landing && c.stuck >= (c.began ? 3 : 4)) fail();
+        // one still loading gets about 6 s (the old loop runs meanwhile); one that stops with its data in hand, about 1 s
+        if (change === c && !c.landing && c.stuck >= (c.began && v.readyState > 2 ? 3 : 15)) fail();
       }, 400);
     }
     // Film only where its coverage is, redrawn each screen frame; once the coverage is complete the film itself takes over.
@@ -230,8 +242,11 @@
     }
     if (sw) {
       face(); sw.hidden = false;
-      vers.forEach((v, i) => v.b.addEventListener("click", () => choose(i)));
-      for (const t of ["pointerenter", "focusin"]) sw.addEventListener(t, prefetch);
+      vers.forEach((v, i) => {
+        v.b.addEventListener("click", () => choose(i));
+        for (const t of ["pointerenter", "focus", "touchstart"]) v.b.addEventListener(t, () => prefetch(i), { passive: true });
+      });
+      if (vers.length === 2) for (const t of ["pointerenter", "focusin"]) sw.addEventListener(t, () => prefetch());
       addEventListener("hashchange", () => choose(linked()));
     }
     new MutationObserver(tick).observe(room, { attributes: true, attributeFilter: ["class"] }); document.addEventListener("visibilitychange", tick);
