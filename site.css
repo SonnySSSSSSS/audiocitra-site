@@ -697,6 +697,11 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
   #samya:not(.opening)>.story::after,#laya:not(.opening)>.story::after,#home>.story::after{opacity:.86}
   #samya:not(.opening)>.story.turning::after,#laya:not(.opening)>.story.turning::after{opacity:1}}
 @media (min-width:1000px){#laya>.story::after{content:none}}   /* wide screens: Laya's clouds are dark enough beside its words */
+/* Agni: the big wave runs far to the left; up to a wide screen the picture stands further right and the words keep a dark ground */
+@media (min-width:701px) and (max-width:1800px){#agni>.story>:is(img,video,canvas){width:min(100%,185cqh)}
+  #agni>.story::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000e 33%,#0000 49%);transition:opacity .9s}
+  #agni.opening>.story::after{opacity:0}}
+@media (min-width:701px) and (max-width:999px){#agni>.story::after{background:linear-gradient(90deg,#000e 46%,#0000 66%)}}
 @media (max-width:700px){.versions button{min-height:44px}}
 .story-skip{position:absolute;right:max(16px,calc((100cqw - 1200px) / 2 + 16px));top:20px;z-index:3;min-height:44px;padding:0 18px;font:600 14px/1 var(--body);color:var(--fg);background:#010506b8;border:1px solid #ffffff5c;border-radius:999px;cursor:pointer}
 .story-skip:hover{border-color:var(--c)}
