@@ -166,7 +166,8 @@
     at.append(say);
   });
 
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const isStill = () => reducedMotion.matches || document.documentElement.classList.contains("still");
   const pad2 = i => String(i + 1).padStart(2, "0");
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // escape everything, then allow only <em> and </em> back in
@@ -297,7 +298,7 @@
           start(cur); show(true);
         } else { cur.pause(); show(false); }
       });
-      [dry, wet].forEach(a => { a.addEventListener("ended", () => show(false)); a.addEventListener("error", () => { if (a === cur) show(false); }); });
+      [dry, wet].forEach(a => { a.addEventListener("pause", () => { if (a === cur && a.paused) show(false); }); a.addEventListener("ended", () => show(false)); a.addEventListener("error", () => { if (a === cur) show(false); }); });
       card.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
         const next = b.dataset.k === "wet" ? wet : dry; if (next === cur) return;
         card.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -306,13 +307,15 @@
         cur = next; if (playing) start(next);
       }));
     });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopAll(); });
+    addEventListener("pagehide", () => stopAll());
   });
 
   // Letters flicker through random glyphs, then settle left to right. The real text stays in a
   // visually hidden span for assistive tech; only the aria-hidden copy animates.
   const scramble = (node, text) => {
     clearInterval(node._t);
-    if (reduce) { node.textContent = text; return; }
+    if (isStill()) { node.textContent = text; return; }
     node.innerHTML = `<span class="sr"></span><span class="scr" aria-hidden="true"></span>`;
     const real = node.firstChild, vis = node.lastChild;
     real.textContent = text; vis.textContent = text;
@@ -409,7 +412,6 @@
     const stage = el.querySelector(".td-stage"), stack = el.querySelector(".td-stack"), layers = [...el.querySelectorAll(".td-layer")];
     const ol = el.querySelector(".td-list"), btns = [...ol.querySelectorAll("button")], detail = el.querySelector(".td-detail");
     // Under reduced motion the layers sit exploded from the start and only the active layer steps.
-    const EXPLODE = reduce ? 0 : 0.16;
     let active = -2, near = false, queued = false, lastE = "", lastGap = -1, unsettle = 0;
 
     const show = i => {
@@ -439,13 +441,16 @@
       if (gap !== lastGap) { lastGap = gap; stack.style.setProperty("--gap", gap + "px"); }
     };
     const frame = () => {
+      const stillNow = isStill(), ex = stillNow ? 0 : 0.16;
       const r = el.getBoundingClientRect(), span = r.height - innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-      if (!reduce) {
-        const e = Math.min(1, p / EXPLODE), ease = (1 - (1 - e) ** 3).toFixed(3);
+      if (stillNow) {
+        if (lastE !== "1") { lastE = "1"; stack.style.setProperty("--e", "1"); }
+      } else {
+        const e = Math.min(1, p / ex), ease = (1 - (1 - e) ** 3).toFixed(3);
         if (ease !== lastE) { lastE = ease; stack.style.setProperty("--e", ease); }
       }
-      show(p < EXPLODE ? -1 : Math.min(n - 1, Math.floor((p - EXPLODE) / (1 - EXPLODE) * n)));
+      show(p < ex ? -1 : Math.min(n - 1, Math.floor((p - ex) / (1 - ex) * n)));
     };
     const tick = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
     // On a projector page the teardown sits on the screen, not in the scroll: it opens exploded and the list steps it.
@@ -466,8 +471,9 @@
     addEventListener("resize", () => { measure(); tick(); });
     measure(); frame();
     btns.forEach((b, i) => b.addEventListener("click", () => {
+      const stillNow = isStill(), ex = stillNow ? 0 : 0.16;
       const span = el.offsetHeight - innerHeight, top = el.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: top + (EXPLODE + (i + 0.5) / n * (1 - EXPLODE)) * span, behavior: reduce ? "auto" : "smooth" });
+      scrollTo({ top: top + (ex + (i + 0.5) / n * (1 - ex)) * span, behavior: stillNow ? "auto" : "smooth" });
     }));
   });
 

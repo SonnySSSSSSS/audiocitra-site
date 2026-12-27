@@ -69,6 +69,8 @@
     pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>' };
   const players = [];
   function stopSound() { players.forEach(p => p.stop()); }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopSound(); });
+  addEventListener("pagehide", stopSound);
   const hears = [...box.querySelectorAll(".room-hear[data-clip]")];
   if (hears.length) fetch("audio/clips.json?v=data7").then(r => r.ok ? r.json() : []).then(all => hears.forEach(el => {
     const c = all.find(x => x.id === el.dataset.clip); if (!c) { el.remove(); return; }

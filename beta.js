@@ -63,5 +63,12 @@
   }
   const reveal = () => forms.get(location.hash.slice(1))?.();
   addEventListener("hashchange", reveal);
+  addEventListener("load", () => {
+    const id = location.hash.slice(1);
+    const form = forms.has(id) && document.getElementById(id);
+    if (form && !form.hidden && document.activeElement === document.body) {
+      form.elements.email.focus({ preventScroll: true });
+    }
+  }, { once: true });
   reveal();
 })();

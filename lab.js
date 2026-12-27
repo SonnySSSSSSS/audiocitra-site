@@ -228,7 +228,7 @@
     }, LEAVE_CLOSE_MS);
   };
 
-  const openPopover = (trigger, { sound = false } = {}) => {
+  const openPopover = (trigger, { sound = false, keyboard = false } = {}) => {
     const id = trigger.dataset.lab;
     if (!id) return;
     const toy = toys[id];
@@ -264,7 +264,22 @@
     const ac = new AbortController();
     const { signal } = ac;
 
-    active = { id, trigger, pop, host, ac, cleanup: null, parent };
+    active = {
+      id,
+      trigger,
+      pop,
+      host,
+      ac,
+      cleanup: null,
+      parent,
+      ignoreFocusScroll: Boolean(keyboard),
+    };
+    if (keyboard) {
+      const guard = active;
+      requestAnimationFrame(() => {
+        if (active === guard) guard.ignoreFocusScroll = false;
+      });
+    }
     trigger.setAttribute("aria-expanded", "true");
 
     closeBtn.addEventListener("click", (e) => {
@@ -398,7 +413,7 @@
     if (lastPointerDownType === "mouse" || lastPointerDownType === "touch") return;
     clearCloseTimer();
     if (active && active.trigger === btn) return;
-    openPopover(btn, { sound: false });
+    openPopover(btn, { sound: false, keyboard: true });
   });
 
   document.addEventListener("focusout", (e) => {
@@ -418,7 +433,7 @@
       triggerPyoing();
       return;
     }
-    openPopover(btn, { sound: true });
+    openPopover(btn, { sound: true, keyboard: e.detail === 0 });
   });
 
   const getFocusable = (root) =>
@@ -431,6 +446,7 @@
   // Escape closes lab popover without closing enclosing projector dialog;
   // Tab moves from trigger into popover and returns sensibly.
   document.addEventListener("keydown", (e) => {
+    lastPointerDownType = "";
     if (!active) return;
     if (e.key === "Escape") {
       e.preventDefault();
@@ -486,6 +502,11 @@
     if (!active) return;
     const t = e.target;
     if (t instanceof Node && active.pop.contains(t)) return;
+    if (active.ignoreFocusScroll) {
+      active.ignoreFocusScroll = false;
+      positionPopover();
+      return;
+    }
     closePopover(false);
   }, { capture: true, passive: true });
 
