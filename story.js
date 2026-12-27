@@ -17,12 +17,20 @@
 (() => {
   const rooms = [...document.querySelectorAll(".room[data-story]")]; if (!rooms.length) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const lean = () => still.matches || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || "")));
+  const lean = () => still.matches || document.documentElement.classList.contains("still") || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || "")));
   const seen = k => { try { return sessionStorage.getItem(k); } catch { return 1; } }, mark = k => { try { sessionStorage.setItem(k, 1); } catch {} };
   const narrow = matchMedia("(max-width:700px)"), cut = () => narrow.matches ? "-m" : "";      // phones get their own crop, centred on the unit
   const make = (tag, o) => Object.assign(document.createElement(tag), o);
+  const warm = [];
+  const touch = ctrl => {
+    const i = warm.indexOf(ctrl);
+    if (i > 0) warm.splice(i, 1);
+    if (i !== 0) warm.unshift(ctrl);
+    while (warm.length > 2) warm.pop().evict();
+  };
   rooms.forEach(room => {
     const dir = room.dataset.story, key = "story:" + dir; let box, loop, open, skip, replay, size, timer, state = "idle";
+    let evicted = false, resumeOpen = null, openAgain = false;
     // The versions: `want` is the one chosen (the buttons show it at once), `shown` the one on the stage.
     const sw = room.querySelector(".versions"), still0 = room.querySelector(":scope>img"), store = "version:" + room.id;
     const vers = sw ? [...sw.querySelectorAll("button[data-v]")].map((b, i) => ({ b, id: b.dataset.v, dir: b.dataset.story || dir, tag: b.dataset.tag || (b.dataset.story ? "a2" : room.dataset.tag || "s5"), pairs: b.dataset.pairs === "1", open: !i || b.dataset.open === "1", alt: b.dataset.alt || still0.alt, still: b.dataset.still, lead: (+b.dataset.lead || 0) / 24 })) : [{ dir, tag: room.dataset.tag || "s5", open: true }];
@@ -40,15 +48,16 @@
     let ev, act = false, dead = !room.dataset.event, left = 1 + (Math.random() * 2 | 0), last = 0, late;
     // `fn` as the film's last frame reaches the screen: the next film takes a moment to start, so waiting for "ended" would hold that frame.
     function atEnd(v, fn) {
-      v.requestVideoFrameCallback?.(function seen(now, m) { if (v.duration - m.mediaTime < .06) fn(); else v.requestVideoFrameCallback(seen); });
+      v.requestVideoFrameCallback?.(function seen(now, m) { if (!v.isConnected) return; if (v.duration - m.mediaTime < .06) fn(); else v.requestVideoFrameCallback(seen); });
     }
     // Called as the loop plays: count the passes, fetch the event in time, and let the loop end only when the event can take over.
-    function watch() {
+    function watch(e) {
+      if (!loop || (e && e.currentTarget !== loop) || !on()) return;
       const t = loop.currentTime; if (t < last - 1) left--; last = t;
       if (state !== "loop" || act || dead || lean() || !loop.classList.contains("show")) return;
       if (!ev) { if (left <= 2) fetchEvent(); }
       else if (ev.paused && ev.currentTime) ev.currentTime = 0;
-      else if (loop.loop && ev.paused && !ev.seeking && ev.readyState > 2 && left <= 1 && loop.duration - t > .4) { loop.loop = false; atEnd(loop, takeOver); }
+      else if (loop.loop && ev.paused && !ev.seeking && ev.readyState > 2 && left <= 1 && loop.duration - t > .4) { const l = loop; l.loop = false; atEnd(l, () => takeOver(l)); }
     }
     function fetchEvent() {
       const v = ev = film("event"); box.insertBefore(v, loop.nextSibling);
@@ -58,12 +67,14 @@
       v.play().then(() => { if (ev === v && !act) { v.pause(); v.currentTime = 0; } }, () => {});   // a first touch: some browsers buffer nothing until then
     }
     // Hand-overs: the next film starts underneath or on top, and the stage changes only once it is really playing.
-    function takeOver() {
+    function takeOver(src) {
+      const l = src instanceof Event ? src.currentTarget : src;
+      if (!loop || (l && l !== loop)) return;
       const v = ev; if (act || loop.loop) return;                      // already handed over, or no turn was due
-      if (!v || state !== "loop") { loop.loop = true; play(loop); return; }
+      if (!v || state !== "loop" || !on()) { loop.loop = true; if (on() && state === "loop") play(loop); return; }
       act = true; atEnd(v, () => resume(v));
-      v.addEventListener("playing", () => { if (act && ev === v) { clearTimeout(late); v.classList.add("show"); loop.pause(); loop.currentTime = last = 0; } }, { once: true });
-      late = setTimeout(() => { if (on() && !v.classList.contains("show")) bail(); }, 600);
+      v.addEventListener("playing", () => { if (act && ev === v && loop) { clearTimeout(late); v.classList.add("show"); loop.pause(); loop.currentTime = last = 0; } }, { once: true });
+      late = setTimeout(() => { if (on() && ev === v && !v.classList.contains("show")) bail(); }, 600);
       play(v);
     }
     function resume(v) {
@@ -79,6 +90,20 @@
     }
     function stopEvent() { clearTimeout(late); act = false; loop.loop = true; last = 0; if (ev) stow(ev); }
     function bail() { dead = true; stopEvent(); if (on() && state === "loop") play(loop); }   // one bad start: no more events this visit
+    function ensureMedia(defer) {
+      if (!replay) {
+        replay = make("button", { type: "button", className: "story-replay", textContent: "↻ Replay intro", hidden: true });
+        replay.setAttribute("aria-label", "Replay intro, " + room.getAttribute("aria-label")); room.append(replay);
+        replay.addEventListener("click", () => { if (state === "loop" && !lean() && vers[shown].open && !change) { start(true); tick(); } });
+      }
+      if (!loop) {
+        loop = loopFor(shown, defer ? { preload: "none" } : undefined); box.append(loop);
+        if (room.dataset.event) { loop.addEventListener("timeupdate", watch); loop.addEventListener("ended", takeOver); }
+      }
+    }
+    function warmLoop() {
+      if (loop && loop.preload !== "auto" && on() && !lean()) { loop.preload = "auto"; loop.load(); }
+    }
     function build() {
       if (linked() >= 0) { want = linked(); face(); }
       shown = want; size = cut(); box = make("div", { className: "story" }); box.append(make("img", { src: poster0(shown), alt: "" })); room.prepend(box);
@@ -88,43 +113,76 @@
         const v = vers[shown]; if (v.still && !poster.src.endsWith(v.still)) poster.src = v.still; else if (state === "still") room.classList.add("flat");
       });
       if (lean()) { state = "still"; return; }
-      replay = make("button", { type: "button", className: "story-replay", textContent: "↻ Replay intro", hidden: true });
-      replay.setAttribute("aria-label", "Replay intro, " + room.getAttribute("aria-label")); room.append(replay);
-      replay.addEventListener("click", () => { if (state === "loop" && !lean() && vers[shown].open && !change) { start(true); tick(); } });
-      loop = loopFor(shown); box.append(loop);
-      if (room.dataset.event) { loop.addEventListener("timeupdate", watch); loop.addEventListener("ended", takeOver); }
-      if (!vers[shown].open || seen(seenKey())) state = "loop"; else start(false);   // a version with an opening plays it once a visit
+      const willOpen = vers[shown].open && !seen(seenKey());
+      ensureMedia(willOpen);
+      if (!willOpen) state = "loop"; else start(false);   // a version with an opening plays it once a visit
     }
     function seenKey() { return "story:" + vers[shown].dir; }
     function poster0(n) { return `${vers[n].dir}/poster${size}.webp?v=${vers[n].tag}`; }
-    function loopFor(n) {
-      const v = film("loop", { loop: true }, vers[n]);
+    function loopFor(n, o) {
+      const v = film("loop", { loop: true, ...o }, vers[n]);
       v.addEventListener("playing", () => { if (v !== loop) return; v.classList.add("show"); tools(); if (vers.length === 2) { clearTimeout(early); early = setTimeout(prefetch, 800); } });   // only once playback is known to work
       return v;
     }
     // Replay belongs to the versions with an opening, and only once their loop is known to play.
     function tools() { if (replay) replay.hidden = !(state === "loop" && vers[shown].open && want === shown && !change && loop.classList.contains("show")); }
     // One run of the opening. Everything it sets up is tied to its own video `v`, so a late event from an earlier run changes nothing.
-    function start(again) {
+    function start(again, resumeAt = 0) {
       const hadFocus = document.activeElement === replay, v = film("open", { className: "book" });
-      state = "open"; open = v; stopEvent(); loop.pause(); if (again) loop.currentTime = 0;   // the opening ends on the loop's first frame
+      openAgain = !!again; state = "open"; open = v; stopEvent(); loop.pause(); if (again && !resumeAt) loop.currentTime = 0;   // the opening ends on the loop's first frame
       box.append(v); box.classList.add("shut"); room.classList.add("opening"); replay.hidden = true;
       skip = make("button", { type: "button", className: "story-skip", textContent: "Skip intro" }); room.append(skip);
       if (hadFocus) skip.focus({ preventScroll: true });
+      if (resumeAt > 0) {
+        const seek = () => { if (open === v) v.currentTime = resumeAt; };
+        if (v.readyState >= 1) seek(); else v.addEventListener("loadedmetadata", seek, { once: true });
+      }
       const done = () => { if (open === v) settle(again); };
-      const visit = seenKey(); v.addEventListener("playing", () => { v.classList.add("show"); mark(visit); }, { once: true });
-      v.addEventListener("timeupdate", () => { if (open === v && v.currentTime > 1) box.classList.remove("shut"); });
+      const visit = seenKey(); v.addEventListener("playing", () => { if (open === v) { v.classList.add("show"); mark(visit); } }, { once: true });
+      v.addEventListener("timeupdate", () => { if (open === v && v.currentTime > 1) { box.classList.remove("shut"); warmLoop(); } });
       v.addEventListener("ended", done); v.lastChild.addEventListener("error", done); skip.addEventListener("click", done);
-      timer = setTimeout(() => { if (on() && !v.classList.contains("show")) done(); }, 6000);   // a slow line goes straight to the scene
+      timer = setTimeout(() => { if (open === v && on() && !v.classList.contains("show")) done(); }, 6000);   // a slow line goes straight to the scene
     }
     function settle(again) {
-      if (state !== "open") return; state = "loop"; clearTimeout(timer); box.classList.remove("shut");
+      if (state !== "open") return; state = "loop"; resumeOpen = null; clearTimeout(timer); timer = null; box.classList.remove("shut");
       const v = open, hadFocus = document.activeElement === skip; open = null; v.pause();
       const gone = () => drop(v);
-      skip.remove(); room.classList.remove("opening"); replay.hidden = !(again && vers[shown].open && want === shown && loop.classList.contains("show"));
+      skip?.remove(); skip = null; room.classList.remove("opening"); replay.hidden = !(again && vers[shown].open && want === shown && loop.classList.contains("show"));
       if (hadFocus) (replay.hidden ? room.querySelector(".room-copy a") : replay)?.focus({ preventScroll: true });
-      if (on()) play(loop).then(gone, gone); else gone();
+      if (on() && !lean()) { if (loop.preload !== "auto") loop.preload = "auto"; play(loop).then(gone, gone); } else gone();
     }
+    function restore() {
+      evicted = false;
+      if (lean()) { state = "still"; return; }
+      if (shown !== want) { shown = want; box.firstChild.src = poster0(shown); resumeOpen = null; }
+      if (resumeOpen) {
+        const { time, again } = resumeOpen; resumeOpen = null;
+        ensureMedia(true); start(again, time);
+      } else {
+        ensureMedia(false); state = "loop";
+      }
+    }
+    function evict() {
+      if (!box || evicted) return;
+      evicted = true;
+      clearTimeout(early); early = null;
+      clearTimeout(timer); timer = null;
+      clearTimeout(late); late = null;
+      if (change) { const c = change; change = null; end(c); drop(c.next); }
+      unspare();
+      if (ev) { const v = ev; ev = null; act = false; drop(v); }
+      act = false; dead = !room.dataset.event; left = 1 + (Math.random() * 2 | 0); last = 0;
+      if (open) {
+        if (state === "open") resumeOpen = { time: open.currentTime || 0, again: openAgain };
+        const v = open; open = null; v.pause(); drop(v);
+        skip?.remove(); skip = null;
+        box.classList.remove("shut"); room.classList.remove("opening");
+      }
+      if (loop) { const v = loop; loop = null; v.pause(); drop(v); }
+      if (replay) replay.hidden = true;
+      state = lean() ? "still" : "idle";
+    }
+    const ctrl = { evict };
     // Refused playback ends the opening, or takes the replay button away; a play() cut short by pause() is neither.
     function play(v) {
       const p = v.play();
@@ -132,8 +190,16 @@
       return p;
     }
     function tick() {
-      if (on()) { if (!box) build(); const v = state === "open" ? open : state === "loop" ? (act ? ev : loop) : null; if (v) play(v); }
-      else { if (change) jump(); clearTimeout(early); open?.pause(); loop?.pause(); ev?.pause(); }   // left mid-change: land on the chosen version
+      if (on()) {
+        touch(ctrl);
+        if (!box) build(); else if (evicted) restore(); else if (state === "still" && !lean()) { syncMotion(); return; }
+        if (state === "loop" && !act && loop && !loop.loop && loop.ended) loop.loop = true;
+        const v = state === "open" ? open : state === "loop" ? (act ? ev : loop) : null;
+        if (v) play(v);
+      } else {
+        if (change) jump();
+        unspare(); clearTimeout(early); early = null; open?.pause(); loop?.pause(); ev?.pause();   // left mid-change: land on the chosen version
+      }
     }
     // ---- versions -------------------------------------------------------------------------------------------------------------
     // The chosen version's marks: buttons, the still's description, memory.
@@ -213,7 +279,7 @@
       again();
     }
     // Take a changeover off the stage.
-    function end(c) { clearInterval(c.watch); clearTimeout(c.late); c.paint?.remove(); drop(c.turn); box?.classList.remove("turning"); }
+    function end(c) { clearInterval(c.watch); clearTimeout(c.late); c.paint?.remove(); c.paint = null; c.matte = null; drop(c.turn); box?.classList.remove("turning"); }
     // The changeover's last frame is the new loop's first: start that loop underneath, and uncover it once it is really playing.
     function land(c) {
       if (change !== c || c.landing) return; c.landing = true; clearInterval(c.watch); c.turn.classList.add("show"); c.paint?.remove();
@@ -249,8 +315,32 @@
       if (vers.length === 2) for (const t of ["pointerenter", "focusin"]) sw.addEventListener(t, () => prefetch());
       addEventListener("hashchange", () => choose(linked()));
     }
+    function syncMotion() {
+      if (lean()) {
+        if (!box) return;
+        clearTimeout(early); early = null;
+        if (evicted) { resumeOpen = null; state = "still"; return; }
+        if (state === "open") settle();
+        if (change) jump();
+        unspare();
+        if (loop) stopEvent();
+        loop?.pause(); loop?.classList.remove("show");
+        if (replay) replay.hidden = true;
+        state = "still";
+        return;
+      }
+      if (state === "still" && box) {
+        room.classList.remove("flat");
+        if (evicted || !on()) return;
+        ensureMedia();
+        if (loop && loop.preload !== "auto") loop.preload = "auto";
+        state = "loop";
+        if (shown !== want) jump(); else tick();
+      }
+    }
     new MutationObserver(tick).observe(room, { attributes: true, attributeFilter: ["class"] }); document.addEventListener("visibilitychange", tick);
-    still.addEventListener("change", () => { if (still.matches && box) { if (state === "open") settle(); if (change) jump(); unspare(); if (loop) stopEvent(); loop?.pause(); loop?.classList.remove("show"); replay?.remove(); state = "still"; } });
+    still.addEventListener("change", syncMotion);
+    addEventListener("motion-toggle", syncMotion);
     tick();
   });
 })();

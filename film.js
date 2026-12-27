@@ -16,9 +16,54 @@ const dreamLayers = img => {
   return [...copy("film-soft"), div("film-lift"), ...copy("film-halo"), div("film-leak"), div("film-rays"), div("film-vig"), bokeh];
 };
 
+// Shared dust scheduler respecting saved html.still, motion-toggle, visibilitychange, and dynamic prefers-reduced-motion.
+const createDustScheduler = (onSize, onFrame, onClear) => {
+  const reducedMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = null;
+  let last = 0;
+
+  const shouldRun = () =>
+    !document.hidden &&
+    !reducedMQ.matches &&
+    !document.documentElement.classList.contains("still");
+
+  const tick = (t) => {
+    const dt = Math.min(50, t - last);
+    last = t;
+    onFrame(t, dt);
+    if (raf !== null) raf = requestAnimationFrame(tick);
+  };
+
+  const sync = () => {
+    if (shouldRun()) {
+      if (raf !== null) return;
+      onSize();
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    } else if (raf !== null) {
+      cancelAnimationFrame(raf);
+      raf = null;
+      onClear();
+    }
+  };
+
+  addEventListener("resize", () => {
+    if (raf !== null) onSize();
+  });
+  document.addEventListener("visibilitychange", sync);
+  if (typeof reducedMQ.addEventListener === "function") {
+    reducedMQ.addEventListener("change", sync);
+  } else if (typeof reducedMQ.addListener === "function") {
+    reducedMQ.addListener(sync);
+  }
+  window.addEventListener("motion-toggle", sync);
+
+  sync();
+};
+
 // Film look for the homepage rooms (styles in site.css, "Film look"). Adds each room's dream layers and tint, one overlay for the stage,
 // and the dust: soft specks drifting on a canvas, the near ones out of focus, one now and then catching the light.
-// The dust pauses with the tab (requestAnimationFrame) and is left out when the visitor asks for reduced motion.
+// The dust pauses with the tab, html.still, motion-toggle, and dynamic prefers-reduced-motion.
 (() => {
   const box = document.querySelector(".rooms"); if (!box) return;
   for (const r of box.querySelectorAll(".room")) {
@@ -31,7 +76,6 @@ const dreamLayers = img => {
   const film = document.createElement("div"); film.className = "film"; film.setAttribute("aria-hidden", "true");
   film.innerHTML = '<div class="film-lift"></div><div class="film-rays"></div><canvas class="film-dust"></canvas><div class="film-grain"></div><div class="film-flicker"></div><div class="film-vig"></div>';
   const bar = box.querySelector(".room-bar"); box.insertBefore(film, bar);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = film.querySelector("canvas"), cx = cv.getContext("2d");
   let P = [], W = 0, H = 0, dpr = 1;
   function size() {
@@ -41,9 +85,8 @@ const dreamLayers = img => {
       vy: -2e-5 - Math.random() * 6e-5, ph: Math.random() * 6.28, tw: 0.3 + Math.random() * 0.9, glint: 0 });
     P.length = n;
   }
-  let last = performance.now();
-  function frame(t) {
-    const dt = Math.min(50, t - last); last = t; cx.clearRect(0, 0, W, H);
+  function frame(t, dt) {
+    cx.clearRect(0, 0, W, H);
     for (const p of P) {
       p.x += p.vx * dt + Math.sin(t / 3000 + p.ph) * 2e-5 * dt; p.y += p.vy * dt;
       if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
@@ -56,9 +99,11 @@ const dreamLayers = img => {
       g.addColorStop(0, `rgba(255,244,222,${a})`); g.addColorStop(near ? 0.25 : 0.45, `rgba(255,244,222,${a * 0.35})`); g.addColorStop(1, "rgba(255,244,222,0)");
       cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R, 0, 6.29); cx.fill();
     }
-    requestAnimationFrame(frame);
   }
-  addEventListener("resize", size); size(); requestAnimationFrame(frame);
+  function clear() {
+    cx.clearRect(0, 0, W, H);
+  }
+  createDustScheduler(size, frame, clear);
 })();
 
 // The rest of the site gets the same look as the homepage rooms. The page gets grain, flicker, a soft vignette and dust
@@ -66,7 +111,6 @@ const dreamLayers = img => {
 // its highlights bloom, its edges melt out of focus, light leaks in the plug-in's colour, and soft bokeh drifts through (styles in site.css).
 (() => {
   if (document.querySelector(".rooms")) return;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const page = document.createElement("div"); page.className = "page-film"; page.setAttribute("aria-hidden", "true");
   page.innerHTML = '<div class="film-grain"></div><div class="film-flicker"></div><div class="film-vig"></div><canvas class="film-dust"></canvas>';
   document.body.append(page);
@@ -77,7 +121,6 @@ const dreamLayers = img => {
     film.append(...dreamLayers(img));
     print.append(film);
   });
-  if (reduce) return;
   for (const L of layers) {
     L.cx = L.cv.getContext("2d"); L.P = [];
   }
@@ -91,9 +134,7 @@ const dreamLayers = img => {
       L.P.length = n;
     }
   }
-  let last = performance.now();
-  function frame(t) {
-    const dt = Math.min(50, t - last); last = t;
+  function frame(t, dt) {
     for (const L of layers) {
       const { cx, W, H, dpr } = L; cx.clearRect(0, 0, W, H);
       for (const p of L.P) {
@@ -108,8 +149,10 @@ const dreamLayers = img => {
         cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R, 0, 6.29); cx.fill();
       }
     }
-    requestAnimationFrame(frame);
   }
-  addEventListener("resize", size); size(); requestAnimationFrame(frame);
+  function clear() {
+    for (const L of layers) L.cx.clearRect(0, 0, L.W, L.H);
+  }
+  createDustScheduler(size, frame, clear);
 })();
 }
