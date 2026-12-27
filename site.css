@@ -677,6 +677,8 @@ body.pale .slide::before,body.pale .slide::after{background-image:radial-gradien
   /* Home is the front door: its words never wait for the film. The opening gets a shade behind them that lifts as the loop takes over. */
   #home>.story::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000d 32%,#0000 62%);opacity:0;transition:opacity .9s}
   #home.opening>.story::after{opacity:1}
+  #home>.story::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#000c 27%,#0000 43%)}   /* the chair and its blanket reach the words on laptop widths */
+  @media (min-width:1800px){#home>.story::before{content:none}}
 }
 .room[data-story]>.room-copy{transition:opacity .9s .1s}
 .room.opening>.room-copy{opacity:0;pointer-events:none;transition:none}

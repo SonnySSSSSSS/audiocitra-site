@@ -1794,7 +1794,7 @@
     const HONEY = "255,190,104", LAMP = "255,232,190", AMBER = "232,142,62", RUST = "176,92,42";
     const swarm = grains(520, 271), glint = grains(120, 277), tail = grains(520, 281), motes = grains(30, 283);
     // The airship crosses the window once in each pass of the loop film: its middle, in poster pixels, at film time s.
-    const shipAt = (P, s) => { const u = ((s % 9) + 9) % 9; return P.ship[0] - P.ship[1] * (u < 4.75 ? u : u - 9); };
+    const shipAt = (P, s) => { const u = (((s + 2.5) % 9) + 9) % 9; return P.ship[0] - P.ship[1] * (u < 4.75 ? u : u - 9); };
     // The plane's middle at time t, in poster pixels: a glide, one loop beside the airship, a wobble, and away to rest.
     function way(at, t) {
       const { P, lx } = at, [bx, by] = P.born, ly = P.loop[0], r = P.loop[1], [fx, fy] = P.end;
@@ -1849,13 +1849,13 @@
     return {
       dur: { show: DUR }, still: 4.6,
       pics: {
-        // ship: middle at film time 0 and its speed to the left; loop: [middle height, radius]; bars: the window's uprights and top
-        "": { w: 1920, h: 1080, born: [1110, 238], end: [1735, 272], loop: [262, 68], reach: [1470, 1590], L: 132, R: 40, ship: [1634, 168],
-          unit: [[882, 532], [1150, 497], [1690, 526], [1690, 808], [1530, 886], [882, 826]],
-          bars: [[[1362, 0], [1440, 0], [1400, 130], [1372, 270], [1360, 472], [1280, 472], [1298, 300], [1325, 130]], [[993, 118], [1006, 126], [968, 200], [950, 300], [934, 484], [872, 484], [890, 300], [920, 180], [950, 128]], [[700, 0], [1328, 0], [993, 122], [700, 240]]] },
-        "-m": { w: 960, h: 690, born: [372, 170], end: [728, 182], loop: [183, 38], reach: [622, 655], L: 92, R: 28, ship: [773, 111],
-          unit: [[242, 376], [430, 350], [810, 372], [810, 575], [697, 624], [242, 578]],
-          bars: [[[582, 0], [626, 0], [592, 80], [578, 170], [570, 336], [522, 336], [532, 170], [552, 80]], [[298, 72], [324, 80], [300, 150], [286, 235], [268, 342], [230, 342], [246, 235], [272, 140]], [[100, 0], [556, 0], [322, 76], [100, 170]]] },
+        // ship: middle 2.5 s before the film's start and its speed to the left; loop: [middle height, radius]; bars: the window's uprights and top
+        "": { w: 1920, h: 1080, born: [1110, 238], end: [1590, 335], loop: [262, 68], reach: [1470, 1500], L: 132, R: 40, ship: [1634, 168],
+          unit: [[1157, 460], [1306, 455], [1318, 405], [1474, 403], [1494, 455], [1655, 458], [1655, 720], [1157, 702]],
+          bars: [[[1362, 0], [1440, 0], [1400, 130], [1372, 270], [1360, 472], [1280, 472], [1298, 300], [1325, 130]], [[993, 118], [1006, 126], [968, 200], [950, 300], [934, 484], [872, 484], [890, 300], [920, 180], [950, 128]], [[700, 0], [1328, 0], [993, 122], [700, 240]], [[1650, 196], [1682, 155], [1750, 118], [1760, 72], [1800, 52], [1868, 0], [1920, 0], [1920, 500], [1840, 500], [1862, 330], [1905, 280], [1862, 258], [1762, 240]]] },
+        "-m": { w: 960, h: 690, born: [371, 146], end: [720, 216], loop: [163, 38], reach: [633, 647], L: 92, R: 28, ship: [752, 122],
+          unit: [[405, 307], [513, 304], [522, 267], [636, 266], [650, 304], [767, 306], [767, 496], [405, 483]],
+          bars: [[[554, -27], [611, -27], [582, 67], [561, 169], [553, 316], [495, 316], [508, 191], [527, 67]], [[286, 59], [295, 64], [268, 118], [255, 191], [243, 325], [198, 325], [211, 191], [233, 104], [255, 66]], [[73, -27], [529, -27], [286, 61], [73, 147]], [[764, 115], [787, 85], [836, 59], [844, 25], [873, 11], [922, -27], [960, -27], [960, 336], [902, 336], [918, 213], [949, 176], [918, 160], [845, 147]]] },
       },
       place(G, P) {
         const L = P.L * G.k, R = Math.max(17, P.R * G.k), [x, y] = G.pt(P.born[0], P.born[1]), end = G.pt(P.end[0], P.end[1]);
@@ -2553,7 +2553,7 @@
       if (at.fade) feather(ctx, at.fade);
     }
     // Where they meet: over the city in the right-hand pane, under the airship's way. `sink`: from there down to the sill.
-    const spot = { "": { at: [1610, 296], R: 50, sink: 1.88 }, "-m": { at: [755, 232], R: 54, sink: .36 } };
+    const spot = { "": { at: [1560, 318], R: 44, sink: 1.88 }, "-m": { at: [675, 190], R: 44, sink: 1.28 } };
     function layers(x, y, x0, y0, x1, y1, R) { const r = [x + x0 * R, y + y0 * R, x + x1 * R, y + y1 * R]; return [{ name: "shade pair", r }, { name: "glow pair", r }]; }
     function place(G, P) {
       // a narrow column: the two are drawn smaller and further inward, so that their circling stays on the screen
