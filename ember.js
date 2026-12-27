@@ -2083,7 +2083,10 @@
       },
       place(G, P) {
         let H = Math.max(84, P.H * G.k), [gx, gy] = G.pt(P.feet[0], P.feet[1]); const R = Math.max(22, P.R * G.k);
-        const low = G.words + H * .46, high = G.S[2] - H * .46; if (high < low) return null;
+        // between the words and the unit: smaller where it is narrow, so that no hand goes behind the unit
+        const edge = Math.min(...P.unit.map(q => G.pt(q[0], q[1])[0])), beside = gx < edge;
+        if (beside) { let h = H; while (h > 84 && edge - Math.max(gx, G.words + h * .46) < h * .5) h -= 2; if (h > 84) H = h; }
+        const low = G.words + H * .46, high = Math.min(G.S[2] - H * .46, beside ? Math.max(low, edge - H * .5) : 1e9); if (G.S[2] - H * .46 < low) return null;
         gx = clamp(gx, low, high); gy = Math.min(gy, G.S[3] - H * .08);
         if (gy - H * 1.2 < G.S[1]) return null;
         // where the crop puts the unit over that spot, the dancer goes below it, as large as shows whole, or not at all
