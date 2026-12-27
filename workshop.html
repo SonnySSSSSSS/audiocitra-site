@@ -16,42 +16,322 @@
 <link rel="stylesheet" href="site.css?v=film21">
 
 <style>
-.bench{max-width:1080px;--accent:var(--tula);padding-block:56px}
-.bench header{display:flex;align-items:center;gap:32px;margin-bottom:44px}
-.bench header img{width:148px;height:148px;background:#49453d;border:4px solid var(--paper);flex-shrink:0;aspect-ratio:1;object-fit:contain}
-.bench h1{font-size:clamp(36px,6vw,74px);line-height:1.18;margin:10px 0}
-.bench article{display:grid;grid-template-columns:3ch 1fr auto;gap:24px;align-items:center;padding:26px 0;border-top:1px solid var(--line)}
-.bench small{font:14px var(--mono);color:var(--mute)}
-.preview{display:grid;align-items:center;grid-template-columns:31% 1fr;gap:24px;text-decoration:none}
-.preview img{width:100%;aspect-ratio:16/9;object-fit:cover}
-.preview:hover h2,.bench .eyebrow{color:var(--accent)}
-.bench h2{font-size:32px;line-height:1.25}
-.bench p{margin:6px 0 0;color:#bebbc5}
-.bench .btn{border-color:var(--accent);white-space:nowrap}
-@media(max-width:760px){
-.bench header{align-items:start;gap:14px}.bench header img{width:78px;height:78px}
-.bench article{grid-template-columns:1fr auto;gap:16px}.bench small{display:none}
-.preview{grid-column:1/-1;grid-template-columns:1fr;gap:16px}
-.bench .btn{justify-self:start;padding:12px 15px}.bench p{overflow-wrap:anywhere}
+.bench{--accent:var(--tula);max-width:none;padding:0 0 88px}
+
+/* Full-bleed dark editorial hero */
+.ws-hero{
+  position:relative;
+  min-height:clamp(460px,64svh,680px);
+  display:flex;
+  align-items:flex-end;
+  overflow:hidden;
+  background:#09080c radial-gradient(circle at 78% 42%,rgba(232,176,74,.14),transparent 48%);
+  border-bottom:1px solid color-mix(in srgb,var(--tula) 22%,var(--line));
+}
+.ws-hero-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:right center;
+  pointer-events:none;
+  user-select:none;
+}
+.ws-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    linear-gradient(90deg,#09080c 0%,#09080c 36%,rgba(9,8,12,.86) 46%,rgba(9,8,12,.36) 66%,rgba(9,8,12,.08) 100%),
+    linear-gradient(180deg,rgba(9,8,12,.45) 0%,transparent 28%,transparent 62%,#0c0b10 100%);
+  pointer-events:none;
+}
+.ws-hero-inner{
+  position:relative;
+  z-index:2;
+  width:100%;
+  max-width:1280px;
+  margin:0 auto;
+  padding:clamp(32px,4vw,60px) max(20px,env(safe-area-inset-left,0px)) clamp(32px,4vw,60px);
+  display:grid;
+  grid-template-columns:minmax(0,490px);
+  gap:12px;
+  align-items:end;
+}
+.ws-portrait{
+  width:80px;
+  height:80px;
+  background:#3b362e;
+  border:3px solid var(--paper);
+  box-shadow:0 18px 40px -12px #000c,0 0 0 1px rgba(232,176,74,.25);
+  aspect-ratio:1;
+  object-fit:cover;
+  transform:rotate(-2deg);
+  flex-shrink:0;
+}
+.ws-hero-copy .eyebrow{color:var(--tula);letter-spacing:.18em}
+.ws-hero h1{
+  font-size:clamp(46px,6.2vw,82px);
+  font-weight:700;
+  line-height:.98;
+  letter-spacing:-.025em;
+  margin:12px 0 18px;
+  color:#f6f1e6;
+  text-shadow:0 8px 36px rgba(0,0,0,.6);
+}
+.ws-hero-copy p{
+  margin:0;
+  color:#cfc9c0;
+  font-size:clamp(16px,1.5vw,18px);
+  line-height:1.6;
+  max-width:46ch;
+}
+.ws-hero-copy p+p{margin-top:16px}
+.ws-hero-copy p a{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--tula);
+  text-decoration:none;
+  font:500 13px/1.4 var(--mono);
+  letter-spacing:.03em;
+  padding:8px 0;
+  border-bottom:1px solid color-mix(in srgb,var(--tula) 45%,transparent);
+  transition:border-color .2s,color .2s;
+}
+.ws-hero-copy p a:hover{color:#f6d28b;border-color:#f6d28b}
+
+/* Gallery grid */
+.ws-gallery{
+  max-width:1280px;
+  margin:0 auto;
+  padding:clamp(40px,6vw,72px) max(20px,env(safe-area-inset-left,0px)) 0;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:24px;
 }
 
-.bench article,.bench form{scroll-margin-top:calc(var(--nav-h) + 22px)}
+.bench article{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,255,255,.028) 0%,rgba(255,255,255,.012) 100%),var(--panel);
+  border:1px solid color-mix(in srgb,var(--line) 88%,var(--accent));
+  border-radius:18px;
+  overflow:hidden;
+  scroll-margin-top:calc(var(--nav-h) + 22px);
+  transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+  grid-column:span 6;
+}
+.bench article:hover{
+  border-color:color-mix(in srgb,var(--accent) 68%,var(--line));
+  box-shadow:0 24px 60px -28px rgba(0,0,0,.9),0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+@media(prefers-reduced-motion:no-preference){
+  .bench article:hover{transform:translateY(-3px)}
+}
+
+/* Asymmetric editorial rhythm on desktop */
+#spanda,#agni,#shunya{grid-column:span 7}
+#akasa,#galana,#lahari{grid-column:span 5}
+#laya,#samya,#usma{grid-column:span 4}
+
 .bench #shunya{--accent:var(--shunya-lt)!important}
-.leader{aspect-ratio:16/9;display:grid;place-items:center;color:#ede3ca;font:44px/1 var(--display);background:linear-gradient(90deg,transparent 49.7%,#d8b87855 50%,transparent 50.3%),linear-gradient(transparent 49.5%,#d8b87855 50%,transparent 50.5%),radial-gradient(circle,#191816 0 36%,#b6a78d 36.6%,#191816 37.4% 40%,#b6a78d 40.6%,#1d1917 41.4%,#090908 85%);border-block:4px double #594f3e}
-.bench form{grid-column:2/-1;max-width:620px;padding:22px 0}
-.bench label:not([hidden]){display:block;margin-bottom:16px}
-.bench input,.bench textarea{display:block;border:1px solid #736c79;background:var(--bg);color:var(--fg);font:inherit;width:100%;padding:10px;margin-top:6px}
+
+.bench article>small{
+  position:absolute;
+  top:14px;
+  left:14px;
+  z-index:2;
+  font:500 12px/1 var(--mono);
+  letter-spacing:.12em;
+  color:#f4efe4;
+  background:rgba(12,11,16,.76);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  padding:6px 10px;
+  font-variant-numeric:tabular-nums;
+}
+
+.preview{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  text-decoration:none;
+}
+.preview img{
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  background:#0e0d12;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  transition:transform .45s cubic-bezier(.22,1,.36,1);
+}
+.bench article:hover .preview img{transform:scale(1.028)}
+@media(prefers-reduced-motion:reduce){
+  .preview img{transition:none}
+  .bench article:hover .preview img{transform:none}
+}
+
+.preview>div{
+  padding:22px 24px 16px;
+  display:grid;
+  gap:8px;
+}
+.bench .eyebrow{
+  color:var(--accent);
+  font-size:11.5px;
+  letter-spacing:.16em;
+}
+.bench h2{
+  font-size:clamp(26px,2.4vw,34px);
+  line-height:1.15;
+  letter-spacing:-.015em;
+  color:var(--fg);
+  transition:color .2s;
+}
+.preview:hover h2{color:var(--accent)}
+.bench article p{
+  margin:0;
+  color:#c2bec9;
+  font-size:15px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+#laya .preview>div,#samya .preview>div,#usma .preview>div{padding:20px 22px 14px}
+#laya h2,#samya h2,#usma h2{font-size:clamp(24px,2vw,28px)}
+#laya p,#samya p,#usma p{color:var(--mute);font-style:italic}
+
+.bench article>.btn{
+  align-self:flex-start;
+  margin:0 24px 24px;
+  border-color:color-mix(in srgb,var(--accent) 72%,transparent);
+  color:var(--fg);
+  white-space:nowrap;
+  font-size:14px;
+  padding:10px 18px;
+  transition:background .2s,color .2s,border-color .2s;
+}
+#laya>.btn,#samya>.btn,#usma>.btn{margin:0 22px 22px}
+.bench article>.btn:hover,
+.bench article>.btn[aria-expanded="true"]{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:var(--on-accent);
+}
+
+/* Expanded beta form state */
+.bench article:has(form:not([hidden])){
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(300px,460px);
+  grid-template-rows:auto auto;
+  align-items:start;
+  border-color:color-mix(in srgb,var(--accent) 75%,var(--line));
+  box-shadow:0 28px 70px -24px rgba(0,0,0,.92);
+}
+.bench article:has(form:not([hidden])):hover{transform:none}
+.bench article:has(form:not([hidden]))>.preview{grid-column:1;grid-row:1}
+.bench article:has(form:not([hidden]))>.btn{grid-column:1;grid-row:2;margin-bottom:26px}
+.bench form{
+  grid-column:2;
+  grid-row:1/3;
+  align-self:stretch;
+  max-width:none;
+  padding:28px 30px;
+  background:rgba(9,8,12,.58);
+  border-left:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+  scroll-margin-top:calc(var(--nav-h) + 22px);
+}
+.bench form h2{font-size:28px;margin-bottom:6px;color:var(--accent)}
+.bench form>p{margin:0 0 18px;font-size:14px;color:var(--mute)}
+.bench label:not([hidden]){display:block;margin-bottom:14px;font-size:14px;color:#dad6e0}
+.bench input,.bench textarea{
+  display:block;
+  width:100%;
+  margin-top:6px;
+  padding:11px 12px;
+  border:1px solid #4d4754;
+  border-radius:10px;
+  background:#0c0b10;
+  color:var(--fg);
+  font:inherit;
+}
+.bench input:focus-visible,.bench textarea:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+  border-color:var(--accent);
+}
 .bench form button{font-family:inherit;cursor:pointer}
-.bench .cancel{background:none;border:0;color:inherit;margin-left:10px;min-height:44px}
-.bench form p{margin:12px 0}
-@media(max-width:760px){.bench form{grid-column:1/-1}.bench article{grid-template-columns:minmax(0,1fr)}}
+.bench .cancel{
+  background:none;
+  border:0;
+  color:var(--mute);
+  margin-left:10px;
+  min-height:44px;
+  padding:0 12px;
+  font-size:14px;
+}
+.bench .cancel:hover{color:var(--fg)}
+.bench form p[role="status"]{margin:14px 0 8px;font-size:14px;color:var(--fg)}
+.bench form .email{font-size:13px;color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+
+.ws-foot{
+  max-width:1280px;
+  margin:48px auto 0;
+  padding:24px max(20px,env(safe-area-inset-left,0px)) 0;
+  border-top:1px solid var(--line);
+  color:var(--mute);
+  font:400 13px var(--mono);
+  letter-spacing:.04em;
+}
+.ws-foot a{color:var(--fg);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--tula) 45%,transparent)}
+.ws-foot a:hover{color:var(--tula)}
+
+.leader{aspect-ratio:16/9;display:grid;place-items:center;color:#ede3ca;font:44px/1 var(--display);background:linear-gradient(90deg,transparent 49.7%,#d8b87855 50%,transparent 50.3%),linear-gradient(transparent 49.5%,#d8b87855 50%,transparent 50.5%),radial-gradient(circle,#191816 0 36%,#b6a78d 36.6%,#191816 37.4% 40%,#b6a78d 40.6%,#1d1917 41.4%,#090908 85%);border-block:4px double #594f3e}
+
+@media(max-width:980px){
+  #spanda,#akasa,#galana,#agni,#shunya,#lahari,#laya,#samya,#usma{grid-column:span 6}
+  .bench article:has(form:not([hidden])){grid-template-columns:1fr}
+  .bench article:has(form:not([hidden]))>.preview{grid-column:1;grid-row:auto}
+  .bench article:has(form:not([hidden]))>.btn{grid-column:1;grid-row:auto;margin-bottom:20px}
+  .bench form{grid-column:1;grid-row:auto;border-left:0;border-top:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));padding:24px}
+}
+@media(max-width:760px){
+  .ws-hero{min-height:420px}
+  .ws-hero::before{
+    background:
+      linear-gradient(180deg,rgba(9,8,12,.38) 0%,rgba(9,8,12,.72) 48%,#0c0b10 92%),
+      linear-gradient(90deg,rgba(9,8,12,.68) 0%,rgba(9,8,12,.25) 100%);
+  }
+  .ws-hero-inner{grid-template-columns:1fr;gap:18px;padding-top:96px;padding-bottom:36px}
+  .ws-portrait{width:78px;height:78px}
+  .ws-gallery{grid-template-columns:1fr;gap:18px;padding-top:32px}
+  #spanda,#akasa,#galana,#agni,#shunya,#lahari,#laya,#samya,#usma{grid-column:1/-1}
+  .preview>div{padding:18px 20px 14px}
+  .bench article>.btn{margin:0 20px 20px}
+}
+.ws-hero h1 em{color:var(--tula);display:block}
+@media(min-width:761px){.ws-hero-inner{width:85%;padding-inline:0;grid-template-columns:minmax(0,43%)}}
+@media(max-width:760px){.ws-hero-inner{padding-top:165px}.ws-hero-bg{height:64%;object-position:right 58%}.ws-hero::before{background:linear-gradient(transparent 12%,#09080c 63%)}}
 </style></head><body>
-<main id="main" class="wrap bench">
-<header><img src="img/citra-darkroom.webp" alt="AI-created artist portrait of Citra"><div>
-<span class="eyebrow">Coming soon · Beta requests</span>
-<h1>The workshop</h1>
-<p>Hi, I'm Citra! I made all of these. Have a look around, and poke at whatever looks fun.</p>
-<p><a href="tula.html">Tulā 1.0 · Launching soon · Q1 2027. Get free early access now.</a></p></div></header>
+<main id="main" class="bench">
+<header class="ws-hero">
+  <img class="ws-hero-bg" src="img/workbench.webp" width="1672" height="941" alt="" decoding="async">
+  <div class="ws-hero-inner">
+    <img class="ws-portrait" src="img/citra-darkroom.webp" alt="AI-created artist portrait of Citra">
+    <div class="ws-hero-copy">
+      <span class="eyebrow">Coming soon · Beta requests</span>
+      <h1>The <em>workshop</em></h1>
+      <p>Hi, I'm Citra! I made all of these. Have a look around, and poke at whatever looks fun.</p>
+      <p><a href="tula.html">Tulā 1.0 · Launching soon · Q1 2027. Get free early access now.</a></p>
+    </div>
+  </div>
+</header>
+<div class="ws-gallery">
 <article id="spanda" style="--accent:var(--spanda,var(--tula))"><small>01</small><a class="preview" href="spanda.html"><img loading="lazy" src="img/con-noir-hero.webp" alt=""><div><span class="eyebrow">Channel strip</span><h2>Spanda ↗</h2><p>Seven modules in one strip. Lots of it fitted to analysis, and parts you can mix and match.</p></div></a><a class="btn" href="mailto:support@audiocitra.com?subject=Spanda%20beta%20request" data-beta="Spanda" aria-label="Request Spanda beta access">Request beta access ↗</a></article>
 <article id="akasa" style="--accent:var(--akasa,var(--tula))"><small>02</small><a class="preview" href="akasa.html"><img loading="lazy" src="img/akasa-oxblood-hero.webp" alt=""><div><span class="eyebrow">Coloured reverb</span><h2>Ākāśa ↗</h2><p>Coloured reverbs built from the papers up, after a long study of classic digital units. Vintage converters optional.</p></div></a><a class="btn" href="mailto:support@audiocitra.com?subject=%C4%80k%C4%81%C5%9Ba%20beta%20request" data-beta="Ākāśa" aria-label="Request Ākāśa beta access">Request beta access ↗</a></article>
 <article id="galana" style="--accent:var(--galana,var(--tula))"><small>03</small><a class="preview" href="galana.html"><img loading="lazy" src="img/galana-hero.webp" alt=""><div><span class="eyebrow">Creative filter</span><h2>Gālana ↗</h2><p>Twenty-two filters, a Movement section, chorus and delay, in any of six orders. MIDI keys, a measured preamp, presets, A/B and undo.</p></div></a><a class="btn" href="mailto:support@audiocitra.com?subject=G%C4%81lana%20beta%20request" data-beta="Gālana" aria-label="Request Gālana beta access">Request beta access ↗</a></article>
@@ -61,7 +341,8 @@
 <article id="laya" style="--accent:var(--laya,var(--tula))"><small>07</small><a class="preview" href="laya.html"><img loading="lazy" src="img/laya-hero.webp" alt=""><div><span class="eyebrow">Compressor</span><h2>Laya ↗</h2><p>In development</p></div></a><a class="btn" href="mailto:support@audiocitra.com?subject=Laya%20beta%20request" data-beta="Laya" aria-label="Request Laya beta access">Request beta access ↗</a></article>
 <article id="samya" style="--accent:var(--samya,var(--tula))"><small>08</small><a class="preview" href="samya.html"><img loading="lazy" src="img/samya-hero.webp" alt=""><div><span class="eyebrow">Equalizer</span><h2>Samya ↗</h2><p>In development</p></div></a><a class="btn" href="mailto:support@audiocitra.com?subject=Samya%20beta%20request" data-beta="Samya" aria-label="Request Samya beta access">Request beta access ↗</a></article>
 <article id="usma" style="--accent:var(--usma,var(--tula))"><small>09</small><a class="preview" href="usma.html"><img loading="lazy" src="img/usma-hero.webp" alt=""><div><span class="eyebrow">Preamp</span><h2>Usma ↗</h2><p>In development</p></div></a><a class="btn" href="mailto:support@audiocitra.com?subject=Usma%20beta%20request" data-beta="Usma" aria-label="Request Usma beta access">Request beta access ↗</a></article>
-<p>Beta requests · <a href="mailto:support@audiocitra.com">support@audiocitra.com</a></p>
+</div>
+<p class="ws-foot">Beta requests · <a href="mailto:support@audiocitra.com">support@audiocitra.com</a></p>
 </main>
 <template id="beta-template">
 <form>
