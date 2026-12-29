@@ -49,6 +49,52 @@
   function mouth(g, m, thick) {
     for (let i = 0; i <= 22; i++) { const u = i / 22, [x, y] = along(m, u); g.beginPath(); g.arc(x, y, thick * (.34 + .66 * Math.sin(Math.PI * u)), 0, TAU); g.fill(); }
   }
+  // The round light's face, as in the About film: glossy eyes with pupils that turn, lids that close over them, brows; no mouth.
+  // C: { core: the pale middle, iris: soft shade round the eye, ink, glass: the low light in it }. `smile` lifts the lower lids and the brows, its lack knits the brows a little.
+  function gaze(g, C, x, y, R, a, open, smile, look, tilt = 0) {
+    if (a <= .01) return;
+    const small = R < 24, rx = R * (small ? .24 : .205), ry = R * (small ? .38 : .345), lid = 1 - clamp(open), mood = .34 * (1 - smile);
+    const lx = clamp(look[0], -1, 1), ly = clamp(look[1], -1, 1);
+    glow(g, C.core, x, y, R * 1.3, R * 1.3, a * .85); glow(g, C.core, x + lx * R * .1, y + ly * R * .08, R * .95, R * .95, a * .75);
+    soft(g, x - R * 1.25, y - R * 1.25, R * 2.5, R * 2.5, 2, a, p => {
+      p.translate(x, y); p.rotate(tilt); p.translate(lx * R * .2, ly * R * .12);
+      for (const s of [-1, 1]) {
+        const ex = s * R * ((small ? .38 : .355) - .03 * lx * lx), w = rx * (1 - .1 * s * lx), h = ry * (1 - .04 * smile);
+        const crease = .24 - .5 * smile;                                                    // shut and glad is an arch, shut and tired a dip
+        const top = q => lerp(-1.1 + .42 * mood * (.5 + .5 * q * s) + .2 * q * q, crease + .5 * smile * q * q, lid);
+        const low = q => lerp(1.1 - .5 * smile + .16 * q * q, crease + .1 + .5 * smile * q * q, lid);
+        p.save(); p.translate(ex, 0); p.rotate(-s * .1 * mood);
+        p.globalAlpha = 1; p.drawImage(dot(C.iris), -w * 1.75, -h * 1.45, w * 3.5, h * 2.9);   // the socket's soft shade
+        if (lid < .8) {
+          p.save(); p.beginPath();
+          for (let i = -12; i <= 12; i++) p.lineTo(i / 12 * w * 1.05, top(i / 12) * h);
+          for (let i = 12; i >= -12; i--) p.lineTo(i / 12 * w * 1.05, low(i / 12) * h);
+          p.closePath(); p.clip(); p.beginPath(); p.ellipse(0, 0, w, h, 0, 0, TAU); p.clip();
+          p.scale(w, h);
+          const white = p.createLinearGradient(0, -1, 0, 1), iris = p.createLinearGradient(0, -.9, 0, .9);
+          white.addColorStop(0, `rgb(${C.iris})`); white.addColorStop(.35, "rgb(196,186,194)"); white.addColorStop(1, "rgb(214,200,196)");
+          iris.addColorStop(0, "rgb(52,46,62)"); iris.addColorStop(.45, `rgb(${C.ink})`); iris.addColorStop(1, `rgb(${C.glass})`);
+          p.fillStyle = white; p.fillRect(-1.1, -1.1, 2.2, 2.2);
+          p.fillStyle = iris; p.beginPath(); p.ellipse(lx * .26, ly * .2, .8, .88, 0, 0, TAU); p.fill();
+          p.globalAlpha = 1; p.fillStyle = "rgb(9,5,5)"; p.beginPath(); p.ellipse(lx * .32, ly * .26, .48, .54, 0, 0, TAU); p.fill();
+          // the glass: a cool window upper left, a warm lamp to the right, a thin light along the lower lid
+          p.fillStyle = "rgb(238,247,255)"; p.beginPath(); p.ellipse(-.3 + lx * .07, -.4 + ly * .06, small ? .27 : .22, small ? .23 : .19, -.3, 0, TAU); p.fill();
+          p.globalAlpha = .8; p.fillStyle = `rgb(${C.core})`; p.beginPath(); p.ellipse(.36 + lx * .08, .2 + ly * .08, .1, .09, 0, 0, TAU); p.fill();
+          p.restore();
+        }
+        // the upper lid's line; shut, it is the whole eye
+        p.globalAlpha = .75 + .25 * lid; p.strokeStyle = `rgb(${C.ink})`; p.lineWidth = Math.max(.8, R * lerp(.022, .062, lid));
+        p.beginPath(); for (let i = -10; i <= 10; i++) { const q = i / 10, edge = -Math.sqrt(1 - q * q); p.lineTo(q * w, Math.max(edge * (1 - lid) + top(q) * lid, top(q)) * h); } p.stroke();
+        p.restore();
+        // a brow, fuller towards the middle
+        p.globalAlpha = .9; p.fillStyle = `rgb(${C.ink})`; p.beginPath();
+        const brow = v => -R * (.51 + .07 * smile - .1 * lid - .09 * v * v) + R * mood * .2 * v, thick = v => R * (small ? .052 : .04) * Math.sqrt(Math.max(0, 1 - v * v)) * (1 - .3 * v);
+        for (let i = -10; i <= 10; i++) p.lineTo(ex + s * i / 10 * R * .23, brow(i / 10) - thick(i / 10));
+        for (let i = 10; i >= -10; i--) p.lineTo(ex + s * i / 10 * R * .23, brow(i / 10) + thick(i / 10));
+        p.fill();
+      }
+    });
+  }
   function capsule(g, c) {
     const [ax, ay, bx, by, r0, r1] = c, an = Math.atan2(by - ay, bx - ax);
     g.beginPath(); g.arc(ax, ay, r0, an + Math.PI / 2, an - Math.PI / 2); g.arc(bx, by, r1, an - Math.PI / 2, an + Math.PI / 2); g.closePath(); g.fill();
@@ -225,8 +271,9 @@
   })();
 
   // ---- Ākāśa: a field light becomes a child with a kite -----------------------------------------------------------------
-  const EMBER = "255,152,62", WARM = "255,203,128", WHITE = "255,240,208";
+  const EMBER = "255,152,62", WARM = "255,203,128";
   const akasa = (() => {
+    const FACE = { core: "255,224,176", iris: "142,66,32", ink: "44,14,8", glass: "226,98,38" };
     const swarm = grains(640, 31), shed = grains(54, 43), blooms = grains(120, 47), tail = 6;
     const T = { gather: 2.85, run: 3.75, stop: 6.55, wave: 7.25, free: 8.75 };
     // The child in units of their height: forward is +x, up is +y. Returns capsules [ax, ay, bx, by, r0, r1, far].
@@ -326,14 +373,7 @@
       glow(g, "250,112,46", x, y, R * 1.3, R * 1.3, a * .9); glow(g, WARM, x - R * .1, y - R * .12, R * .95, R * .95, a * .2);
       return () => {
         if (a <= .01 || o.face <= .01) return;
-        const features = grow => p => {
-          p.fillStyle = p.strokeStyle = grow ? "rgb(196,84,34)" : "rgb(112,36,18)";
-          for (const s of [-1, 1]) eye(p, x + s * R * .32 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.115 + grow), R * (.2 + grow), open);
-          mouth(p, [x - R * .38, y + R * (.27 - smile * .04), x + R * .04, y + R * (.31 + smile * .3), x + R * .37, y + R * (.27 - smile * .13)], R * (.048 + grow));
-        };
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .24, o.face * a * .55, features(.045), .3);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .75, o.face * a * .95, features(0), .36);
-        if (open > .5) for (const s of [-1, 1]) grain(g, WHITE, x + s * R * .32 + look[0] * R * .16 - R * .03, y - R * .23 + look[1] * R * .12, R * .07, o.face * a * .9);
+        gaze(g, FACE, x, y, R, Math.min(1, o.face * a * 1.35), open, smile, look);
       };
     }
     return {
@@ -451,8 +491,9 @@
     };
   })();
   // ---- Śūnya: the eclipse opens like an eye and winks ------------------------------------------------------------------
-  const GOLD = "255,178,96", PALE = "255,224,176", DEEP = "214,122,50", INK = "74,34,10";   // the corona's own colours
+  const GOLD = "255,178,96", PALE = "255,224,176", DEEP = "214,122,50";   // the corona's own colours
   const shunya = (() => {
+    const FACE = { core: "255,230,190", iris: "130,76,36", ink: "36,16,6", glass: "206,116,46" };
     const lids = grains(900, 83), ball = grains(360, 97), sparks = grains(36, 101);
     // a few short rays serve as lashes, in uneven little groups and swept outwards: where on the lid, how long (in disc radii), lean
     const RAYS = [[-.8, .32, -1.9], [-.66, .5, -1.55], [-.55, .34, -1.15], [-.27, .42, -.7], [.04, .27, -.02], [.14, .38, .3], [.47, .46, 1.0], [.68, .55, 1.45], [.77, .33, 1.95]];
@@ -478,15 +519,7 @@
         grain(g, p.e > .8 ? PALE : p.e > .35 ? GOLD : DEEP, x + Math.cos(th) * q * r, y + Math.sin(th) * q * r, .6 + p.e * r * .08 + Math.min(.4, r * .012), a * tw * .52);
       }
       g.globalCompositeOperation = "source-over";
-      const features = grow => q => {
-        q.fillStyle = q.strokeStyle = grow ? "rgb(168,90,36)" : "rgb(" + INK + ")";
-        for (const s of [-1, 1]) eye(q, x + s * r * .36 + look[0] * r * .1, y - r * .16 + look[1] * r * .08, r * ((small ? .15 : .135) + grow), r * ((small ? .23 : .22) + grow), open);
-        mouth(q, [x - r * .34, y + r * .27, x + r * .02, y + r * (.34 + smile * .3), x + r * .34, y + r * (.25 - smile * .06)], r * ((small ? .076 : .07) + grow));
-      };
-      soft(g, x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6, .28, a * .55, features(.045), .3);
-      soft(g, x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6, .75, a * .96, features(0), .32);
-      if (small) soft(g, x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6, .85, a * .66, features(0), .26);                        // a small face needs firmer features
-      if (open > .5 && !small) for (const s of [-1, 1]) grain(g, PALE, x + s * r * .33 + look[0] * r * .15 - r * .03, y - r * .22 + look[1] * r * .1, r * .08, a * .9);
+      gaze(g, FACE, x, y, r, Math.min(1, a * 1.15), open, smile, look);
       // whatever is still behind the dark disc stays unseen
       g.globalCompositeOperation = "destination-out"; g.globalAlpha = 1; g.fillStyle = "#000";
       g.beginPath(); g.arc(X, Y, R * .99, 0, TAU); g.fill(); g.globalCompositeOperation = "source-over";
@@ -653,14 +686,7 @@
       glow(g, C.mid, x, y, R * 1.15, R * 1.15, a * .7); glow(g, C.light, x - R * .08, y - R * .1, R * .95, R * .95, a * .34);
       return () => {
         if (a <= .01 || face <= .01) return;
-        const features = grow => p => {
-          p.fillStyle = p.strokeStyle = `rgb(${grow ? C.deep : C.ink})`;
-          for (const s of [-1, 1]) eye(p, x + s * R * .33 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.12 + grow), R * (.19 + grow), open);
-          mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.052 + grow));
-        };
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .55, features(.045), .3);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a * .95, features(0), .32);
-        if (open > .5) for (const s of [-1, 1]) grain(g, C.core, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .08, face * a * .9);
+        gaze(g, C.face, x, y, R, Math.min(1, face * a * 1.15), open, smile, look);
       };
     }
     return {
@@ -750,7 +776,7 @@
   const laya = (() => {
     const tube = calf({
       add: true, dusk: "86,100,148", tone: .86, grain: .55, lay: [.62, .6, .2],
-      deep: "52,104,206", mid: "98,164,250", light: "170,214,255", core: "226,242,255", ink: "10,30,72",
+      deep: "52,104,206", mid: "98,164,250", light: "170,214,255", core: "226,242,255", ink: "10,30,72", face: { core: "226,242,255", iris: "44,84,160", ink: "8,18,48", glass: "62,128,224" },
       skin: [[0, "92,142,214"], [.34, "58,108,196"], [.62, "84,150,236"], [1, "164,216,255"]],
       pics: {
         "": { w: 1920, h: 1080, blow: [1660, 84], from: [1225, 345], to: [1590, 338], r: 48, R: 44, L: 182, over: 2.2, unit: [[930, 484], [985, 470], [1400, 433], [1660, 488], [1728, 490], [1712, 832], [1130, 962], [1082, 950], [935, 830]] },
@@ -759,7 +785,7 @@
     });
     const solid = calf({
       add: false, dusk: "", sun: [.93, .37], tone: .84, grain: .66, lay: [.52, .4, .11],
-      deep: "182,86,100", mid: "238,136,88", light: "255,190,112", core: "255,236,186", ink: "92,36,48",
+      deep: "182,86,100", mid: "238,136,88", light: "255,190,112", core: "255,236,186", ink: "92,36,48", face: { core: "255,236,196", iris: "146,70,74", ink: "44,14,22", glass: "222,106,84" },
       skin: [[0, "176,88,112"], [.34, "222,112,96"], [.62, "248,150,88"], [.82, "255,196,112"], [1, "255,232,164"]],
       pics: {
         "": { w: 1920, h: 1080, blow: [1195, 138], from: [1750, 254], to: [1846, 232], clear: [1716, 164], r: 46, R: 40, L: 132, over: 2.2, unit: [[950, 486], [1475, 441], [1708, 492], [1690, 835], [1135, 958], [967, 822]] },
@@ -773,7 +799,7 @@
   // ---- Usma: somebody waits under an umbrella, in the rain below the lantern ------------------------------------------
   const usma = (() => {
     const swarm = grains(1250, 149), rain = grains(26, 151), flung = grains(48, 157), motes = grains(30, 163), glint = grains(340, 167);
-    const HONEY = "255,188,104", LAMP = "255,226,170", RUST = "196,100,44", INKY = "110,50,18";
+    const HONEY = "255,188,104", LAMP = "255,226,170", RUST = "196,100,44", FACE = { core: "255,234,192", iris: "136,76,36", ink: "40,18,8", glass: "212,116,40" };
     const DUR = 12.8, T = { gather: 3.0, up: 4.7, reach: 6.3, spin: 8.6, go: 10.3 };
     const bump = (t, a, b, c, d) => ramp(t, a, b) * (1 - ramp(t, c, d));
     // In units of their height: forward is +x, up is +y from the ground. Capsules [ax, ay, bx, by, r0, r1, far].
@@ -867,14 +893,7 @@
       glow(g, HONEY, x, y, R * 1.15, R * 1.15, a * .66); glow(g, LAMP, x - R * .08, y - R * .1, R * .9, R * .9, a * .3);
       return () => {
         if (a <= .01 || face <= .01) return;
-        const features = grow => p => {
-          p.fillStyle = p.strokeStyle = `rgb(${grow ? "188,96,36" : INKY})`;
-          for (const s of [-1, 1]) eye(p, x + s * R * .33 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.115 + grow), R * (.19 + grow), open);
-          mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.05 + grow));
-        };
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .55, features(.045), .3);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a * .92, features(0), .32);
-        if (open > .5) for (const s of [-1, 1]) grain(g, LAMP, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .075, face * a * .85);
+        gaze(g, FACE, x, y, R, Math.min(1, face * a * 1.15), open, smile, look);
       };
     }
     return {
@@ -1076,16 +1095,7 @@
         const dim = R < 28 ? .7 : 1;
         glow(g, A.light, x, y, R * 1.1, R * 1.1, a * .7 * dim); glow(g, A.core, x - R * .08, y - R * .1, R * .85, R * .85, a * .42 * dim);
         if (face <= .01) return;
-        const small = R < 28, big = small ? 1.3 : 1;
-        const features = grow => p => {
-          p.fillStyle = p.strokeStyle = `rgb(${grow ? A.deep : A.ink})`;
-          for (const s of [-1, 1]) eye(p, x + s * R * .33 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.12 * big + grow), R * (.2 * big + grow), open);
-          mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.053 + grow));
-        };
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .6, features(.045), .3);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a, features(0), .28);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .9, face * a * (small ? .95 : .6), features(0), .2);
-        if (open > .5) for (const s of [-1, 1]) grain(g, A.core, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .08, face * a * .9);
+        gaze(g, A.face, x, y, R, Math.min(1, face * a * 1.15), open, smile, look);
       }
       return {
         dur: { show: DUR }, still: 6.7,
@@ -1195,7 +1205,7 @@
     // The two scenes: a gold tree and a silver one in a dark wood, and an amber one and a frosted one in a misty forest.
     const tone = scene({
       dusk: .62,
-      birds: [{ deep: "184,116,34", mid: "236,172,70", light: "255,210,128", core: "255,240,200", ink: "84,46,8" }, { deep: "120,142,148", mid: "176,194,198", light: "214,228,232", core: "248,252,255", ink: "40,54,62" }],
+      birds: [{ deep: "184,116,34", mid: "236,172,70", light: "255,210,128", core: "255,240,200", ink: "84,46,8", face: { core: "255,240,206", iris: "128,84,32", ink: "36,20,6", glass: "206,136,44" } }, { deep: "120,142,148", mid: "176,194,198", light: "214,228,232", core: "248,252,255", ink: "40,54,62" }],
       pics: {
         "": { w: 1920, h: 1080, meet: [1385, 310], orbit: 130, L: 140, R: 46, exit: [1390, 125], crown: [[1200, 250, 110, 80], [1560, 235, 100, 80]], unit: [[1010, 427], [1040, 405], [1270, 400], [1365, 388], [1610, 398], [1662, 416], [1662, 720], [1610, 765], [1010, 765]] },
         "-m": { w: 960, h: 690, meet: [482, 214], orbit: 96, L: 108, R: 34, exit: [482, 80], crown: [[300, 200, 80, 55], [680, 190, 80, 55]], unit: [[210, 324], [236, 306], [420, 298], [500, 290], [700, 298], [750, 315], [750, 555], [705, 598], [210, 598]] },
@@ -1203,7 +1213,7 @@
     });
     const precision = scene({
       dusk: .56,
-      birds: [{ deep: "174,88,22", mid: "232,144,52", light: "255,192,104", core: "255,232,188", ink: "82,36,6" }, { deep: "92,128,184", mid: "150,184,232", light: "204,224,255", core: "246,251,255", ink: "28,46,84" }],
+      birds: [{ deep: "174,88,22", mid: "232,144,52", light: "255,192,104", core: "255,232,188", ink: "82,36,6", face: { core: "255,236,200", iris: "134,72,30", ink: "38,16,6", glass: "214,112,40" } }, { deep: "92,128,184", mid: "150,184,232", light: "204,224,255", core: "246,251,255", ink: "28,46,84" }],
       pics: {
         "": { w: 1920, h: 1080, meet: [1340, 312], orbit: 126, L: 138, R: 40, exit: [1340, 110], crown: [[1150, 210, 110, 80], [1540, 200, 100, 80]], unit: [[1000, 416], [1045, 405], [1605, 405], [1672, 412], [1670, 712], [1575, 756], [1000, 748]] },
         "-m": { w: 960, h: 690, meet: [478, 222], orbit: 96, L: 108, R: 34, exit: [478, 82], crown: [[240, 190, 85, 60], [700, 180, 85, 60]], unit: [[202, 314], [245, 307], [718, 307], [757, 313], [755, 558], [672, 596], [202, 590]] },
@@ -1216,7 +1226,7 @@
   // ---- Spanda: a little conductor of light calls small fireworks over the city ----------------------------------------------
   const spanda = (() => {
     const DUR = 12.7, T = { gather: 2.9, go: 10.7 };
-    const HONEY = "255,186,92", LAMP = "255,228,172", AMBER = "232,140,50", RUST = "186,92,34", FLAME = "255,166,62", BRIGHT = "255,204,118", DEEPGOLD = "214,112,30";
+    const HONEY = "255,186,92", LAMP = "255,228,172", AMBER = "232,140,50", RUST = "186,92,34", FLAME = "255,166,62", BRIGHT = "255,204,118", DEEPGOLD = "214,112,30", FACE = { core: "255,234,192", iris: "138,78,30", ink: "40,18,6", glass: "218,122,36" };
     const swarm = grains(1100, 211), glint = grains(240, 223), sparks = grains(70, 227), motes = grains(26, 229), shed = grains(96, 233);
     // Where the hands are, from the feet, in units of the height: [time, baton hand x, y, shaping hand x, y]. The right leads.
     const HANDS = [[3.6, .21, .64, -.08, .42], [4.2, .27, .72, -.2, .56], [4.55, .22, .65, -.23, .6], [4.95, .13, .95, -.3, .62], [5.3, .4, .56, -.27, .72],
@@ -1325,16 +1335,7 @@
       glow(g, HONEY, x, y, R * 1.15, R * 1.15, a * .66); glow(g, LAMP, x - R * .08, y - R * .1, R * .9, R * .9, a * .3);
       return () => {
         if (a <= .01 || face <= .01) return;
-        const features = grow => p => {
-          p.fillStyle = p.strokeStyle = `rgb(${grow ? "184,92,32" : "104,46,14"})`;
-          const big = R < 24 ? 1.3 : 1;
-          for (const s of [-1, 1]) eye(p, x + s * R * .34 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.115 * big + grow), R * (.19 * big + grow), open);
-          mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.05 * big + grow));
-        };
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .55, features(.045), .3);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a * .94, features(0), .32);
-        if (R < 24) soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .9, face * a * .7, features(0), .24);
-        if (open > .5) for (const s of [-1, 1]) grain(g, LAMP, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .075, face * a * .85);
+        gaze(g, FACE, x, y, R, Math.min(1, face * a * 1.15), open, smile, look);
       };
     }
     // A small firework of soft grains: it opens, hangs, and sifts down.
@@ -1791,7 +1792,7 @@
   // ---- Home: a paper plane of light goes past the airship outside the window ----------------------------------------------
   const home = (() => {
     const DUR = 11.8, T = { gather: 2.9, fly: 3.7, loop: 5.5, out: 7.1, land: 9.3 };
-    const HONEY = "255,190,104", LAMP = "255,232,190", AMBER = "232,142,62", RUST = "176,92,42";
+    const HONEY = "255,190,104", LAMP = "255,232,190", AMBER = "232,142,62", RUST = "176,92,42", FACE = { core: "255,238,206", iris: "134,84,44", ink: "38,18,10", glass: "206,118,44" };
     const swarm = grains(520, 271), glint = grains(120, 277), tail = grains(520, 281), motes = grains(30, 283);
     // The airship crosses the window once in each pass of the loop film: its middle, in poster pixels, at film time s.
     const shipAt = (P, s) => { const u = (((s + 2.5) % 9) + 9) % 9; return P.ship[0] - P.ship[1] * (u < 4.75 ? u : u - 9); };
@@ -1836,14 +1837,7 @@
       glow(g, HONEY, x, y, R * 1.15, R * 1.15, a * .66); glow(g, LAMP, x - R * .08, y - R * .1, R * .9, R * .9, a * .3);
       return () => {
         if (a <= .01 || face <= .01) return;
-        const features = grow => p => {
-          p.fillStyle = p.strokeStyle = `rgb(${grow ? "184,92,32" : "104,46,14"})`;
-          for (const s of [-1, 1]) eye(p, x + s * R * .33 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.115 + grow), R * (.19 + grow), open);
-          mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.05 + grow));
-        };
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .55, features(.045), .3);
-        soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a * .94, features(0), .32);
-        if (open > .5) for (const s of [-1, 1]) grain(g, LAMP, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .075, face * a * .85);
+        gaze(g, FACE, x, y, R, face * a, open, smile, look);
       };
     }
     return {
@@ -1944,7 +1938,7 @@
   const agni = (() => {
     const swarm = grains(900, 211), dust = grains(150, 223), shed = grains(170, 227), rising = grains(150, 263), ash = grains(40, 229);
     const DUR = 12.8, T = { gather: 3.45, dance: 4.3, turn: 6.15, end: 10.35 };
-    const CORE = "255,230,178", LIGHT = "255,188,96", MID = "248,134,44", DEEP = "214,76,26", INK = "112,36,8";
+    const CORE = "255,230,178", LIGHT = "255,188,96", MID = "248,134,44", DEEP = "214,76,26", FACE = { core: "255,232,190", iris: "150,62,24", ink: "44,14,4", glass: "232,96,28" };
     // The dance, as moments: [time, left hand, right hand, crouch, lean, head tilt, weight (hip aside), shoulder tilt].
     // Units of height, up is +y, +z is toward us. No moment is the same on both sides.
     const KEYS = [
@@ -2063,16 +2057,7 @@
       glow(g, DEEP, x, y, R * 2.3, R * 2.3, a * .42); glow(g, MID, x, y, R * 1.55, R * 1.55, a * .72);
       glow(g, MID, x, y, R * 1.15, R * 1.15, a * .72); glow(g, LIGHT, x - R * .06, y - R * .08, R * .95, R * .95, a * .56 * low);
       if (face <= .01) return;
-      const big = R < 28 ? 1.3 : 1;
-      const features = grow => p => {
-        p.fillStyle = p.strokeStyle = `rgb(${grow ? "188,70,16" : INK})`;
-        for (const s of [-1, 1]) eye(p, x + s * R * .33 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.115 * big + grow), R * (.195 * big + grow), open);
-        mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.052 + grow));
-      };
-      soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .55, features(.045), .3);
-      soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a * .96, features(0), .3);
-      if (R < 28) soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .9, face * a * .8, features(0), .22);
-      if (open > .5) for (const s of [-1, 1]) grain(g, CORE, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .08, face * a * .9);
+      gaze(g, FACE, x, y, R, Math.min(1, face * a * 1.15), open, smile, look);
     }
     return {
       dur: { show: DUR }, still: 5.5,
@@ -2200,7 +2185,7 @@
   const galana = (() => {
     const swarm = grains(1500, 233), wristfall = grains(190, 239), motes = grains(60, 241), heap = grains(190, 251), stream = grains(120, 253);
     const DUR = 12.8, T = { pour: 3.35, drawn: 5.5, spill: 9.55 };
-    const CORE = "255,238,196", LIGHT = "250,192,102", MID = "222,132,58", DEEP = "146,70,40", INK = "92,38,10", ROSE = "236,120,128", SKY = "146,188,240";
+    const CORE = "255,238,196", LIGHT = "250,192,102", MID = "222,132,58", DEEP = "146,70,40", FACE = { core: "255,238,204", iris: "134,74,42", ink: "40,18,8", glass: "208,112,54" }, ROSE = "236,120,128", SKY = "146,188,240";
     const SAND = ["255,206,84", "250,176,64", "240,122,48", "255,226,140"];
     // The hand in units of its length, palm up and seen a little from above, fingers toward +x, down is +y.
     // Each finger: root, heading, three bone lengths, the relaxed turn at each joint (minus curls up), width at root and tip, share of a beckon.
@@ -2297,16 +2282,7 @@
       glow(g, DEEP, x, y, R * 2.3, R * 2.3, a * .42); glow(g, MID, x, y, R * 1.55, R * 1.55, a * .7);
       glow(g, LIGHT, x, y, R * 1.15, R * 1.15, a * .66); glow(g, CORE, x - R * .06, y - R * .08, R * .9, R * .9, a * .3 * low);
       if (face <= .01) return;
-      const big = R < 28 ? 1.3 : 1;
-      const features = grow => p => {
-        p.fillStyle = p.strokeStyle = `rgb(${grow ? "178,86,26" : INK})`;
-        for (const s of [-1, 1]) eye(p, x + s * R * .33 + look[0] * R * .1, y - R * .15 + look[1] * R * .08, R * (.115 * big + grow), R * (.195 * big + grow), open);
-        mouth(p, [x - R * .36, y + R * (.27 - smile * .04), x + R * .03, y + R * (.31 + smile * .3), x + R * .36, y + R * (.26 - smile * .11)], R * (.052 + grow));
-      };
-      soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .28, face * a * .55, features(.045), .3);
-      soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .8, face * a * .96, features(0), .3);
-      if (R < 28) soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .9, face * a * .8, features(0), .22);
-      if (open > .5) for (const s of [-1, 1]) grain(g, CORE, x + s * R * .33 + look[0] * R * .15 - R * .03, y - R * .22 + look[1] * R * .12, R * .08, face * a * .9);
+      gaze(g, FACE, x, y, R, Math.min(1, face * a * 1.15), open, smile, look);
     }
     return {
       dur: { show: DUR }, still: 6.6,
@@ -2441,8 +2417,8 @@
   const meet = (() => {
     const MEET = 14, DUSK = "4,8,18";
     // the lamps' own light: warm honey, and a pale peach cream only a breath rosier
-    const A = { out: "184,100,42", mid: "226,138,60", near: "246,172,90", lamp: "255,214,156", ink: "100,40,10" };
-    const B = { out: "184,110,72", mid: "224,148,104", near: "244,184,142", lamp: "255,224,198", ink: "94,36,16" };
+    const A = { out: "184,100,42", mid: "226,138,60", near: "246,172,90", lamp: "255,214,156", face: { core: "255,236,202", iris: "134,84,44", ink: "38,18,10", glass: "206,118,44" } };
+    const B = { out: "184,110,72", mid: "224,148,104", near: "244,184,142", lamp: "255,224,198", face: { core: "255,234,218", iris: "140,84,66", ink: "44,20,16", glass: "206,112,72" } };
     const bits = [grains(720, 311), grains(600, 313)];
     const slow = (t, at) => blink(at + (t - at) / 2.4, at);                                   // a slow blink
     const bez = (p, u) => { const q = 1 - u; return [0, 1].map(i => q * q * q * p[0][i] + 3 * q * q * u * p[1][i] + 3 * q * u * u * p[2][i] + u * u * u * p[3][i]); };
@@ -2479,16 +2455,7 @@
       g.globalCompositeOperation = "source-over";
       return () => {
       if (face <= .01) return;
-      const small = R < 26 ? 1.45 : 1;                                                         // a phone: a little firmer
-      const glad = .3 + .7 * smile;                                                            // never a straight mouth
-      const features = grow => q => {
-        q.translate(x, y); q.rotate(tilt); q.fillStyle = q.strokeStyle = `rgb(${C.ink})`;
-        for (const s of [-1, 1]) eye(q, s * R * .36 + look[0] * R * .11, -R * .07 + look[1] * R * .08, R * ((R < 26 ? .098 : .084) + grow), R * ((R < 26 ? .158 : .138) + grow), open);
-        mouth(q, [-R * .28 + look[0] * R * .06, R * (.3 - glad * .04), look[0] * R * .08, R * (.32 + glad * .2), R * .28 + look[0] * R * .06, R * (.3 - glad * .07)], R * (.033 + grow));
-      };
-      soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .34, Math.min(1, face * a * .66 * small), features(.04), .2);
-      soft(g, x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6, .85, Math.min(1, face * a * 1.22 * small), features(.01 * small), .08);
-      if (open > .5) for (const s of [-1, 1]) grain(g, C.lamp, x + s * R * .36 + look[0] * R * .15 - R * .02, y - R * .12 + look[1] * R * .1, R * .055, face * a * .6);
+      gaze(g, C.face, x, y, R, Math.min(1, face * a * 1.15), open, smile, look, tilt);
       };
     }
     function draw({ ctx, at, t }) {
