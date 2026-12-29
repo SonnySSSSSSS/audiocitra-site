@@ -613,7 +613,7 @@
   const FIN = [[.19, .09], [.11, .18], [-.01, .265], [-.09, .292], [-.04, .22], [.05, .12]];
   const inside = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   function calf(C) {
-    const swarm = grains(560, 113), shed = grains(46, 127), motes = grains(70, 131), loose = grains(84, 139);
+    const swarm = grains(560, 113), shed = grains(46, 127), motes = grains(70, 131);
     const flesh = (() => { const r = seeded(137), out = []; while (out.length < swarm.length) { const x = r() * 1.06 - .56, y = r() * .42 - .15; if (inside(CALF, x, y) || inside(FIN, x, y)) out.push([x, y]); } return out; })();
     const body = sheet(), tiny = sheet(), small = sheet();
     const bez = (a, c, b, u) => { const q = 1 - u; return [q * q * a[0] + 2 * q * u * c[0] + u * u * b[0], q * q * a[1] + 2 * q * u * c[1] + u * u * b[1]]; };
@@ -649,17 +649,6 @@
       const flap = Math.sin(t * 5.1) * .045;
       const fin = FIN.map(([x, y], i) => [x - (i === 3 ? flap * .4 : 0), y + (i > 1 && i < 5 ? flap : 0)]);
       b.fillStyle = `rgb(${C.mid})`; b.globalAlpha = .95; outline(b, fin, t, L);
-      if (C.sun) {                                          // the low sun: warm on its side, rose shade away from it, a lit rim
-        b.setTransform(dpr, 0, 0, dpr, W / 2, W / 2); b.globalCompositeOperation = "source-atop"; b.globalAlpha = 1;
-        const across = (stops, reach) => { const f = b.createLinearGradient(-C.sun[0] * L * reach, -C.sun[1] * L * reach, C.sun[0] * L * reach, C.sun[1] * L * reach); stops.forEach(([k, c]) => f.addColorStop(k, `rgba(${c})`)); return f; };
-        b.fillStyle = across([[0, "120,58,104,.74"], [.45, "170,80,104,.3"], [.7, "255,170,96,0"], [1, "255,222,140,.85"]], .46); b.fillRect(-S / 2, -S / 2, S, S);
-        b.scale(d, 1); b.rotate(P.an);
-        b.lineWidth = L * .075; b.lineJoin = "round"; const rim = [...CALF, CALF[0]].map(([x, y]) => [x * L, bend(x, y, t) * L]);
-        const sx = d * (C.sun[0] * Math.cos(P.an) + d * C.sun[1] * Math.sin(P.an)), sy = -d * C.sun[0] * Math.sin(P.an) + C.sun[1] * Math.cos(P.an);
-        const lit = b.createLinearGradient(-sx * L * .3, -sy * L * .3, sx * L * .3, sy * L * .3); lit.addColorStop(.35, "rgba(255,214,140,0)"); lit.addColorStop(1, "rgba(255,240,190,.95)");
-        b.strokeStyle = lit; b.beginPath(); rim.forEach((q, i) => i ? b.lineTo(...q) : b.moveTo(...q)); b.stroke();
-        b.globalCompositeOperation = "source-over";
-      }
       b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = "destination-out"; b.globalAlpha = .42; b.fillStyle = b.createPattern(noise, "repeat"); b.fillRect(0, 0, W, W);
       b.globalCompositeOperation = "source-over"; b.globalAlpha = 1;
       const x = P.x - S / 2, y = P.y - S / 2;
@@ -760,11 +749,6 @@
           const age = clamp((t - 11.0 - p.a * .6) / .6); if (age <= 0 || age >= 1) continue;
           grain(g, p.c > .5 ? C.light : C.mid, at.blow[0] + (p.b - .5) * R * 2.4 * age, at.blow[1] - age * R * (.3 + p.d) + (p.e - .5) * R, 1 + p.e * R * .06, Math.sin(Math.PI * age) * .7 * C.grain);
         }
-        if (C.sun && shape > 0) for (const p of loose) {
-          const age = (t * (.5 + p.b * .6) + p.a) % 1, tail = p.i % 3, [hx, hy] = tail ? [-.54, (p.c - .5) * .24] : [-.06 - p.d * .04, .25 + (p.c - .5) * .06];
-          const [x, y] = put(at, P, d, hx - age * (.16 + p.e * .14), hy + (p.d - .5) * age * .2, t);
-          grain(g, p.c > .6 ? C.core : p.c > .25 ? C.light : C.mid, x, y, .8 + p.e * L * .017, shape * (1 - age) * .9);
-        }
         g.globalCompositeOperation = "source-over";
         drawFace?.();
         g.globalAlpha = 1;
@@ -772,7 +756,308 @@
       },
     };
   }
-  // The two scenes: a blue whale asleep in a night sky, and a pale one leaping out of clouds at dusk.
+  // The round light as a body that can be squashed and turned: glow, grains and face. `loose` lets the grains drift apart.
+  function bulb(g, C, bits, x, y, R, a, t, { open = 1, smile = .5, look = [0, 0], face = 1, sx = 1, sy = 1, tilt = 0, loose = 0 } = {}) {
+    if (a <= .01) return;
+    g.save(); g.translate(x, y); g.rotate(tilt); g.scale(sx, sy); g.globalCompositeOperation = "source-over";
+    const whole = a * (1 - loose);
+    glow(g, C.deep, 0, 0, R * 2.3, R * 2.3, whole * .42); glow(g, C.mid, 0, 0, R * 1.55, R * 1.55, whole * .7);
+    glow(g, C.mid, 0, 0, R * 1.15, R * 1.15, whole * .7); glow(g, C.light, -R * .08, -R * .1, R * .95, R * .95, whole * .36);
+    for (const p of bits) {
+      const q = (p.a < .8 ? Math.sqrt(p.b) * 1.04 : 1 + p.b * p.b * .7) * (1 + loose * (1 + p.e * 2)), an = p.c * TAU + t * (p.d - .5) * 1.3, tw = .62 + .38 * Math.sin(t * (3 + p.e * 6) + p.d * 30);
+      grain(g, p.e > .86 ? C.core : p.e > .45 ? C.light : p.e > .2 ? C.mid : C.deep, Math.cos(an) * q * R, Math.sin(an) * q * R, (.9 + p.e * R * .062) * 1.4, a * tw * .75 * (1 - loose * .7));
+    }
+    if (face > .01) gaze(g, C.face, 0, 0, R, Math.min(1, face * whole * 1.15), open, smile, look);
+    g.restore(); g.globalAlpha = 1;
+  }
+  const toward = (look, x, y) => [look[0] * .6 + x, look[1] * .6 + y];           // where the act looks, still leaning to the pointer
+
+  // ---- Laya, Solid: the light has seen the whale leap, and tries it too --------------------------------------------------
+  const leaper = (() => {
+    const DUR = 13.2, bits = grains(330, 401), spray = grains(120, 409), drip = grains(46, 419), wake = grains(60, 421);
+    const C = { deep: "182,86,100", mid: "242,146,84", light: "255,200,118", core: "255,240,200", face: { core: "255,236,196", iris: "146,70,74", ink: "44,14,22", glass: "222,106,84" } };
+    const PUFF = ["255,206,156", "244,170,128", "206,128,118"];
+    // Out of the cloud and back into it: [from, to, start, end, height in radii (0: to the top of the picture)]
+    const HOPS = [[0, 1, 2.35, 3.2, 1.5], [1, 2, 3.55, 4.55, 2.7], [2, 0, 6.35, 8.75, 0]], SINK = 1.35;
+    // Hidden in the cloud, looking out over it, or in the air. `up` is the height above the cloud line, in radii.
+    function body(at, t) {
+      for (const [i, j, t0, t1, h] of HOPS) if (t >= t0 && t < t1) {
+        const u = (t - t0) / (t1 - t0), leap = !h, w = leap ? u + .055 * Math.sin(u * TAU) : u, high = leap ? at.high : h;
+        return { x: lerp(at.pts[i], at.pts[j], w), up: -SINK + (high + SINK) * 4 * w * (1 - w), air: true, leap, u, rise: 1 - 2 * w };
+      }
+      const peep = (a, b, c, d, h) => ramp(t, a, b) * (1 - ramp(t, c, d)) * h;
+      if (t < 2.35) return { x: at.pts[0], up: -SINK + peep(.35, 1.1, 2.0, 2.35, 1.62) };
+      if (t < 3.55) return { x: at.pts[1], up: -SINK };
+      if (t < 6.35) return { x: at.pts[2], up: -SINK + peep(4.75, 5.15, 5.95, 6.3, 1.55) };
+      return { x: at.pts[0], up: -SINK + peep(9.75, 10.35, 12.3, 13.0, 1.66) + (t > 11.2 && t < 12.1 ? Math.abs(Math.sin((t - 11.2) * 10.5)) * .09 : 0) };
+    }
+    return {
+      dur: { show: DUR }, still: 7.4,
+      pics: {
+        "": { w: 1920, h: 1080, pts: [992, 1062, 1132], line: 428, top: 176, R: 40, unit: [[950, 486], [1475, 441], [1708, 492], [1690, 835], [1135, 958], [967, 822]] },
+        "-m": { w: 960, h: 690, pts: [322, 366, 408], line: 246, top: 84, R: 40, unit: [[311, 302], [661, 268], [818, 300], [806, 521], [435, 613], [322, 515]] },
+      },
+      place(G, P) {
+        const R = Math.max(17, P.R * G.k), line = G.pt(0, P.line)[1], pts = P.pts.map(x => Math.min(Math.max(G.pt(x, 0)[0], G.words + R * 2.1), G.S[2] - R * 2.2));
+        const top = Math.max(G.pt(0, P.top)[1], G.S[1] + R * 1.9), high = (line - top) / R;
+        if (high < 3 || pts[2] - pts[0] < R * 1.2) return null;
+        const box = [Math.max(G.words, pts[0] - R * 5), line - R * (high + 3), pts[2] + R * 5, line + R * 3.2];
+        return { x: pts[1], y: line - R, R, pts, line, high, zone: Math.max(46, R * 2.4), layers: [{ name: "glow", r: box }] };
+      },
+      draw({ ctx, at, t, look, shy, still }) {
+        const g = ctx.glow, R = at.R, B = still ? { x: at.pts[1], up: at.high, air: true, leap: true, u: .5, rise: 0 } : body(at, t), x = B.x + shy[0], y = at.line - B.up * R + (B.air ? 0 : shy[1] + Math.sin(t * 2.4) * R * .05);
+        const out = still ? 1 : ramp(t, 0, .8) * (1 - ramp(t, 12.6, 13.1));
+        const cloud = (px, py, r, a, k) => glow(g, PUFF[k], px, py, r, r * .8, a);
+        // under the cloud it only shows as a warm place, moving
+        const under = clamp(-B.up - .2) * out; glow(g, C.mid, x, at.line + R * .35, R * 2.1, R * .95, under * .5); glow(g, C.light, x, at.line + R * .3, R * 1.1, R * .55, under * .45);
+        // the pull of cloud behind the leap
+        if (!still) for (const p of wake) {
+          const b0 = 6.75 + p.a * 1.2, age = (t - b0) / (.7 + p.b * .8); if (age <= 0 || age >= 1) continue;
+          const Q = body(at, b0); cloud(Q.x + (p.c - .5) * R * 1.3, at.line - Q.up * R + R * .9 + age * age * R * 2.2 + (p.d - .5) * R * .5, R * (.16 + .4 * p.e) * (1 + age), Math.sin(Math.PI * Math.sqrt(age)) * .34, p.i % 3);
+        }
+        let tilt = 0, sx = 1, sy = 1, open = 1, smile = .5, see = look, spread = 0;
+        if (B.leap) {                                                             // it leans back as the whale does, floats at the top, and lands on its back
+          spread = ramp(B.u, .16, .4) * (1 - ramp(B.u, .84, .96)); tilt = lerp(.34, -.5, smooth(B.u)); const fast = Math.abs(B.rise); sy = 1 + .16 * fast * fast; sx = 1 / sy;
+          open = 1 - ramp(B.u, .4, .45) * (1 - ramp(B.u, .62, .67)); smile = B.u < .67 ? .55 + .45 * ramp(B.u, .3, .45) : .05; see = toward(look, -.35, B.u < .5 ? -.7 : .8);
+          if (B.u > .67) open = 1.08;
+        } else if (B.air) { const f = Math.abs(B.rise); sy = 1 + .12 * f * f; sx = 1 / sy; tilt = .16 * B.rise; smile = .75; see = toward(look, .5, B.rise > 0 ? -.6 : .7); }
+        else if (t < 2.35) { smile = .45; open = ramp(t, .8, 1.1) * blink(t, 1.55); see = toward(look, .8, -.75); sy = 1 - .16 * ramp(t, 1.95, 2.3); }
+        else if (t < 6.35) { smile = .05; open = .72 * blink(t, 5.35); see = toward(look, -.45, -.85); }                        // now in earnest
+        else {                                                                  // it comes up dazed, blinks the cloud out of its eyes, and laughs
+          const laugh = ramp(t, 11.1, 11.3); open = blink(t, 10.45) * blink(t, 10.72) * blink(t, 10.99) * (1 - laugh); smile = lerp(.3, 1, ramp(t, 10.9, 11.3)); see = toward(look, .75 * ramp(t, 10.6, 10.8), -.65 * ramp(t, 10.6, 10.8)); tilt = .1 * Math.sin(t * 10.5) * laugh * (1 - ramp(t, 12.0, 12.2));
+        }
+        if (spread > .01) {                                                       // two long fins and a fluke, for as long as it dares
+          const flap = Math.sin(t * 5.2) * .16;
+          g.save(); g.translate(x, y); g.rotate(tilt); g.scale(sx, sy);
+          const shape = p => {
+            const f = p.createRadialGradient(0, 0, R * .5, 0, 0, R * 2.7); f.addColorStop(0, `rgba(${C.mid},.95)`); f.addColorStop(.5, `rgba(${C.light},.85)`); f.addColorStop(1, `rgba(${C.core},.6)`); p.fillStyle = f; const w = spread;
+            for (const s of [-1, 1]) {
+              const tx = s * R * (.8 + 1.75 * w), ty = -R * (.2 + .45 * w) + R * flap * 1.4;
+              p.beginPath(); p.moveTo(s * R * .6, -R * .3); p.bezierCurveTo(s * R * (.9 + .3 * w), -R * (.3 + .5 * w), s * R * (.9 + 1.1 * w), -R * (.3 + .62 * w) + R * flap * .6, tx, ty);
+              p.bezierCurveTo(s * R * (.9 + 1.2 * w), -R * .28 * w + R * flap, s * R * (.9 + .6 * w), R * .2, s * R * .6, R * .5); p.fill();
+              p.beginPath(); p.moveTo(0, R * 1.5); p.bezierCurveTo(s * R * .3, R * 1.5, s * R * .8 * w, R * (1.62 - flap * .6), s * R * 1.02 * w, R * (2.14 - flap)); p.bezierCurveTo(s * R * .72 * w, R * (1.96 - flap * .7), s * R * .3, R * 1.92, 0, R * 1.78); p.fill();
+            }
+            p.beginPath(); p.moveTo(-R * .62, R * .6); p.bezierCurveTo(-R * .3, R * 1.0, -R * .12, R * 1.2, -R * .1, R * 1.75); p.lineTo(R * .1, R * 1.75); p.bezierCurveTo(R * .12, R * 1.2, R * .3, R * 1.0, R * .62, R * .6); p.fill();
+          };
+          soft(g, -R * 3, -R * 2.4, R * 6, R * 5.4, .22, spread * out * .8, shape); soft(g, -R * 3, -R * 2.4, R * 6, R * 5.4, .8, spread * out * .55, shape, .34);
+          for (const p of bits) if (p.i % 2) { const s = p.i % 4 > 1 ? 1 : -1, u = p.a; if (p.c < .74) grain(g, p.e > .5 ? C.core : C.light, s * R * (.8 + 1.7 * u * spread), R * (-.12 - .5 * u * spread + flap * 1.4 * u + (p.b - .5) * .55 * (1 - u * .8)), .8 + p.e * R * .055, spread * .75); else grain(g, C.core, s * R * u * spread, R * (1.64 + .42 * u * u - flap * u + (p.b - .5) * .3 * (1 - u)), .8 + p.e * R * .05, spread * .75); }
+          g.restore();
+        }
+        bulb(g, C, bits, x, y, R, out * .95, t, { open, smile, look: see, sx, sy, tilt });
+        // the cloud closes over whatever is below its uneven edge
+        if (B.up < 2.4 && !still) {
+          g.globalCompositeOperation = "destination-out"; const l = at.line, w = R * 3.4;
+          for (let i = -5; i <= 5; i++) glow(g, "0,0,0", x + i * R * .62, l + R * (.62 + .16 * Math.sin(i * 2.7 + x * .02)), R * .72, R * .72, .95);
+          const f = g.createLinearGradient(0, l + R * .25, 0, l + R * .8); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(1, "#000"); g.globalAlpha = 1; g.fillStyle = f; g.fillRect(x - w, l + R * .25, w * 2, R * 4);
+          g.globalCompositeOperation = "source-over";
+          glow(g, C.mid, x, l + R * .5, R * 2, R * .8, under * .42);
+          const near = out * clamp(1.6 - Math.abs(B.up + .3)); for (let i = -3; i <= 3; i++) cloud(x + i * R * .5, l + R * (.42 + .13 * Math.sin(i * 2.3 + 1)), R * (.5 + .12 * Math.cos(i * 1.7)), near * .3, (i + 6) % 3);
+        }
+        // every way out and in throws cloud about, the last one most of all
+        if (!still) for (const [i, j, t0, t1, h] of HOPS) for (const [when, px, big] of [[t0 + (t1 - t0) * (h ? .22 : .1), at.pts[i], h ? .5 : 1], [t1 - (t1 - t0) * (h ? .2 : .1), at.pts[j], h ? .62 : 1.75]]) {
+          if (t < when || t > when + 2.2) continue;
+          for (const p of spray) {
+            if (p.i > 46 * big + 20) break;
+            const age = (t - when) / (.7 + p.b * .75 * big); if (age >= 1) continue;
+            const s = p.c * 2 - 1, reach = R * (big < 1 ? 1.1 : 1.75 * 1.7) * (h || big < 1 ? 1 : big < 1.5 ? .6 : 1), px1 = px + s * reach * (1.5 * Math.sqrt(age)) , py = at.line + R * .3 - (Math.sin(Math.PI * Math.min(1, age * 1.12)) * (1 - s * s * .6) * (.4 + p.d) * reach * 1.15);
+            { const r = R * (.42 + .6 * p.e) * (.6 + age) * (.7 + .3 * big), a = Math.sin(Math.PI * Math.pow(age, .5)); const k = big < 1 ? .55 : 1; cloud(px1, py + r * .25, r, a * .26 * k, 2); cloud(px1, py, r * .85, a * .3 * k, p.i % 2); }
+            if (p.i % 3 === 0) grain(g, C.core, px1 + (p.a - .5) * R, py - R * .2, 1 + p.e * R * .05, (1 - age) * .7);
+          }
+        }
+        // a tuft left on its head, until the laugh shakes it off
+        if (t > 9.75 && !still) {
+          const off = ramp(t, 11.25, 11.9), a = 1.25 * ramp(t, 9.8, 10.2) * (1 - off), hx = x + off * R * 1.1, hy = y - R * 1.02 + off * off * R * 1.2;
+          for (let i = -2; i <= 2; i++) cloud(hx + i * R * .27, hy - R * (.1 - .05 * i * i) , R * (.38 - .05 * Math.abs(i)), a * .75, i & 1 ? 1 : 0);
+          for (const p of drip) { const age = (t - 11.25 - p.a * .6) / .8; if (age > 0 && age < 1) grain(g, PUFF[p.i % 3], x + (p.b * 2 - 1) * R * (.6 + age), y - R * (.9 - p.c * .4) + age * age * R * 1.4, 1 + p.e * R * .08, (1 - age) * .8); }
+        }
+        g.globalAlpha = 1;
+      },
+    };
+  })();
+
+  // ---- Laya, Outsiders: down from the lamp, a print on the wall, itself again in the water ---------------------------------
+  const outsider = (() => {
+    const DUR = 13.6, T = { stamp: 3.25, slide: 5.0, wet: 7.5, through: 8.35, rest: 9.7, rise: 11.8 };
+    const bits = grains(300, 431), ink = grains(44, 433), bubbles = grains(40, 439), foam = grains(60, 443);
+    const C = { deep: "196,100,40", mid: "240,158,72", light: "255,206,128", core: "255,240,204", face: { core: "255,236,198", iris: "134,76,36", ink: "38,18,8", glass: "210,120,44" } };
+    const WET = { deep: "18,104,122", mid: "96,186,176", light: "214,232,178", core: "255,248,214", face: { core: "255,244,208", iris: "60,104,104", ink: "10,30,38", glass: "72,168,160" } };
+    const PAPER = "246,208,138", INK = "24,14,10", RED = "206,28,24";
+    const TOOTH = (() => { const r = seeded(449); return Array.from({ length: 16 }, () => [r(), r(), r()]); })();
+    // Along the wall: the lamp's own patch, over the printed whale's head, then down its long fin.
+    function slide(at, u) {
+      const q = at.way, n = q.length - 1, f = clamp(u) * n, i = Math.min(n - 1, Math.floor(f)), w = f - i, p = j => q[clamp(j, 0, n)];
+      return [0, 1].map(k => { const a = p(i - 1)[k], b = p(i)[k], c = p(i + 1)[k], d = p(i + 2)[k]; return b + .5 * w * (c - a + w * (2 * a - 5 * b + 4 * c - d + w * (3 * (b - c) + d - a))); });
+    }
+    // The light as a block print: paper, black cuts, and a red plate that never quite lines up.
+    function print(g, x, y, R, a, step, tilt, open, look, sq) {
+      if (a <= .01) return;
+      const jog = TOOTH[step % 16];
+      soft(g, x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8, 1.5, a, p => {
+        p.translate(x, y); p.rotate(tilt + (jog[0] - .5) * .05); p.scale(sq, 2 - sq);
+        const disc = (r, dx, dy) => { p.beginPath(); for (let i = 0; i < 26; i++) { const an = i / 26 * TAU, q = r * (1 + (TOOTH[(i + step) % 16][1] - .5) * .035); p.lineTo(dx + Math.cos(an) * q, dy + Math.sin(an) * q); } p.closePath(); p.fill(); };
+        p.fillStyle = `rgb(${RED})`; disc(R * 1.03, R * (.1 + jog[1] * .04), R * (.07 + jog[2] * .04));
+        for (let i = 0; i < 16; i++) {                                              // rays, cut with one stroke each
+          const an = i / 16 * TAU + .1, [u, v] = TOOTH[i], r1 = R * (1.34 + u * .26), w = .05 + v * .035; p.fillStyle = `rgb(${i % 4 ? PAPER : RED})`;
+          p.beginPath(); p.moveTo(Math.cos(an - w) * R * 1.15, Math.sin(an - w) * R * 1.15); p.lineTo(Math.cos(an) * r1, Math.sin(an) * r1); p.lineTo(Math.cos(an + w) * R * 1.15, Math.sin(an + w) * R * 1.15); p.fill();
+        }
+        p.fillStyle = `rgb(${INK})`; disc(R * 1.05, 0, 0); p.fillStyle = `rgb(${PAPER})`; disc(R * .97, 0, 0);
+        p.strokeStyle = p.fillStyle = `rgb(${INK})`;
+        for (let k = 0; k < 4; k++) for (let j = 0; j < 7; j++) { const an = .28 + j * .2 + k * .07, r = R * (.9 - k * .1); p.lineWidth = R * (.045 - k * .007); p.beginPath(); p.arc(0, 0, r, an, an + .13 - k * .015); p.stroke(); }
+        for (const s of [-1, 1]) {
+          const ex = s * R * .36 + look[0] * R * .08, ey = -R * .02 + look[1] * R * .07;
+          p.lineWidth = R * .085; p.beginPath(); p.moveTo(ex - s * R * .2, -R * .5); p.lineTo(ex + s * R * .02, -R * .6); p.lineTo(ex + s * R * .23, -R * .47); p.stroke();
+          if (open) {
+            p.beginPath(); p.ellipse(ex, ey, R * .18, R * .3, 0, 0, TAU); p.fill(); p.fillStyle = `rgb(${PAPER})`;
+            p.beginPath(); p.moveTo(ex - R * .11, ey - R * .02); p.lineTo(ex - R * .03, ey - R * .22); p.lineTo(ex + R * .03, ey - R * .03); p.fill(); p.fillRect(ex + R * .04, ey + R * .1, R * .06, R * .05); p.fillStyle = `rgb(${INK})`;
+          } else { p.lineWidth = R * .1; p.beginPath(); p.moveTo(ex - R * .19, ey + R * .07); p.lineTo(ex, ey - R * .1); p.lineTo(ex + R * .19, ey + R * .07); p.stroke(); }
+        }
+      }, .42);
+    }
+    return {
+      dur: { show: DUR }, still: 3.0,
+      pics: {
+        "": { w: 1920, h: 1080, lamp: [1094, 306], way: [[1086, 364], [1172, 384], [1244, 444], [1222, 560], [1194, 694]], line: 714, rest: [1058, 776], R: 38, unit: [[1326, 388], [1868, 388], [1868, 690], [1326, 690]] },
+        "-m": { w: 960, h: 690, lamp: [407, 176], way: [[404, 214], [458, 226], [506, 268], [488, 352], [470, 440]], line: 451, rest: [396, 497], R: 42, unit: [[562, 233], [925, 233], [925, 435], [562, 435]] },
+      },
+      place(G, P) {
+        const R = Math.max(17, P.R * G.k), at = p => { const q = G.pt(p[0], p[1]); q[0] = Math.max(q[0], G.words + R * 2.1); return q; };
+        const lamp = at(P.lamp), way = P.way.map(at), rest = at(P.rest), line = G.pt(0, P.line)[1];
+        if (lamp[1] - R < G.S[1] || rest[1] + R > G.S[3] || way[2][0] - way[0][0] < R * 1.2) return null;
+        const xs = [lamp, rest, ...way].map(q => q[0]), box = [Math.max(G.words, Math.min(...xs) - R * 4), lamp[1] - R * 3, Math.max(...xs) + R * 5, rest[1] + R * 4];
+        return { x: way[0][0], y: way[0][1], R, lamp, way, rest, line, zone: Math.max(46, R * 2.4), layers: [{ name: "glow", r: box }] };
+      },
+      draw({ ctx, at, t, look, shy, still }) {
+        const g = ctx.glow, R = at.R, [sx0, sy0] = at.way[0], L = at.line;
+        // from the lamp's mouth it swells, lets go, and hangs in its light
+        if (t < T.stamp + .1) {
+          const born = ramp(t, 0, .9), fall = ramp(t, .7, 1.35), press = still ? 0 : ramp(t, 2.95, T.stamp);
+          const x = lerp(at.lamp[0], sx0, fall) + shy[0] * (1 - press), y = lerp(at.lamp[1], sy0, fall) + shy[1] * (1 - press) + Math.sin(t * 2.4) * R * .06 * fall - Math.sin(Math.PI * ramp(t, 2.55, 3.05)) * R * .28;
+          glow(g, C.light, at.lamp[0], at.lamp[1], R * 1.3, R * .8, born * (1 - fall) * .7);
+          const see = t < 1.9 ? toward(look, .1, .75) : t < 2.6 ? toward(look, .7, .35) : look;                     // it studies the whale on the wall
+          bulb(g, C, bits, x, y, R * (.35 + .65 * Math.max(fall, born * .4)) * (1 + .1 * press), born * (1 - ramp(t, T.stamp, T.stamp + .1)), t, { open: ramp(t, 1.15, 1.45) * blink(t, 2.05), smile: .5 + .4 * ramp(t, 2.4, 2.7), look: see, face: ramp(t, .95, 1.25), sy: 1 + .22 * Math.sin(Math.PI * fall), sx: 1 - .1 * Math.sin(Math.PI * fall) });
+        }
+        if (still) return;
+        const frame = Math.floor(t * 9), ts = frame / 9;                               // a print moves in steps, as if cut anew each time
+        const under = ramp(t, T.wet, T.through), dive = lerp(at.way[at.way.length - 1][1], L + R * 1.8, under), tip = at.way[at.way.length - 1][0];
+        if (t >= T.stamp && t < T.through) {
+          const u = clamp((ts - T.slide) / (T.wet - T.slide)), e = u < .3 ? u * u / .3 * .75 : lerp(.225, 1, (u - .3) / .7), [px, py] = t < T.wet ? slide(at, e) : [tip, dive];
+          const hit = clamp((t - T.stamp) / .28), sq = 1 + .16 * (1 - hit) * Math.cos(hit * 9), turn = u > 0 && u < 1 ? Math.sin(ts * 5) * .16 : 0;
+          const see = t < 4.0 ? [0, 0] : t < 4.35 ? [-1, .3] : t < 4.8 ? [1, .4] : [.2, 1], open = !(ts > 3.9 && ts < 4.05 || ts > 6.1 && ts < 6.7);
+          g.save(); g.beginPath(); g.rect(px - R * 4, 0, R * 8, L); g.clip();
+          glow(g, C.deep, px, py, R * 2.2, R * 2.2, .34); print(g, px, py, R * .96, 1, frame, turn, open, see, sq); g.restore();
+        }
+        // ink thrown out where it struck the wall
+        for (const p of ink) { const age = (t - T.stamp) / (.5 + p.b * .5); if (age <= 0 || age >= 1) continue; const an = p.a * TAU, r = R * (1 + 1.5 * Math.sqrt(age) * (.4 + p.c)); g.globalAlpha = (1 - age) * .9; g.fillStyle = `rgb(${p.i % 3 ? PAPER : RED})`; const s = R * (.03 + .07 * p.d); g.fillRect(sx0 + Math.cos(an) * r, sy0 + Math.sin(an) * r + age * age * R * .6, s * 1.6, s); }
+        // through the surface: flat above it, alive below it
+        if (t >= T.wet) {
+          const go = ramp(t, T.through, T.rest), up = ramp(t, T.rise, DUR - .5), sway = Math.sin(t * 1.5) * R * .1 * go;
+          const x = lerp(tip, at.rest[0], go) + sway + shy[0] * go, y = lerp(dive, at.rest[1], go) + Math.sin(Math.PI * go) * R * .5 + Math.sin(t * 1.9) * R * .07 * go + shy[1] * go - up * (at.rest[1] - L + R * .4);
+          const life = 1 - ramp(t, DUR - .95, DUR - .1), glad = ramp(t, 11.0, 11.2);
+          g.save(); g.beginPath(); g.rect(x - R * 6, L, R * 12, R * 9); g.clip();
+          glow(g, WET.deep, x, y, R * 3.4, R * 2.8, .6 * life);
+          bulb(g, WET, bits, x, y, R, .96 * life, t, { open: blink(t, 8.75) * blink(t, 10.2) * (1 - glad), smile: .5 + .5 * ramp(t, 10.5, 11.1), look: t < T.rest ? toward(look, -.6 * go, .3) : toward(look, .45, .85), tilt: -.24 * Math.sin(Math.PI * go) + Math.sin(t * 1.7) * .04 * go, sx: 1 + .035 * Math.sin(t * 3.1), sy: 1 - .035 * Math.sin(t * 3.1), loose: up * .55, face: 1 - ramp(t, DUR - 1.2, DUR - .8) });
+          g.lineWidth = Math.max(.7, R * .035);
+          for (const p of bubbles) {
+            const b0 = T.wet + .25 + p.a * 5.0, age = (t - b0) / (.9 + p.b * .8); if (age <= 0 || age >= 1) continue;
+            const go0 = ramp(b0, T.through, T.rest), bx = lerp(tip, at.rest[0], go0) + (p.c - .5) * R * 2 + Math.sin(age * 9 + p.d * 9) * R * .1, by = lerp(L + R * 1.6, at.rest[1], go0) + R * .7 - age * R * 2.6, r = R * (.05 + .11 * p.e);
+            g.globalAlpha = Math.sin(Math.PI * age) * .75; g.strokeStyle = `rgb(${WET.light})`; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.stroke(); grain(g, WET.core, bx - r * .35, by - r * .4, Math.max(1, r * .55), Math.sin(Math.PI * age) * .9);
+          }
+          g.restore();
+        }
+        // rings on the water, going in and going home; then the lamp is a little brighter
+        for (const [when, rx] of [[T.wet, tip], [T.wet + .45, tip], [DUR - 1.5, at.rest[0]], [DUR - 1.15, at.rest[0]]]) {
+          const age = (t - when) / 1.5; if (age <= 0 || age >= 1) continue;
+          for (const s of [-1, 1]) for (const p of foam) { const r = R * (.5 + 3.4 * Math.sqrt(age)), an = p.a * Math.PI; grain(g, p.e > .5 ? C.core : C.light, rx + s * Math.cos(an * .5) * r, L + Math.sin(an) * R * .16 * (1 + age) + (p.b - .5) * 2, 1 + p.e * R * .05, (1 - age) * .6); }
+          glow(g, C.light, rx, L + R * .05, R * (1 + 3 * age), R * .3, (1 - age) * .55);
+        }
+        const home = Math.sin(Math.PI * ramp(t, DUR - .9, DUR)); glow(g, C.light, at.lamp[0], at.lamp[1] + R * .4, R * 2.6, R * 1.7, home * .5); glow(g, C.core, at.lamp[0], at.lamp[1], R * .9, R * .5, home * .7);
+        g.globalAlpha = 1;
+      },
+    };
+  })();
+
+  // ---- Samya, Precision: the cold draws it out into six even arms, and the low sun lets it go -----------------------------
+  const flake = (() => {
+    const DUR = 13.6, T = { cold: 2.7, arms: 3.5, each: .42, turn: 6.5, sun: 8.7, thaw: 9.6 };
+    const bits = grains(330, 457), rime = grains(150, 461), ray = grains(90, 463), drops = grains(36, 467);
+    const WARM = { deep: "174,88,22", mid: "236,152,60", light: "255,200,116", core: "255,238,204", face: { core: "255,236,200", iris: "134,72,30", ink: "38,16,6", glass: "214,112,40" } };
+    const COLD = { deep: "70,112,176", mid: "146,186,236", light: "208,228,255", core: "250,253,255", face: { core: "236,246,255", iris: "72,108,152", ink: "16,30,50", glass: "118,172,226" } };
+    const TWIGS = [[.4, .5], [.62, .4], [.82, .22]];                           // where on the arm, how long
+    const settle = u => { const w = clamp(u); return w >= 1 ? 1 : 1 - Math.pow(1 - w, 3) * Math.cos(w * 7); };
+    return {
+      dur: { show: DUR }, still: 1.8,
+      pics: {
+        "": { w: 1920, h: 1080, at: [1338, 276], sun: [1726, 372], R: 42, unit: [[1000, 416], [1045, 405], [1605, 405], [1672, 412], [1670, 712], [1575, 756], [1000, 748]] },
+        "-m": { w: 960, h: 690, at: [478, 196], sun: [806, 284], R: 44, unit: [[202, 314], [245, 307], [718, 307], [757, 313], [755, 558], [672, 596], [202, 590]] },
+      },
+      place(G, P) {
+        const R = Math.max(16, P.R * G.k), reach = R * 2.65, mid = G.pt(P.at[0], P.at[1]), sun = G.pt(P.sun[0], P.sun[1]);
+        mid[0] = clamp(mid[0], G.words + reach + 6, G.S[2] - reach - 6); mid[1] = Math.max(mid[1], G.S[1] + reach);
+        if (G.S[2] - G.words < reach * 2.4 || mid[1] + R * 1.2 > G.pt(0, P.unit[1][1])[1]) return null;
+        const box = [Math.max(G.words, mid[0] - R * 6), mid[1] - R * 5, Math.max(sun[0], mid[0]) + R * 5, Math.max(sun[1], mid[1]) + R * 5];
+        return { x: mid[0], y: mid[1], R, sun, floor: G.pt(0, P.unit[1][1])[1], zone: Math.max(46, R * 2.4), layers: [{ name: "shade", r: box }, { name: "glow", r: box }] };
+      },
+      draw({ ctx, at, t, look, shy, still }) {
+        const g = ctx.glow, dim = ctx.shade, R = at.R, born = still ? 1 : ramp(t, 0, 1.1), gone = still ? 0 : ramp(t, 12.3, DUR - .1);
+        const cold = still ? 0 : ramp(t, T.cold, T.arms + .5) * (1 - ramp(t, T.sun + .3, T.thaw + .6)), shiver = still ? 0 : ramp(t, T.cold - .1, T.cold + .15) * (1 - ramp(t, T.arms - .1, T.arms + .2));
+        const x = lerp(at.x + shy[0] * (1 - cold), at.sun[0], gone * gone) + Math.sin(t * 46) * R * .035 * shiver, y = lerp(at.y + shy[1] * (1 - cold), at.sun[1], gone * gone) + Math.sin(t * 2.4) * R * .07 * (1 - cold) - Math.sin(Math.PI * gone) * R * .8, size = 1 - gone * .72;
+        const whole = born * (1 - ramp(gone, .8, 1)), sunny = still ? 0 : ramp(t, T.sun, T.thaw) * (1 - ramp(t, 11.3, 12.2));
+        glow(dim, "0,0,0", x, y, R * 3.6 * size, R * 3.2 * size, whole * (.3 + .32 * cold)); glow(dim, "0,0,0", x, y, R * 2, R * 2, whole * .3 * cold); dim.globalAlpha = 1;
+        // the ray: it leaves the sun and finds the flake
+        if (sunny > .01) {
+          const reach = ramp(t, T.sun, T.sun + .7), dx = x - at.sun[0], dy = y - at.sun[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+          const f = g.createLinearGradient(at.sun[0], at.sun[1], x, y); f.addColorStop(0, "rgba(255,226,160,.85)"); f.addColorStop(clamp(reach, .02, .98), "rgba(255,206,128,.45)"); f.addColorStop(1, reach >= 1 ? "rgba(255,206,128,.4)" : "rgba(255,206,128,0)");
+          soft(g, Math.min(x, at.sun[0]) - R * 2, Math.min(y, at.sun[1]) - R * 2, Math.abs(dx) + R * 4, Math.abs(dy) + R * 4, .16, sunny * .85, p => {      // a few uneven shafts, like the scene's own
+            p.fillStyle = f; for (const [a, b, k] of [[-1.25, -.75, .5], [-.8, -.1, .8], [-.35, .5, 1], [.3, .8, .7], [.95, 1.2, .4]]) { p.globalAlpha = k * (.6 + .12 * Math.sin(t * 1.3 + a * 5)); p.beginPath(); p.moveTo(at.sun[0], at.sun[1]); p.lineTo(x + nx * R * a, y + ny * R * a); p.lineTo(x + nx * R * b, y + ny * R * b); p.fill(); }
+          });
+          for (const p of ray) { const u = (p.a + t * (.12 + p.b * .16)) % 1; if (u > reach) continue; grain(g, p.e > .6 ? WARM.core : WARM.light, at.sun[0] + dx * u + nx * (p.c - .5) * R * 2.4 * u, at.sun[1] + dy * u + ny * (p.c - .5) * R * 2.4 * u, .8 + p.e * R * .045, sunny * Math.sin(Math.PI * u) * .8); }
+          glow(g, WARM.core, at.sun[0], at.sun[1], R * 1.3, R * 1.3, sunny * .5);
+        }
+        // the arms, one after the other, each like the last; then two sixths of a turn, by the clock
+        const turn = still ? 0 : (settle((t - T.turn) / .8) + settle((t - T.turn - 1.05) / .8)) * Math.PI / 3, spark = (t - T.turn + .45) / .75, inner = R * .98;
+        let growing = -1;
+        if (!still) for (let k = 0; k < 6; k++) {
+          const grow = smooth(clamp((t - T.arms - k * T.each) / (T.each * 1.25))); if (grow > 0 && grow < .8) growing = k;
+          const an = -Math.PI / 2 + k * Math.PI / 3 + turn, facing = Math.cos(an - Math.atan2(at.sun[1] - at.y, at.sun[0] - at.x));     // the side nearest the sun warms and melts first
+          const gold = ramp(t, T.sun + .5 - facing * .3, T.thaw + .2 - facing * .35), melt = ramp(t, T.thaw + .35 - facing * .35, T.thaw + 1.5 - facing * .4), len = R * 1.5 * grow * (1 - melt);
+          if (len < 1) continue;
+          const ux = Math.cos(an), uy = Math.sin(an), pt = (r, s = 0) => [x + ux * (inner + r) - uy * s, y + uy * (inner + r) + ux * s], a = 1 - melt * .6, full = R * 1.5;
+          const lines = [[pt(-R * .12), pt(len)]];
+          for (const [w, h] of TWIGS) { const own = clamp((len / full - w) / .18); if (own > 0) for (const s of [-1, 1]) lines.push([pt(full * w), pt(full * w + full * h * own * .5, s * full * h * own * .866)]); }
+          const tip = clamp((len / full - .9) * 10);
+          g.lineCap = "round"; g.lineJoin = "round";
+          for (const [rgb, w, al] of [["96,150,226", .26, .22], ["150,196,250", .12, .5], ["250,253,255", .05, 1]]) for (const [tone, part] of [[rgb, 1 - gold], [w > .2 ? "214,112,30" : w > .1 ? "255,190,96" : "255,244,214", gold]]) {
+            if (part < .02) continue; g.globalAlpha = al * a * part; g.strokeStyle = `rgb(${tone})`; g.lineWidth = Math.max(w > .1 ? 1.6 : .9, R * w);
+            g.beginPath(); for (const [p, q] of lines) { g.moveTo(...p); g.lineTo(...q); }
+            if (tip > 0) { const c = full, r = R * .13 * tip; g.moveTo(...pt(c - r)); g.lineTo(...pt(c, r * .7)); g.lineTo(...pt(c + r, 0)); g.lineTo(...pt(c, -r * .7)); g.closePath(); }
+            g.stroke();
+          }
+          if (grow < 1) glow(g, COLD.core, ...pt(len), R * .3, R * .3, .9);                                        // where the frost is just now
+          const s = 1 - Math.abs(spark * 7 - k - .5) * 1.1; if (s > 0) { const q = pt(full + R * .05); glow(g, COLD.core, ...q, R * .5, R * .07, s); glow(g, COLD.core, ...q, R * .07, R * .5, s); glow(g, COLD.core, ...q, R * .25, R * .25, s * .8); }
+          // what melts falls as drops
+          if (melt > .05) for (const p of drops) { if (p.i % 6 !== k) continue; const age = (t - (T.thaw + .5 - facing * .35 + p.a * .9)) / (.65 + p.b * .3); if (age <= 0 || age >= 1) continue; const q = pt(full * (.2 + p.c * .7) * (1 - p.a * .7), (p.d - .5) * R * .5), py = q[1] + age * age * R * 3; if (py < at.floor) { glow(g, WARM.light, q[0], py, R * .055 + 1, R * (.1 + .12 * age) + 1, 1 - age * .5); } }
+        }
+        // the light itself, with frost over it while it is held
+        const dread = shiver, follow = growing >= 0 ? [Math.cos(-Math.PI / 2 + growing * Math.PI / 3) * .95, Math.sin(-Math.PI / 2 + growing * Math.PI / 3) * .95] : null;
+        const bliss = still ? 0 : ramp(t, T.thaw - .1, T.thaw + .15) * (1 - ramp(t, 10.95, 11.15)), last = ramp(t, 12.15, 12.3);
+        const see = follow ? toward(look, ...follow) : t > T.sun && t < 11 ? toward(look, .75, .3) : t > 11.3 ? toward(look, .75, .25) : dread > .3 ? [0, -.5] : look;
+        const mood = still ? .9 : dread > .01 ? lerp(.7, 0, dread) : t < T.arms ? .45 + .4 * ramp(t, 1.6, 2.1) : t < T.turn - .5 ? .35 : .85, wide = 1 + .06 * bliss * Math.sin(t * 4);
+        const O = { open: ramp(t, .9, 1.2) * blink(t, 1.9) * blink(t, 6.2) * (1 - bliss) * (1 - last) * (1 - .3 * dread), smile: mood, look: see, face: still ? 1 : ramp(t, .7, 1.0) * (1 - ramp(gone, .45, .75)), sx: wide, sy: 2 - wide, loose: gone * .35 };
+        if (still) O.open = 1;
+        glow(g, WARM.light, x, y, R * 2.1 * size, R * 2.1 * size, whole * .5 * (1 - cold)); glow(g, WARM.core, x, y, R * 1.3 * size, R * 1.3 * size, whole * .5 * (1 - cold));
+        bulb(g, WARM, bits, x, y, R * (.5 + .5 * born) * size, whole, t, O);
+        if (cold > .01) {
+          bulb(g, COLD, bits, x, y, R, cold * .97, t * .12, O);
+          g.lineJoin = "round";                                                 // a thin six-sided plate round the face
+          for (const [w, al, rgb] of [[.13, .35, "150,196,250"], [.045, .95, "250,253,255"]]) { g.globalAlpha = al * cold; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = Math.max(.9, R * w); g.beginPath(); for (let k = 0; k < 6; k++) { const an = turn + (k + .5) * Math.PI / 3; g.lineTo(x + Math.cos(an) * R * 1.1, y + Math.sin(an) * R * 1.1); } g.closePath(); g.stroke(); }
+          for (const p of rime) { const an = p.a * TAU, r = R * (1.05 + p.b * p.b * 1.5), tw = Math.max(0, Math.sin(t * (1.5 + p.c * 3) + p.d * 30)); grain(g, p.e > .5 ? COLD.core : COLD.light, x + Math.cos(an) * r, y + Math.sin(an) * r + ((t * .1 + p.d) % 1 - .5) * R * .5, .7 + p.e * R * .035, cold * tw * .8); }
+        }
+        g.globalAlpha = 1;
+      },
+    };
+  })();
+
+  // The three scenes: a blue whale asleep in a night sky, a pale one leaping out of clouds at dusk, a printed one on a wall.
   const laya = (() => {
     const tube = calf({
       add: true, dusk: "86,100,148", tone: .86, grain: .55, lay: [.62, .6, .2],
@@ -783,17 +1068,8 @@
         "-m": { w: 960, h: 690, blow: [830, 45], from: [478, 188], to: [770, 184], r: 30, R: 36, L: 140, over: 1.4, unit: [[297, 294], [333, 286], [615, 263], [800, 296], [831, 300], [822, 520], [432, 610], [398, 600], [297, 520]] },
       },
     });
-    const solid = calf({
-      add: false, dusk: "", sun: [.93, .37], tone: .84, grain: .66, lay: [.52, .4, .11],
-      deep: "182,86,100", mid: "238,136,88", light: "255,190,112", core: "255,236,186", ink: "92,36,48", face: { core: "255,236,196", iris: "146,70,74", ink: "44,14,22", glass: "222,106,84" },
-      skin: [[0, "176,88,112"], [.34, "222,112,96"], [.62, "248,150,88"], [.82, "255,196,112"], [1, "255,232,164"]],
-      pics: {
-        "": { w: 1920, h: 1080, blow: [1195, 138], from: [1750, 254], to: [1846, 232], clear: [1716, 164], r: 46, R: 40, L: 132, over: 2.2, unit: [[950, 486], [1475, 441], [1708, 492], [1690, 835], [1135, 958], [967, 822]] },
-        "-m": { w: 960, h: 690, blow: [500, 52], from: [150, 182], to: [330, 168], r: 30, R: 36, L: 134, over: 1.4, unit: [[311, 302], [661, 268], [818, 300], [806, 521], [435, 613], [322, 515]] },
-      },
-    });
-    tube.key = "laya:tube"; solid.key = "laya:solid";                    // each scene keeps its own time
-    return { version: src => /laya-outsiders\//.test(src) ? null : /laya-solid\//.test(src) ? solid : tube };   // Outsiders has no light
+    tube.key = "laya:tube"; leaper.key = "laya:solid"; outsider.key = "laya:outsiders";                    // each scene keeps its own time
+    return { version: src => /laya-outsiders\//.test(src) ? outsider : /laya-solid\//.test(src) ? leaper : tube };
   })();
 
   // ---- Usma: somebody waits under an umbrella, in the rain below the lantern ------------------------------------------
@@ -1211,16 +1487,8 @@
         "-m": { w: 960, h: 690, meet: [482, 214], orbit: 96, L: 108, R: 34, exit: [482, 80], crown: [[300, 200, 80, 55], [680, 190, 80, 55]], unit: [[210, 324], [236, 306], [420, 298], [500, 290], [700, 298], [750, 315], [750, 555], [705, 598], [210, 598]] },
       },
     });
-    const precision = scene({
-      dusk: .56,
-      birds: [{ deep: "174,88,22", mid: "232,144,52", light: "255,192,104", core: "255,232,188", ink: "82,36,6", face: { core: "255,236,200", iris: "134,72,30", ink: "38,16,6", glass: "214,112,40" } }, { deep: "92,128,184", mid: "150,184,232", light: "204,224,255", core: "246,251,255", ink: "28,46,84" }],
-      pics: {
-        "": { w: 1920, h: 1080, meet: [1340, 312], orbit: 126, L: 138, R: 40, exit: [1340, 110], crown: [[1150, 210, 110, 80], [1540, 200, 100, 80]], unit: [[1000, 416], [1045, 405], [1605, 405], [1672, 412], [1670, 712], [1575, 756], [1000, 748]] },
-        "-m": { w: 960, h: 690, meet: [478, 222], orbit: 96, L: 108, R: 34, exit: [478, 82], crown: [[240, 190, 85, 60], [700, 180, 85, 60]], unit: [[202, 314], [245, 307], [718, 307], [757, 313], [755, 558], [672, 596], [202, 590]] },
-      },
-    });
-    tone.key = "samya:tone"; precision.key = "samya:precision";                    // each scene keeps its own time
-    return { version: src => /samya-precision\//.test(src) ? precision : tone };
+    tone.key = "samya:tone"; flake.key = "samya:precision";                    // each scene keeps its own time
+    return { version: src => /samya-precision\//.test(src) ? flake : tone };
   })();
 
   // ---- Spanda: a little conductor of light calls small fireworks over the city ----------------------------------------------
