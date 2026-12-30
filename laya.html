@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="site.css?v=film21">
 <link rel="stylesheet" href="development.css?v=4">
 <link rel="stylesheet" href="lab.css">
-<link rel="stylesheet" href="drawing.css"></head><body class="development" style="--accent:#88bff4">
+<link rel="stylesheet" href="drawing.css"><link rel="stylesheet" href="scrolly.css?v=9"></head><body class="development" style="--accent:#88bff4">
 <main id="main">
 <div class="wrap intro">
 <header class="hero"><span class="eyebrow">Compressor · In development</span>
@@ -24,6 +24,121 @@
 <a class="btn" href="#listen">Listen ↓</a></div></header>
 <div class="schematic"><input type="radio" name="face" id="cobalt" checked aria-label="Cobalt"><input type="radio" name="face" id="ivory" aria-label="Ivory"><div class="faces"><label for="cobalt">Cobalt</label><label for="ivory">Ivory</label></div><figure class="drawing" id="draw-laya"><svg viewBox="0 0 1000 750" role="img" aria-label="Laya · Cobalt control guide"><image transform="translate(500 375) scale(1.12) translate(-500 -375)" href="img/laya-hero.webp" x="0" y="94" width="1000" height="562.5"/><g><path d="M65 73V132L428 308"/><path class="tick" d="M59 73H71"/><circle cx="428" cy="308" r="6"/><text x="65" y="54" text-anchor="start"><tspan class="ref">01</tspan> Model panel</text></g><g><path d="M935 73V132L662 370"/><path class="tick" d="M929 73H941"/><circle cx="662" cy="370" r="6"/><text x="935" y="54" text-anchor="end">Gain reduction <tspan class="ref">02</tspan></text></g><g><path d="M65 677V618L539 507"/><path class="tick" d="M59 677H71"/><circle cx="539" cy="507" r="6"/><text x="65" y="717" text-anchor="start"><tspan class="ref">03</tspan> Preamp drive</text></g><g><path d="M935 677V618L610 495"/><path class="tick" d="M929 677H941"/><circle cx="610" cy="495" r="6"/><text x="935" y="717" text-anchor="end">Parallel mix <tspan class="ref">04</tspan></text></g></svg><figcaption class="control-notes"><div><b>01 &nbsp;Model panel</b>Switch compressors and the panel changes with the circuit. Solid and Tube each have seven models.</div><div><b>02 &nbsp;Gain reduction</b>The bright trace shows how far each hit pulls the gain down and how fast it recovers.</div><div><b>03 &nbsp;Preamp drive</b>Switch the preamp in for colour, then adjust Drive independently of the wet/dry blend.</div><div><b>04 &nbsp;Parallel mix</b>Blend the compressed signal with the time-aligned dry track to bring the attack back.</div></figcaption></figure><figure class="drawing" id="draw-ivory"><svg viewBox="0 0 1000 750" role="img" aria-label="Laya · Ivory control guide"><image transform="translate(500 375) scale(1.12) translate(-500 -375)" href="img/laya-ivory-hero.webp" x="0" y="94" width="1000" height="562.5"/><g><path d="M65 73V132L474 396"/><path class="tick" d="M59 73H71"/><circle cx="474" cy="396" r="6"/><text x="65" y="54" text-anchor="start"><tspan class="ref">01</tspan> Gain reduction</text></g><g><path d="M935 73V132L688 308"/><path class="tick" d="M929 73H941"/><circle cx="688" cy="308" r="6"/><text x="935" y="54" text-anchor="end">Model panel <tspan class="ref">02</tspan></text></g><g><path d="M65 677V618L539 524"/><path class="tick" d="M59 677H71"/><circle cx="539" cy="524" r="6"/><text x="65" y="717" text-anchor="start"><tspan class="ref">03</tspan> Preamp drive</text></g><g><path d="M935 677V618L597 516"/><path class="tick" d="M929 677H941"/><circle cx="597" cy="516" r="6"/><text x="935" y="717" text-anchor="end">Parallel mix <tspan class="ref">04</tspan></text></g></svg><figcaption class="control-notes"><div><b>01 &nbsp;Gain reduction</b>The bright trace shows how far each hit pulls the gain down and how fast it recovers.</div><div><b>02 &nbsp;Model panel</b>Switch compressors and the panel changes with the circuit. Solid and Tube each have seven models.</div><div><b>03 &nbsp;Preamp drive</b>Switch the preamp in for colour, then adjust Drive independently of the wet/dry blend.</div><div><b>04 &nbsp;Parallel mix</b>Blend the compressed signal with the time-aligned dry track to bring the attack back.</div></figcaption></figure></div>
 </div>
+<!-- scroll story --><section class="scrolly" data-scrolly="laya-story" style="--len:19.0" aria-label="Laya">
+  <div class="sc-stage">
+    <canvas aria-hidden="true"></canvas>
+<div class="sc-words">
+      <div class="sc-ch" data-ch="open"><img data-src="3d/scroll/laya-story/open/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/open/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text sc-charted">
+          <div class="sc-beat" data-beat="a">
+            <h2><span class="ln"><span>Can you hear what it's doing?</span></span> <span class="ln"><span><em>No? Good.</em></span></span></h2>
+          </div>
+          <div class="sc-beat" data-beat="b">
+            <p class="ln sc-quote"><span>Same drum break. Go listen. I'll shut up.</span></p>
+          </div>
+          <div class="sc-beat charted" data-beat="c">
+            <h3 class="ln"><span>Compression in one look</span></h3>
+            <p class="ln sc-big sc-gold"><span>Grab.</span></p>
+            <p class="ln sc-big sc-gold"><span>Let go.</span></p>
+          </div>
+          <figure class="sc-chart short" data-beats="c" role="img" aria-label="Measured on Laya Solid, VCA, ratio 4 to 1: level in against level out. Above the threshold a tone at 0 dB comes out at −11.3 dB.">
+            <div class="sc-plot" aria-hidden="true">
+              <i class="gy" style="top:86.36%"><b>−36</b></i>
+              <i class="gy" style="top:45.45%"><b>−18</b></i>
+              <i class="gy zero" style="top:4.55%"><b>0 out</b></i>
+              <i class="gx" style="left:0.0%"><b>−42</b></i>
+              <i class="gx" style="left:28.57%"><b>−30</b></i>
+              <i class="gx" style="left:57.14%"><b>−18</b></i>
+              <i class="gx" style="left:100.0%"><b>0 dB in</b></i>
+              <svg class="ref" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,100 7.14,93.18 14.29,86.36 21.43,79.55 28.57,72.73 35.71,65.91 42.86,59.09 50,52.27 57.14,45.45 64.29,38.64 71.43,31.82 78.57,25 85.71,18.18 92.86,11.36 100,4.55"/></svg>
+              <svg class="two" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,100 7.14,93.18 14.29,86.36 21.43,79.55 28.57,72.73 35.71,65.91 42.86,59.09 50,52.27 57.14,45.45 64.29,38.66 71.43,36.95 78.57,35.25 85.71,33.55 92.86,31.84 100,30.14"/></svg>
+              <i class="dot under" data-at="c" style="left:100.0%;top:30.14%"><b>−11.3</b></i>
+              <p class="key low"><span class="two">Solid, VCA, 4:1</span></p>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="tube"><img data-src="3d/scroll/laya-story/tube/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/tube/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="t">
+            <p class="ln sc-quote"><span>Seven valve designs, from a broadcast limiter on a vocal to a vari-mu bus compressor across the whole mix.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="solid"><img data-src="3d/scroll/laya-story/solid/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/solid/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="s">
+            <p class="ln sc-quote"><span>Seven solid-state flavours, zero politeness.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="dry"><img data-src="3d/scroll/laya-story/dry/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/dry/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="d">
+            <p class="ln sc-quote"><span>Blend that straight back with the dry signal and pieces start cancelling out.</span></p>
+          </div>
+          <div class="sc-beat" data-beat="e">
+            <p class="ln sc-quote"><span>If you blend with Mix instead of rigging a separate DAW send, that's why it holds together.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="colour"><img data-src="3d/scroll/laya-story/colour/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/colour/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="c">
+            <p class="ln sc-quote"><span>I like the colour. Can you leave my dynamics alone?</span></p>
+            <p class="ln sc-quote sc-gold"><span>Yes.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="out"><img data-src="3d/scroll/laya-story/out/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/out/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="o">
+            <h3 class="ln"><span>And then there's the other ten.</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="p">
+            <h3 class="ln"><span>Skin</span></h3>
+            <p class="ln sc-quote"><span>Your sound hits a drumhead. Harder hits bend its pitch.</span></p>
+          </div>
+          <div class="sc-beat" data-beat="q">
+            <h3 class="ln"><span>Outsiders</span></h3>
+            <p class="ln lede"><span>Tone Amp · Lathe · Console · Glow · Horn · Skin · Clamp · Bounce · Lift · Lamp</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="more"><img data-src="3d/scroll/laya-story/more/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/more/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="m">
+            <h3 class="ln sc-huge"><span>And more…</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="k">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Sidechain</span></h3>
+            <p class="ln sc-quote"><span>Raise the sidechain high-pass filter until the kick stops ducking everything else.</span></p>
+          </div>
+          <div class="sc-beat" data-beat="n">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Mid/Side</span></h3>
+            <p class="ln sc-quote"><span>Two separate arguments.</span></p>
+          </div>
+          <div class="sc-beat" data-beat="x">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Mix</span></h3>
+            <p class="ln sc-quote"><span>Squash the living daylights out of it. Then invite some of the original back in.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="all"><img data-src="3d/scroll/laya-story/all/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/laya-story/all/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="z">
+            <p class="ln"><span><a class="btn solid" href="workshop.html#beta-laya">Request beta access</a></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-nav" role="navigation" aria-label="Story chapters"><a href="#story-open" data-go="open">Grab</a><a href="#story-tube" data-go="tube">Tube</a><a href="#story-solid" data-go="solid">Solid</a><a href="#story-dry" data-go="dry">Dry half</a><a href="#story-colour" data-go="colour" hidden>Colour</a><a href="#story-out" data-go="out">Outsiders</a><a href="#story-more" data-go="more">And more</a><a href="#story-all" data-go="all" hidden>All</a><a class="sc-skip" href="#story-end">Skip</a></div>
+  </div>
+  <span class="sc-at" id="story-open"></span><span class="sc-at" id="story-tube"></span><span class="sc-at" id="story-solid"></span><span class="sc-at" id="story-dry"></span><span class="sc-at" id="story-colour"></span><span class="sc-at" id="story-out"></span><span class="sc-at" id="story-more"></span><span class="sc-at" id="story-all"></span><span class="sc-end" id="story-end" tabindex="-1"></span>
+</section><!-- /scroll story -->
 <section id="listen" class="wrap audition" aria-labelledby="listen-heading">
 <div class="audition-copy"><span class="eyebrow">Listen · Level matched</span>
 <h2 id="listen-heading">One drum break. Two very different mornings.</h2><p>Start with the snare. Flip between Solid and Tube while it loops, then listen to the cymbals AFTER the snare when the gain crawls back up.</p>
@@ -77,4 +192,4 @@
 </div></section>
 <aside class="wrap next" aria-label="More from the workshop"><a href="workshop.html">← Workshop</a><a href="samya.html">Samya ↗</a><a href="usma.html">Usma ↗</a></aside>
 </main><script src="prints.js?v=1"></script><script src="site.js?v=blog2"></script><script src="audition.js?v=1"></script><script src="bench.js?v=1"></script><script defer src="toys-a.js"></script><script defer src="toys-b.js"></script><script defer src="lab.js?v=2"></script><script defer src="department.js?v=award1"></script>
-</body></html>
+<script src="scrolly.js?v=12" defer></script></body></html>

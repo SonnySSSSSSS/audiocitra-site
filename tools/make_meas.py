@@ -14,11 +14,11 @@ SEL = {
  ],
  'galana': [
   ('galana_filter_lp24_cutoff', 'LP 24 across the range', 'A 24 dB/oct low-pass from 100 Hz to 10 kHz.', 'Drive type, resonance 0, Clean, drive 0 · −30 dBFS sweep'),
-  ('galana_filter_lp24_resonance', 'Resonance', 'The peak rises past +15 dB and the bass thins as it does.', 'LP 24 at 1 kHz, resonance 0 to 115'),
+  ('galana_filter_lp24_resonance', 'Resonance', 'The peak rises past +13 dB and the bass thins as it does.', 'LP 24 at 1 kHz, resonance 0 to 115'),
   ('galana_filter_hp24_cutoff', 'HP 24 across the range', 'A 24 dB/oct high-pass at full level.', 'Drive type, resonance 0 · −30 dBFS sweep'),
   ('galana_filter_bp24_cutoff', 'BP 24 across the range', 'Band-pass from 100 Hz to 10 kHz.', 'Drive type, resonance 0 · −30 dBFS sweep'),
   ('galana_filter_types_compared', 'Three filter cores', 'Same knob settings, three different shapes.', 'Drive, Ladder and Cascade · LP 24, 1 kHz, resonance 96'),
-  ('galana_comb_plus', 'Comb +', 'Tuned resonant teeth across the whole spectrum.', '500 Hz, resonance 32 / 80 / 115'),
+  ('galana_comb_plus', 'Comb +', 'Tuned resonant teeth across the whole spectrum.', '500 Hz, resonance 32 / 80 / 115 · −70 dBFS sweep'),
  ],
  'agni': [
   ('agni_transfer_curves', 'Ten shapes, ten curves', 'Each shape bends the signal its own way. The loops come from the slot\u2019s filters adding phase shift.', 'Slot A, drive +12 dB, bias 0 · one cycle of a 0 dBFS 100 Hz sine · quality 4x'),

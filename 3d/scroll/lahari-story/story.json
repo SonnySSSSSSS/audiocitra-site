@@ -1,0 +1,9 @@
+{"gap":1.2,"gap_touch":2,"chapters":[
+ {"id":"home","name":"Home","folder":"home","frames":37,"still":36,"focus":[970,330,1840,1015],"stops":[["a",0],["b",18],["c",36]]},
+ {"id":"chorus","name":"Chorus","folder":"chorus","frames":55,"still":54,"focus":[960,230,1860,1100],"stops":[["d",18],["e",36],["f",54]]},
+ {"id":"flanger","name":"Flanger","folder":"flanger","frames":19,"still":18,"focus":[960,330,1860,1100],"stops":[["g",18]]},
+ {"id":"vibrato","name":"Vibrato","folder":"vibrato","frames":19,"still":18,"focus":[960,330,1860,1100],"stops":[["h",18]]},
+ {"id":"sync","name":"Sync","folder":"sync","frames":19,"still":18,"focus":[960,330,1860,1100],"stops":[["i",18]]},
+ {"id":"more","name":"And more","folder":"more","frames":55,"still":54,"focus":[960,120,1860,1100],"stops":[["j",18],["k",36],["l",54]]},
+ {"id":"more2","name":"More","folder":"more2","frames":37,"still":36,"focus":[960,120,1860,1100],"stops":[["m",18],["n",36]]},
+ {"id":"end","name":"Beta","folder":"end","frames":37,"still":36,"focus":[980,330,1840,960],"stops":[["o",18],["p",36]]}],"v":4}

@@ -1,0 +1,204 @@
+/* Scroll story (scrolly.js). The plain rules are the still version: one picture per chapter with the words on its calm left side.
+   Everything pinned hangs off .sc-on, which the script adds. The pictures are screen blended, so their black is the page. */
+body main>section.scrolly:not(.proj-pane){--view:calc(100vh - var(--nav-h));--view:calc(100svh - var(--nav-h));padding:0;border:0;position:relative}
+/* on the pale page (Shunya) the story is a night room of its own: screen blending needs a dark ground */
+body.pale .scrolly{--on-accent:#111;--bg:var(--night);--panel:#16141d;--line:#2a2733;--fg:var(--night-fg);--mute:var(--night-mute);--accent:var(--shunya-lt);color:var(--fg);background:var(--bg);color-scheme:dark}
+.sc-stage canvas,.sc-map,.sc-nav{display:none}
+.sc-at{position:absolute;scroll-margin-top:var(--nav-h)}
+.sc-end{position:absolute;bottom:0;scroll-margin-top:var(--nav-h)}
+.sc-ch{position:relative;display:grid;align-items:center;min-height:min(56.25vw,var(--view));scroll-margin-top:var(--nav-h);isolation:isolate;background:var(--bg)}
+.sc-ch img:not([src]){visibility:hidden}
+.sc-ch img{position:absolute;z-index:-1;right:0;top:50%;translate:0 -50%;width:min(100%,var(--view) * 16 / 9);height:auto;aspect-ratio:16/9;mix-blend-mode:screen;
+  -webkit-mask:linear-gradient(90deg,#0000 6%,#000 36%),linear-gradient(#0000,#000 12%,#000 90%,#0000);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#0000 6%,#000 36%),linear-gradient(#0000,#000 12%,#000 90%,#0000);mask-composite:intersect}
+.sc-words{text-shadow:0 0 14px var(--bg),0 1px 3px var(--bg)}
+.sc-text{display:grid;gap:28px;margin-left:clamp(16px,7vw,170px);width:min(43vw,640px);padding-block:36px}
+.sc-beat{display:grid;gap:12px;align-content:center}
+.sc-list{display:grid;gap:22px;margin:0;padding:0;list-style:none}
+
+.scrolly .ln{display:block;margin:0}
+.scrolly .ln>span{display:block}
+.scrolly h2{font-size:clamp(34px,min(5.4vw,10vh),88px);font-weight:800;letter-spacing:-.022em;line-height:1.02;margin-bottom:.18em}
+.scrolly h2 .ln>span{text-wrap:balance}
+.scrolly h2 em{font-style:normal;color:var(--accent)}
+.scrolly h3{font:800 clamp(24px,min(2.6vw,4.6vh),38px)/1.12 var(--display);letter-spacing:-.012em;text-wrap:balance}
+.scrolly .sc-beat p.lede{font-size:clamp(15px,min(1.35vw,2.4vh),20px);line-height:1.55;max-width:46ch;text-wrap:pretty;color:color-mix(in srgb,var(--fg) 72%,var(--mute))}
+.scrolly [data-beat="a"] p.lede{font-size:clamp(16px,min(1.6vw,2.8vh),23px)}
+.scrolly .spec{font-size:13px;line-height:1.7;color:color-mix(in srgb,var(--fg) 55%,var(--mute))}
+.scrolly .nb{display:inline-block}
+.scrolly .sc-note{font-size:12.5px;line-height:1.5;color:var(--mute)}
+.scrolly .sc-quote{font:600 clamp(19px,min(2vw,3.8vh),30px)/1.25 var(--display);text-wrap:balance}
+.scrolly .sc-gold{color:var(--accent)}
+.scrolly .sc-big{font:800 clamp(48px,min(7.4vw,15vh),140px)/1 var(--display);letter-spacing:-.025em}
+.scrolly h3.sc-name{font-size:clamp(34px,min(4.4vw,8.4vh),72px);line-height:1.04;letter-spacing:-.022em;color:var(--accent)}
+.scrolly h3.sc-huge{font-size:min(calc(var(--col,43vw) / 5.7),22vh);line-height:1;letter-spacing:-.035em;white-space:nowrap}
+.scrolly .sc-shout{font:500 clamp(15px,min(1.7vw,3vh),24px)/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#ff8a3c}
+.scrolly .sc-tag{display:none;font:italic 500 clamp(17px,min(1.6vw,3vh),26px)/1.2 var(--display);color:var(--mute)}
+.scrolly .sc-five>span{display:flex;flex-wrap:wrap;gap:4px clamp(10px,1.3vw,22px);font:500 12px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sc-five [data-fin]{border-bottom:2px solid transparent}
+.sc-fig{margin:0;display:flex;align-items:baseline;gap:18px;font-family:var(--display);line-height:.86}
+.sc-fig .ln>span{font-weight:400;font-variation-settings:"opsz" 40;font-size:clamp(84px,min(15vw,25vh),230px);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.sc-fig .sc-unit{font-style:normal;font-size:.26em;letter-spacing:0;margin-left:.12em;color:var(--mute)}
+.sc-lab{font:500 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.sc-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* a measured chart under the words. Everything sits in percent of the plot, so lettering and lines keep their size */
+.sc-chart{--one:var(--accent);--two:#dfe7ee;margin:0;width:clamp(250px,24vw,470px);padding:6px 30px 22px 42px;font:500 10.5px/1 var(--mono);color:color-mix(in srgb,var(--fg) 55%,var(--mute))}
+.sc-plot{position:relative;height:clamp(96px,24vh,200px)}
+.sc-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sc-plot polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sc-plot .one polyline{stroke:var(--one)}
+.sc-plot .two polyline{stroke:var(--two)}
+.sc-plot .more polyline{stroke:var(--one);opacity:.45;stroke-width:1.5}
+.sc-plot .ref polyline{stroke:var(--fg);opacity:.4;stroke-width:1;stroke-dasharray:3 4}
+.sc-plot i{position:absolute;font-style:normal}
+.sc-plot b{position:absolute;font-weight:500;white-space:nowrap}
+.sc-plot .gy{left:0;right:0;border-top:1px solid color-mix(in srgb,var(--fg) 9%,transparent)}
+.sc-plot .gy.zero{border-color:color-mix(in srgb,var(--fg) 26%,transparent)}
+.sc-plot .gy b{right:calc(100% + 8px);translate:0 -50%}
+.sc-plot .gx{bottom:0}
+.sc-plot .gx b{top:9px;translate:-50% 0}
+.sc-plot .dot{width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--two);box-shadow:0 0 0 3px var(--bg)}
+.sc-plot .dot b{left:50%;top:13px;translate:-50% 0;font-size:12px;color:var(--two)}
+.sc-plot .key{position:absolute;right:0;top:0;margin:0;display:grid;gap:7px;font:inherit}
+.sc-plot .key span::before{content:"";display:inline-block;width:16px;height:2px;margin-right:8px;vertical-align:middle;background:var(--two)}
+.sc-plot .key .one::before{background:var(--one)}
+.sc-plot .key.low{top:auto;bottom:8px}
+.sc-plot .key.down{top:12px}
+.sc-plot .key.left{right:auto;left:10px}
+.sc-plot .dot.one{background:var(--one)}
+.sc-plot .dot.one b{color:var(--one)}
+.sc-plot .dot.side b{left:auto;right:9px;top:9px;translate:0 0}
+.sc-plot .dot.over b{top:auto;bottom:13px}
+.sc-chart.short .sc-plot{height:clamp(84px,19vh,170px)}
+.sc-chart.minis{padding:8px 0 0;width:clamp(270px,27vw,500px)}
+.sc-minis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}
+.sc-minis span{display:grid;gap:6px}
+.sc-minis svg{width:100%;height:clamp(34px,8vh,64px);overflow:visible}
+.sc-minis path{stroke:color-mix(in srgb,var(--fg) 16%,transparent);vector-effect:non-scaling-stroke;fill:none}
+.sc-minis polyline{fill:none;stroke:var(--one);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sc-minis b{font-weight:500;font-size:clamp(8px,.68vw,10.5px);letter-spacing:-.02em;white-space:nowrap}
+
+/* mid-width windows: short lines that stay in the picture's dark part */
+@media (min-width:1100px) and (max-width:1700px){
+  .scrolly h2{font-size:clamp(34px,min(4.7vw,10vh),88px)}
+  .scrolly .sc-beat p.lede,.scrolly [data-beat="a"] p.lede{max-width:34ch}
+  .scrolly .spec .nb{display:block}
+}
+
+/* stills on a narrow or upright window: picture first, words under it */
+@media (max-aspect-ratio:11/10){
+  .sc-ch{display:block;min-height:0}
+  .sc-ch img{position:static;translate:none;display:block;width:100%;aspect-ratio:6/5;object-fit:cover;object-position:88% 50%;
+    -webkit-mask:linear-gradient(#000 76%,#0000);mask:linear-gradient(#000 76%,#0000)}
+  .sc-text{margin:0;width:auto;padding:8px max(20px,4vw) 36px}
+  .sc-chart,.sc-chart.minis{width:auto;max-width:470px}
+  .scrolly h3.sc-huge{font-size:clamp(48px,15vw,120px)}
+}
+
+/* the player; the height is set by the script from story.json, this is the same figure for before it has arrived */
+main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,31))}
+@media (pointer:coarse){main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,51))}}
+.sc-on .sc-stage{position:sticky;top:var(--nav-h);height:var(--view);overflow:hidden;isolation:isolate;background:var(--bg)}
+.sc-on canvas{display:block;position:absolute;z-index:-2;left:0;top:0;width:100%;height:var(--ph,100%);mix-blend-mode:screen;
+  -webkit-mask:linear-gradient(#0000,#0007 5%,#000 13%,#000 92%,#0000);mask:linear-gradient(#0000,#0007 5%,#000 13%,#000 92%,#0000)}
+/* keeps the words' side calm; ends before the unit begins */
+.sc-on .sc-stage::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,var(--bg),color-mix(in srgb,var(--bg) 90%,transparent) 29%,color-mix(in srgb,var(--bg) 55%,transparent) 40%,transparent 52%)}
+.sc-on .sc-words{position:absolute;inset:0;pointer-events:none}
+.sc-on .sc-ch,.sc-on .sc-list{display:contents}
+.sc-on .sc-ch img{display:none}
+/* every chapter's words share the column beside its own focus box */
+.sc-on .sc-text{position:absolute;top:0;bottom:var(--navrow);left:var(--x);width:var(--col,40%);margin:0;padding:0;display:grid;grid-template:"fig" auto "text" auto/minmax(0,1fr);align-content:center;row-gap:clamp(14px,3.4vh,34px)}
+.sc-on .sc-beat{grid-area:text;align-self:start;min-width:0}
+.sc-on .sc-ch:not([data-ch="listen"]) .sc-beat,.sc-on [data-beat="a"]{grid-area:1/1/3/2;align-self:center}
+.sc-on .sc-fig{grid-area:fig}
+.sc-on .sc-tag{display:block}
+.sc-on [data-s="in"]{pointer-events:auto}
+.sc-on .sc-beat:not([data-s="in"]) a{visibility:hidden}
+/* each line rises out of its own mask, a little after the one before, and leaves upward */
+.sc-on .ln{overflow:hidden;padding:.14em .06em .2em 0;margin-block:-.14em -.2em}
+.sc-on .ln>span{translate:0 135%;opacity:0;transition:translate .34s cubic-bezier(.4,0,.7,.2) calc(var(--i,0) * 30ms),opacity .25s ease calc(var(--i,0) * 30ms)}
+.sc-on [data-s="in"] .ln>span{translate:0 0;opacity:1;transition:translate .9s cubic-bezier(.16,1,.3,1) calc(var(--i,0) * 110ms + .34s),opacity .6s ease calc(var(--i,0) * 110ms + .34s)}
+.sc-on [data-s="out"] .ln>span{translate:0 -135%}
+.sc-on:not(.sc-done) [data-s="in"] .sc-late>span{translate:0 135%;opacity:0;transition:translate .5s cubic-bezier(.4,0,.7,.2),opacity .4s ease}
+.sc-on [data-s="in"] .sc-tag>span{transition-delay:0s}
+.sc-on .sc-five [data-fin]{transition:color .2s,border-color .2s}
+.sc-on .sc-five [data-fin].lit{color:var(--accent);border-bottom-color:var(--accent)}
+.sc-on .sc-lab{opacity:0;transition:opacity .3s}
+.sc-on .sc-fig[data-s="in"] .sc-lab{opacity:1;transition:opacity .6s .5s}
+.sc-num{transition:color .6s}
+.sc-on.sc-done .sc-num{color:var(--accent)}
+
+/* the chart stays through its chapter's stops: the first curve is drawn from the left, the second leaves it as the picture moves on */
+.sc-on .sc-text.sc-charted{grid-template:"text" auto "chart" auto/minmax(0,1fr)}
+.sc-on .sc-ch .sc-text.sc-charted .sc-beat.charted{grid-area:text;align-self:end}
+.sc-on .sc-chart{grid-area:chart;opacity:0;transition:opacity .25s ease}
+.sc-on .sc-chart[data-s="in"]{opacity:1;transition:opacity .5s ease .45s}
+.sc-on .sc-plot svg{clip-path:inset(-9px 100% -9px -9px)}
+.sc-on .sc-chart[data-s="in"] .sc-plot svg{clip-path:inset(-9px calc(100% - var(--to,109%)) -9px -9px);transition:clip-path 1.5s cubic-bezier(.4,0,.2,1) .6s}
+.sc-on .sc-chart[data-bend] :is(.two,.dot),.sc-on .sc-plot [data-at]{opacity:0;transition:opacity .3s ease}
+.sc-on .sc-chart[data-bend][data-s] svg.two{clip-path:none}
+.sc-on .sc-chart.moved svg.two,.sc-on .sc-chart.bent :is(.key .two,.dot){opacity:1}
+.sc-on .sc-plot [data-at].on{opacity:1;transition:opacity .5s ease 1.7s}
+.sc-on .sc-minis span{opacity:0}
+.sc-on .sc-chart[data-s="in"] .sc-minis span{opacity:1;transition:opacity .5s ease calc(.6s + var(--i) * 110ms)}
+
+/* the real Mix Map over the picture, placed by the script */
+.sc-on .sc-map{display:block;position:absolute;margin:0;left:0;top:0;opacity:0;visibility:hidden;border:1px solid color-mix(in srgb,var(--fg) 34%,transparent);background:#25272b;transition:opacity .35s ease,visibility 0s .35s}
+.sc-on .sc-map[data-s="in"]{opacity:1;visibility:visible;transition:opacity .7s ease .2s}
+.sc-map video{display:block;width:100%;height:100%;object-fit:cover}
+
+/* the quiet row of chapter names */
+.sc-on .sc-nav{display:flex;position:absolute;left:0;right:0;bottom:0;height:var(--navrow);justify-content:center;justify-content:safe center;align-items:center;gap:clamp(2px,1.6vw,30px);background:linear-gradient(#0000,var(--bg) 85%)}
+.sc-nav a{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;text-decoration:none;color:var(--mute);padding:10px 4px;border-bottom:1px solid transparent}
+.sc-nav a:hover{color:var(--fg)}
+.sc-nav a[aria-current="step"]{color:var(--accent);border-bottom-color:var(--accent)}
+.sc-nav .sc-skip{margin-left:clamp(4px,2vw,36px);opacity:.75}
+.scrolly{--navrow:44px}
+@media (max-width:600px){.sc-nav a{font-size:10px;letter-spacing:.04em;padding-inline:3px}}
+
+/* a beat kept narrow by "clear" in story.json */
+[data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-beat="m2"] h3.sc-name{font-size:min(calc(var(--clear,30vw) / 7.4),7vh,52px)}
+[data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-beat="m2"] .spec .ln,[data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-beat="m2"] .spec{font-size:11px}
+
+/* picture above, words below */
+.sc-on.sc-stack .sc-stage::before{display:none}
+.sc-on.sc-stack canvas{-webkit-mask:linear-gradient(#0000,#000 8%,#000 84%,#0000);mask:linear-gradient(#0000,#000 8%,#000 84%,#0000)}
+.sc-on.sc-stack .sc-text{top:var(--ph);left:max(20px,4vw);right:max(20px,4vw);width:auto;row-gap:14px}
+.sc-on.sc-stack h2{font-size:clamp(34px,10.4vw,62px)}
+.sc-on.sc-stack h3{font-size:clamp(20px,5.8vw,32px)}
+.sc-on.sc-stack h3.sc-name{font-size:clamp(28px,8vw,48px)}
+.sc-on.sc-stack h3.sc-huge{font-size:clamp(48px,15.5vw,120px)}
+.sc-on.sc-stack .sc-big{font-size:clamp(46px,14vw,96px)}
+.sc-on.sc-stack .sc-quote{font-size:clamp(17px,4.9vw,27px)}
+.sc-on.sc-stack .sc-shout{font-size:15px}
+.sc-on.sc-stack .sc-tag{font-size:16px}
+.sc-on.sc-stack .sc-beat{gap:9px}
+.sc-on.sc-stack .sc-beat p.lede{font-size:clamp(14px,3.8vw,18px);line-height:1.45}
+.sc-on.sc-stack .spec{font-size:11px}
+.sc-on.sc-stack .sc-plot{height:clamp(84px,17vh,190px)}
+.sc-on.sc-stack .sc-chart{width:auto;max-width:470px}
+.sc-on.sc-stack .sc-chart.short .sc-plot{height:clamp(70px,11vh,150px)}
+.sc-on.sc-stack .sc-minis svg{height:clamp(34px,5.6vh,64px)}
+.sc-on.sc-stack .sc-fig .ln>span{font-size:clamp(72px,22vw,140px)}
+
+/* a phone held sideways */
+@media (orientation:landscape) and (max-height:480px){
+  .scrolly{--navrow:34px}
+  .scrolly h2{font-size:34px}
+  .scrolly h3{font-size:21px}
+  .scrolly h3.sc-name{font-size:30px}
+  .scrolly h3.sc-huge{font-size:52px}
+  .scrolly .sc-big{font-size:46px}
+  .scrolly .sc-quote{font-size:17px}
+  .scrolly .sc-tag{font-size:14px}
+  .scrolly .sc-shout{font-size:13px}
+  .scrolly .sc-beat p.lede,.scrolly [data-beat="a"] p.lede{font-size:13px;line-height:1.45}
+  .scrolly .spec,.scrolly .sc-note{font-size:11px;line-height:1.5}
+  .scrolly .sc-beat{gap:7px}
+  .sc-fig .ln>span{font-size:72px}
+  .sc-on .sc-text{row-gap:12px}
+  .sc-nav a{padding-block:6px}
+}
+
+.scrolly .sc-text a.btn,.scrolly .sc-text .btn{text-shadow:none}

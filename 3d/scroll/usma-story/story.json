@@ -1,0 +1,10 @@
+{"gap":1.2,"gap_touch":2,"chapters":[
+ {"id":"home","name":"Home","folder":"home","frames":49,"still":34,"focus":[970,200,1890,1060],"stops":[["a",0],["b",34]]},
+ {"id":"drops","name":"Harmonics","folder":"drops","frames":55,"still":40,"focus":[960,250,1890,960],"stops":[["c",0],["d",20],["e",40]]},
+ {"id":"family","name":"Family","folder":"family","frames":45,"still":44,"focus":[1000,90,1860,950],"stops":[["f",0],["g",20],["h",44]]},
+ {"id":"cleanlow","name":"Clean Low","folder":"cleanlow","frames":15,"still":14,"focus":[1150,30,1890,1060],"stops":[["i",14]]},
+ {"id":"engine","name":"Volterra","folder":"engine","frames":29,"still":14,"focus":[1060,250,1890,960],"stops":[["j",14]]},
+ {"id":"more","name":"And more","folder":"more","frames":41,"still":40,"focus":[1000,60,1860,960],"stops":[["k",0],["l",20],["m",40]]},
+ {"id":"ab","name":"A/B","folder":"ab","frames":21,"still":20,"focus":[1000,60,1890,950],"stops":[["n",20]]},
+ {"id":"fam25","name":"25 preamps","folder":"fam25","frames":18,"still":17,"focus":[990,130,1840,960],"stops":[["o",17]]},
+ {"id":"beta","name":"Beta","folder":"beta","frames":19,"still":18,"focus":[1000,60,1890,950],"stops":[["p",18]]}],"v":5}
