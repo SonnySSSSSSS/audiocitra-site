@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="site.css?v=film21">
 <link rel="stylesheet" href="lab.css?v=meter-meme-3">
 <style>body{--accent:var(--agni)}</style>
-<link rel="stylesheet" href="drawing.css"></head><body class="projector">
+<link rel="stylesheet" href="drawing.css"><link rel="stylesheet" href="scrolly.css?v=9"></head><body class="projector">
 <main id="main">
 <div class="wrap"><div class="soon-banner" role="note"><b>Coming soon</b><p><a href="tula.html">Tulā</a> is out first so I can test it properly. Agni follows when it&#39;s ready.. have a look around, it&#39;s all real, it just isn&#39;t out yet.</p><a class="btn" href="workshop.html#beta-agni" aria-label="Join the Agni beta">Request beta access ↗</a></div></div><div class="wrap stage">
   <header class="hero hero-tight"><span class="eyebrow">Agni · distortion</span><h1>You know that little red light you're supposed to avoid? <em>We're going in.</em></h1><p>How dirty? A guitar that sounds like a guitar pedal possessed? Let's find out.</p><ul class="snapshot"><li>Stack two engines with ten distortion shapes and eight pedal models.</li><li>Choose from six routings. Give the pick attack and sustain different sounds.</li><li>Draw your own curve and feed the signal back into itself.</li></ul>
@@ -24,6 +24,115 @@
   <div class="schematic"><div class="drawing-id">Agni · Pyre</div><figure class="drawing" id="draw-agni"><svg viewBox="0 0 1000 750" role="img" aria-label="Agni · Pyre control guide"><image transform="translate(500 375) scale(1.12) translate(-500 -375)" href="img/agni-hero.webp" x="0" y="94" width="1000" height="562.5"/><g><path d="M65 73V132L261 278"/><path class="tick" d="M59 73H71"/><circle cx="261" cy="278" r="6"/><text x="65" y="54" text-anchor="start"><tspan class="ref">01</tspan> Engine A</text></g><g><path d="M935 73V132L742 227"/><path class="tick" d="M929 73H941"/><circle cx="742" cy="227" r="6"/><text x="935" y="54" text-anchor="end">Engine B <tspan class="ref">02</tspan></text></g><g><path d="M65 677V618L490 330"/><path class="tick" d="M59 677H71"/><circle cx="490" cy="330" r="6"/><text x="65" y="717" text-anchor="start"><tspan class="ref">03</tspan> Transfer curve</text></g><g><path d="M935 677V618L600 432"/><path class="tick" d="M929 677H941"/><circle cx="600" cy="432" r="6"/><text x="935" y="717" text-anchor="end">NAM + cab IRs <tspan class="ref">04</tspan></text></g></svg><figcaption class="control-notes"><div><b>01 &nbsp;Engine A</b>Switch A on or off. Choose a distortion shape or load one of eight pedal models.</div><div><b>02 &nbsp;Engine B</b>Switch B in independently. Run the engines in series, in parallel or split the attack from the sustain.</div><div><b>03 &nbsp;Transfer curve</b>Turn Drive or Bias and watch the graph show how input level maps to output level.</div><div><b>04 &nbsp;NAM + cab IRs</b>Load a NAM amp or pedal capture, then blend up to two cabinet impulse responses.</div></figcaption></figure></div>
 </div>
 <div class="td" id="inside" data-teardown="agni" style="--n:6"></div>
+<!-- scroll story --><section class="scrolly" data-scrolly="agni-story" style="--len:19.0" aria-label="Agni story">
+  <div class="sc-stage">
+    <canvas aria-hidden="true"></canvas>
+<div class="sc-words">
+      <div class="sc-ch" data-ch="drive"><img data-src="3d/scroll/agni-story/drive/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/agni-story/drive/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="home">
+            <h2><span class="ln"><span>You know that little red light you're supposed to avoid?</span></span> <span class="ln"><span><em>We're going in.</em></span></span></h2>
+          </div>
+          <div class="sc-beat" data-beat="dirty">
+            <h3 class="ln"><span>How dirty?</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="drive">
+            <h3 class="ln"><span>Drive</span></h3>
+            <p class="ln sc-quote"><span>Turn Drive and Bias and watch the scope bend the transfer curve live.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="shapes"><img data-src="3d/scroll/agni-story/shapes/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/agni-story/shapes/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text sc-charted">
+          <div class="sc-beat charted" data-beat="shapes">
+            <h3 class="ln"><span>Ten shapes</span></h3>
+            <p class="ln spec"><span>Soft · Hard · Diode · Fold · Rectify · Tube · Transistor · Germanium · Tape · Crush</span></p>
+          </div>
+          <figure class="sc-chart minis" data-beats="shapes" role="img" aria-label="Measured on Agni, drive +12 dB: the transfer curves of the ten shapes, input against output.">
+            <div class="sc-minis" aria-hidden="true">
+              <span style="--i:0"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,56.1 58.1,27.5 61.8,18 66.6,10.3 71.8,6.2 77.7,4.4 89.3,4.1 98.1,5.3 95.3,6.2 75.1,8.5 70.7,9.7 66,12 61.2,16.6 58.1,21.4 55,28.3 50,43.9 41.9,72.5 38.2,82 33.4,89.7 28.2,93.8 22.3,95.6 10.7,95.9 1.9,94.7 4.7,93.8 24.9,91.5 29.3,90.3 34,88 38.8,83.4 41.9,78.6 45,71.7 50,56.1"/></svg><b>Soft</b></span>
+              <span style="--i:1"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,56.1 62.4,10 64.9,2.4 91.3,4.1 98.1,5.3 95.7,6.1 87.4,6.9 60,8.2 50,43.9 37.6,90 35.1,97.6 8.7,95.9 1.9,94.7 4.3,93.9 12.6,93.1 40,91.8 50,56.1"/></svg><b>Hard</b></span>
+              <span style="--i:2"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,60.2 61.8,16.4 63.7,11.2 65.5,8.5 67.8,7.2 72.9,6.9 91.3,8 98.1,9.1 92.3,10.2 66.6,11.6 61.2,13.2 59.4,15.5 57.5,19.9 50,47.4 40,84.3 37.6,90 35.1,91.6 31.6,91.9 8.4,90.6 1.9,89.6 7.7,88.5 36.9,87 40.6,86.2 42.5,84.6 43.7,82.4 50,60.2"/></svg><b>Diode</b></span>
+              <span style="--i:3"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,36.8 58.1,66.4 64.3,84.7 66.6,89.6 69,92.9 71.8,94.6 73.5,94.3 75.7,92.6 78.3,88.6 82.2,78.8 86.6,63.6 98.1,17.3 97.7,16.9 96.4,19.1 91.9,30.3 79.8,69.7 75.7,81.3 72.4,88.4 69,93.1 67.2,94.4 64.9,94.7 62.4,93.3 60,90.2 55,79.3 50,63.2 41.9,33.6 35.7,15.3 33.4,10.4 31,7.1 28.2,5.4 26.5,5.7 24.3,7.4 21.7,11.4 17.8,21.2 13.4,36.4 1.9,82.7 2.3,83.1 3.6,80.9 8.1,69.7 20.2,30.3 24.3,18.7 27.6,11.6 31,6.9 32.8,5.6 35.1,5.3 37.6,6.7 40,9.8 45,20.7 50,36.8"/></svg><b>Fold</b></span>
+              <span style="--i:4"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,68.3 52.5,68 58.1,48.7 61.2,40.5 64.3,34.6 68.4,29.5 72.9,26.6 78.8,25 90,24.5 98.1,25.1 75.1,27.3 70.1,28.6 66,30.6 61.2,35.1 58.1,39.9 54.4,48.3 50,62.2 47.5,71.1 46.9,71.4 1.9,69.8 15.1,69 50,68.3"/></svg><b>Rectify</b></span>
+              <span style="--i:5"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,67.9 55.7,60.3 70.1,32.1 76.7,22.3 81.2,17.4 86.1,13.7 92.5,10.7 98.1,9.8 88.1,13.8 83.5,16.3 77.7,20.6 74,24.4 66,35.4 50,65.5 46.9,69.9 43.1,73.6 38.8,76.1 35.1,77.2 29.3,78 20.2,78.2 9,77.8 1.9,76.9 29.9,75.2 38.2,74.1 45.6,71.4 50,67.9"/></svg><b>Tube</b></span>
+              <span style="--i:6"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,70 53.8,64.7 56.9,58.9 70.1,24.5 72.9,18.6 76.2,13.3 80.7,8.3 85.3,5.1 93.1,2 98.1,1.4 88.5,5.2 80.7,9.3 75.1,14.1 71.8,18.2 66,28.6 55.7,55.5 50,67.8 46.9,72.7 42.5,77.6 39.4,80 34,82.8 26,85.1 16.9,86.3 7.7,86.3 1.9,85.3 23.3,82.4 33.4,80.2 41.9,76.7 46.9,73.2 50,70"/></svg><b>Transistor</b></span>
+              <span style="--i:7"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,60.8 57.5,60.1 64.9,58.6 71.3,55.9 75.7,52.8 78.8,49.5 82.2,44.3 89.6,27.3 92.5,22 98.1,14.3 90.3,23.6 86.1,30.5 78.8,45.5 75.7,50.1 72.4,53.7 68.4,56.8 63.1,59.5 57.5,61.1 50,62.2 36.9,62.9 1.9,62.3 50,60.8"/></svg><b>Germanium</b></span>
+              <span style="--i:8"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,55.4 55,38.5 58.1,30.1 61.8,23.1 66,18 71.8,14 78.8,11.5 88.1,9.9 98.1,9.8 74.6,15.3 69.6,17.2 63.7,20.6 60.6,23.2 56.9,27.9 53.1,35.5 50,44.6 45,61.5 41.9,69.9 38.2,76.9 34,82 28.2,86 21.2,88.5 11.9,90.1 1.9,90.2 25.4,84.7 30.4,82.8 36.3,79.4 39.4,76.8 43.1,72.1 46.9,64.5 50,55.4"/></svg><b>Tape</b></span>
+              <span style="--i:9"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100"/><polyline points="50,60.7 50.6,46.8 53.8,46.8 54.4,32.8 57.5,32.9 58.1,19 61.2,19.1 61.8,5.5 64.9,5.6 65.5,2.5 90,4 98.1,5.3 96.4,6 88.9,6.8 61.2,8.3 60.6,11.4 57.5,11.6 56.9,25.2 53.8,25.3 53.1,39.2 50,39.3 49.4,53.2 46.2,53.2 45.6,67.2 42.5,67.1 41.9,81 38.8,80.9 38.2,94.5 35.1,94.4 34.5,97.5 10,96 1.9,94.7 3.6,94 11.1,93.2 38.8,91.7 39.4,88.6 42.5,88.4 43.1,74.8 46.2,74.7 46.9,60.8 50,60.7"/></svg><b>Crush</b></span>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="engines"><img data-src="3d/scroll/agni-story/engines/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/agni-story/engines/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="split">
+            <h3 class="ln"><span>Two engines</span></h3>
+            <p class="ln sc-quote"><span>Transient puts A on the pick attack and B on the sustain</span></p>
+          </div>
+          <div class="sc-beat" data-beat="wreck">
+            <p class="ln sc-quote"><span>keep the bite, destroy everything afterwards. Or vice versa.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="lab"><img data-src="3d/scroll/agni-story/lab/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/agni-story/lab/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="lab">
+            <h3 class="ln"><span>The Lab</span></h3>
+            <p class="ln sc-quote"><span>Draw your own transfer curve by hand.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="loop"><img data-src="3d/scroll/agni-story/loop/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/agni-story/loop/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="loop">
+            <h3 class="ln"><span>Feedback</span></h3>
+            <p class="ln sc-quote"><span>There's a feedback loop wrapped around both—please make good decisions</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="sc-ch" data-ch="more"><img data-src="3d/scroll/agni-story/more/still.webp" width="1600" height="900" alt=""><noscript><img src="3d/scroll/agni-story/more/still.webp" width="1600" height="900" alt="" loading="lazy"></noscript>
+        <div class="sc-text">
+          <div class="sc-beat" data-beat="more">
+            <h3 class="ln sc-huge"><span>And more…</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="eight">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Eight pedal models</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="six">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Six routings</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="breathe">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Two modulators</span></h3>
+          </div>
+          <div class="sc-beat" data-beat="cab">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Neural captures</span></h3>
+            <p class="ln sc-quote"><span>Drop a neural capture (.nam) after the engines</span></p>
+            <p class="ln spec"><span>two cab IRs</span></p>
+          </div>
+          <div class="sc-beat" data-beat="guitar">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <p class="ln sc-quote"><span>A guitar that sounds like a guitar pedal possessed?</span></p>
+          </div>
+          <div class="sc-beat" data-beat="level">
+            <p class="ln sc-tag"><span>And more…</span></p>
+            <h3 class="ln sc-name"><span>Loudness matched</span></h3>
+            <p class="ln spec"><span>presets, oversampling</span></p>
+          </div>
+          <div class="sc-beat" data-beat="forge">
+            <p class="ln"><span><a class="btn solid" href="workshop.html#beta-agni">Request beta access</a></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sc-nav" role="navigation" aria-label="Story chapters"><a href="#story-drive" data-go="drive">Drive</a><a href="#story-shapes" data-go="shapes">Shapes</a><a href="#story-engines" data-go="engines">Engines</a><a href="#story-lab" data-go="lab">The Lab</a><a href="#story-loop" data-go="loop">Feedback</a><a href="#story-more" data-go="more">And more</a><a class="sc-skip" href="#story-end">Skip</a></div>
+  </div>
+  <span class="sc-at" id="story-drive"></span><span class="sc-at" id="story-shapes"></span><span class="sc-at" id="story-engines"></span><span class="sc-at" id="story-lab"></span><span class="sc-at" id="story-loop"></span><span class="sc-at" id="story-more"></span><span class="sc-end" id="story-end" tabindex="-1"></span>
+</section><!-- /scroll story -->
 <section id="try"><div class="wrap"><div class="head"><span class="eyebrow">Try it</span><h2>Your audio, <em>through the presets.</em></h2>
   <p class="lede">Pick a sample, or your own file, and hear it through twelve of the factory presets. This runs Agni's own engine in your browser, the same code the plug-in uses. Agni isn't out yet, so this is an early listen. Your file stays on your device: nothing is uploaded.</p></div>
   <div class="try" data-tryit="agni">
@@ -115,4 +224,4 @@
 <script defer src="toys-b.js"></script>
 <script defer src="lab.js?v=2"></script>
 <script defer src="department.js?v=award1"></script>
-</body></html>
+<script src="scrolly.js?v=12" defer></script></body></html>

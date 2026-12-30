@@ -61,7 +61,7 @@
   {
    "src": "img/meas/galana_filter_lp24_resonance.webp",
    "title": "Resonance",
-   "caption": "The peak rises past +15 dB and the bass thins as it does.",
+   "caption": "The peak rises past +13 dB and the bass thins as it does.",
    "settings": "LP 24 at 1 kHz, resonance 0 to 115",
    "w": 1200,
    "h": 675
@@ -94,7 +94,7 @@
    "src": "img/meas/galana_comb_plus.webp",
    "title": "Comb +",
    "caption": "Tuned resonant teeth across the whole spectrum.",
-   "settings": "500 Hz, resonance 32 / 80 / 115",
+   "settings": "500 Hz, resonance 32 / 80 / 115 · −70 dBFS sweep",
    "w": 1200,
    "h": 675
   }

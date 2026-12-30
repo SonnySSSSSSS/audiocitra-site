@@ -1,0 +1,10 @@
+{"gap":1.2,"gap_touch":2,"chapters":[
+ {"id":"home","name":"Home","folder":"home","frames":35,"still":34,"focus":[970,100,1880,1100],"stops":[["a",0],["b",34]]},
+ {"id":"cutoff","name":"Cutoff","folder":"cutoff","frames":32,"still":31,"focus":[970,100,1880,1100],"stops":[["c",15],["d",31]]},
+ {"id":"filters","name":"Filters","folder":"filters","frames":32,"still":31,"focus":[970,100,1880,1100],"stops":[["e",15],["f",31]]},
+ {"id":"drummer","name":"Drummer","folder":"drummer","frames":16,"still":15,"focus":[970,100,1880,1100],"stops":[["g",15]]},
+ {"id":"orders2","name":"Orders","folder":"orders","frames":16,"still":15,"focus":[970,100,1880,1100],"stops":[["h",15]]},
+ {"id":"more2","name":"And more","folder":"more","frames":32,"still":31,"focus":[970,100,1880,1100],"stops":[["i",15],["j",31]]},
+ {"id":"loop","name":"Loop","folder":"loop","frames":32,"still":31,"focus":[970,100,1880,1100],"stops":[["k",15],["l",31]]},
+ {"id":"grit","name":"Grit","folder":"grit","frames":32,"still":31,"focus":[970,100,1880,1100],"stops":[["m",15],["n",31]]},
+ {"id":"beta","name":"Beta","folder":"beta","frames":32,"still":31,"focus":[970,100,1880,1100],"stops":[["o",15],["p",31]]}],"v":5}

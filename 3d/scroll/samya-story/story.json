@@ -1,0 +1,6 @@
+{"gap":1.2,"gap_touch":2,"chapters":[
+ {"id":"wood","name":"Tone","folder":"wood","frames":51,"still":14,"focus":[980,200,1860,950],"stops":[["room",0],["crank",32],["bell",50]]},
+ {"id":"boost","name":"Boost and cut","folder":"boost","frames":35,"still":34,"focus":[980,120,1860,950],"stops":[["pour",18],["hill",34]]},
+ {"id":"frost","name":"Precision","folder":"frost","frames":63,"still":34,"focus":[1000,200,1860,950],"stops":[["cabinet",34],["leaf",50],["sink",62]]},
+ {"id":"sides","name":"Sides","folder":"sides","frames":33,"still":18,"focus":[980,200,1880,950],"stops":[["apart",18],["solo",32]]},
+ {"id":"more","name":"And more","folder":"more","frames":99,"still":98,"focus":[980,200,1860,950],"stops":[["more",14],["fourteen",28],["stretch",42],["valve",58],["level",74],["both",98]]}],"v":4}
