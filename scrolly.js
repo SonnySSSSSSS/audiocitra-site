@@ -21,7 +21,8 @@
     if (!ctx || !self.createImageBitmap) return void stills();
     const base = `3d/scroll/${sec.dataset.scrolly}/`;
     // Tulā only: the Mix Map screen and Listen's counter. A story without them simply leaves them out of its page.
-    const map = $(".sc-map"), clip = map?.querySelector("video");
+    // recordings laid over the Mix Map chapter's picture, each for one beat (data-beat) and with its own shape (width / height)
+    const maps = $$(".sc-map").map(el => ({ el, clip: el.querySelector("video"), beat: el.dataset.beat || "map", shape: +el.dataset.shape || 480 / 456, playing: false }));
     const fig = $(".sc-fig"), num = fig?.querySelector(".sc-num"), unit = fig?.querySelector(".sc-unit"), label = fig?.querySelector(".sc-lab");
     const links = $$(".sc-nav a[data-go]"), fins = $$("[data-fin]"), texts = $$(".sc-ch");
     // Measured charts, each for its own stops (data-beats). Curve "two" can start on the first curve and bend into its readings
@@ -119,15 +120,17 @@
         if (v !== geo[key]) { geo[key] = v; drawn = -1; }
       }
       // The Mix Map screen: inside x 1000-1960, y 480-1020, cut to what is visible; on a phone the picture area's lower part.
-      if (!map || ch[k].id !== "mixmap") return;
-      const { s, x, y, cw, ph, row, stack } = geo, shape = 480 / 456;
+      if (!maps.length || ch[k].id !== "mixmap") return;
+      const { s, x, y, cw, ph, row, stack } = geo;
       const l = stack ? 16 : Math.max(8, x + 1000 * s), r = stack ? cw - 16 : Math.min(cw - 16, x + 1960 * s);
       const t = Math.max(8, y + 480 * s), b = Math.min(y + 1020 * s, stack ? ph - 6 : ph - row - 8);
-      let h = b - t, wide = h * shape;
-      if (wide > r - l) { wide = r - l; h = wide / shape; }
-      const box = [l + (r - l - wide) / 2, b - h, wide, h].map(Math.round);
-      if (String(box) !== String(state.box)) Object.assign(map.style, { left: box[0] + "px", top: box[1] + "px", width: box[2] + "px", height: box[3] + "px" });
-      state.box = box;
+      for (const m of maps) {
+        let h = b - t, wide = h * m.shape;
+        if (wide > r - l) { wide = r - l; h = wide / m.shape; }
+        const box = [l + (r - l - wide) / 2, b - h, wide, h].map(Math.round);
+        if (String(box) !== String(m.box)) Object.assign(m.el.style, { left: box[0] + "px", top: box[1] + "px", width: box[2] + "px", height: box[3] + "px" });
+        m.box = box;
+      }
     }
 
     // The next file to fetch: the scene shown and the ones either side with their moves, then further ahead, then every
@@ -277,16 +280,17 @@
       return g <= out + .5 ? [a.ch, a.f + Math.min(out, Math.round(g)), 1 - clamp(g / (out || 1))] : [b.ch, clamp(Math.round(g - out - 1), 0, b.f), clamp((g - out - 1) / (b.f || 1))];
     }
 
-    let playing = false;
-    function film(show) {
-      if (!map) return;
-      map.dataset.s = show ? "in" : "";
-      const play = show && !document.hidden && !root.classList.contains("proj-open");
-      if (play === playing) return;
-      playing = play;
-      if (!play) return void clip.pause();
-      if (!clip.src) { clip.poster = clip.dataset.poster; clip.src = clip.dataset.video; clip.muted = true; }
-      clip.play()?.catch?.(() => {});
+    function film(beat) {   // the beat whose recording shows, or none
+      for (const m of maps) {
+        const show = m.beat === beat, play = show && !document.hidden && !root.classList.contains("proj-open"), { clip } = m;
+        m.el.dataset.s = show ? "in" : "";
+        if (play === m.playing) continue;
+        m.playing = play;
+        if (!play) { clip.pause(); continue; }
+        if (!clip.src) { clip.poster = clip.dataset.poster; clip.src = clip.dataset.video; clip.muted = true; }
+        if (clip.dataset.restart != null) clip.currentTime = 0;   // one that tells a story starts at its start
+        clip.play()?.catch?.(() => {});
+      }
     }
 
     // At a stop everything comes from the stop alone, so the same stop always reads and looks the same. On the way, the old
@@ -322,7 +326,7 @@
       frame(k, w);
       const { s, x, y } = geo;
       state.focus = [x + c.focus[0] * s, y + c.focus[1] * s, x + c.focus[2] * s, y + c.focus[3] * s].map(Math.round);
-      film(c.id === "mixmap" && beat === "map");
+      film(c.id === "mixmap" ? beat : null);
       if (c.finishes) {
         let name = c.finishes[0][0];
         for (const [n, a] of c.finishes) if (f >= a) name = n;
@@ -384,7 +388,7 @@
 
     function tick(t) {
       raf = 0;
-      if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { move = null; if (story) film(false); return; }
+      if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { move = null; if (story) film(null); return; }
       const r = sec.getBoundingClientRect();
       if (fresh || jumped) { raw = top(); target = clamp(Math.round(raw), 0, stops.length - 1); entering = false; } else steer();
       state.u = raw; state.stop = target;
@@ -392,7 +396,7 @@
       show(state.shown, r.top < innerHeight * .5);
       if (story && scrolled) load();
       decode();
-      if (r.bottom > 0 && r.top < innerHeight) paint(); else film(false);
+      if (r.bottom > 0 && r.top < innerHeight) paint(); else film(null);
       if (move) raf = requestAnimationFrame(tick); else settle();
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
@@ -410,7 +414,7 @@
       root.style.overflowAnchor = "none";
       sec.classList.toggle("sc-on", want);
       if (want) { fit(); fresh = true; move = null; }
-      else { drop(); film(false); charts.forEach(c => { cancelAnimationFrame(c.run); bend(c, 1); }); sec.classList.remove("sc-stack", "sc-done"); if (fig) { num.textContent = line ? line.set.at(-1) : "80"; unit.textContent = ""; label.textContent = "set"; } }
+      else { drop(); film(null); charts.forEach(c => { cancelAnimationFrame(c.run); bend(c, 1); }); sec.classList.remove("sc-stack", "sc-done"); if (fig) { num.textContent = line ? line.set.at(-1) : "80"; unit.textContent = ""; label.textContent = "set"; } }
       if (past) scrollBy({ top: after.getBoundingClientRect().top - was, behavior: "instant" });
       else if (inside && !want) texts[k].scrollIntoView({ block: "start", behavior: "instant" });
       else if (inside) {
@@ -465,7 +469,7 @@
       links[0]?.setAttribute("aria-current", "step");
       new IntersectionObserver(es => {
         near = es[es.length - 1].isIntersecting;
-        if (near && on()) { fresh = true; load(); kick(); } else if (!near) { drop(); film(false); }
+        if (near && on()) { fresh = true; load(); kick(); } else if (!near) { drop(); film(null); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
       new ResizeObserver(() => {
@@ -488,7 +492,7 @@
       addEventListener("motion-toggle", mode);
       reduce.addEventListener("change", mode);
       net?.addEventListener?.("change", mode);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) film(false); kick(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) film(null); kick(); });
       if (on()) { fit(); kick(); } else mode();
       // arrived on a link to a chapter: the marks have only now been put in their places
       if (on() && location.hash.startsWith("#story-")) sec.querySelector(location.hash)?.scrollIntoView({ block: "start", behavior: "instant" });
