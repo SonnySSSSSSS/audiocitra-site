@@ -100,9 +100,6 @@ body.pale .scrolly{--on-accent:#111;--bg:var(--night);--panel:#16141d;--line:#2a
 main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,31))}
 @media (pointer:coarse){main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,51))}}
 .sc-on .sc-stage{position:sticky;top:var(--nav-h);height:var(--view);overflow:hidden;isolation:isolate;background:var(--bg)}
-/* Keep the normal flow height when the iPhone header is viewport-fixed. */
-.sc-on .sc-stage.sc-fixed,body.sc-header-fixed>nav{position:fixed;left:0;right:0}
-body.sc-header-fixed>nav~main::before{content:"";display:block;height:var(--nav-h)}
 .sc-on canvas{display:block;position:absolute;z-index:-2;left:0;top:0;width:100%;height:var(--ph,100%);mix-blend-mode:screen;
   -webkit-mask:linear-gradient(#0000,#0007 5%,#000 13%,#000 92%,#0000);mask:linear-gradient(#0000,#0007 5%,#000 13%,#000 92%,#0000)}
 /* keeps the words' side calm; ends before the unit begins */

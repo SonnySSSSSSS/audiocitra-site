@@ -62,9 +62,6 @@ def capture(driver, slug, kind):
     wait_layout_settled(page)
     go(page, 0, n)
     time.sleep(2)
-    assert page.evaluate(
-        "()=>document.querySelector('.sc-stage').classList.contains('sc-fixed')"
-    )
     name = f"shots/{slug}-{kind}"
     log = open(name + ".log", "w")
     rec = subprocess.Popen(
@@ -101,18 +98,21 @@ def capture(driver, slug, kind):
           let prev='';
           function sample(){const sig=[mark,s.drawn,innerHeight,visualViewport.height,stage.getBoundingClientRect().top].join('|');if(sig!==prev)stamp('paint');prev=sig;requestAnimationFrame(sample)}sample();
         }""")
-        for i in range(12):
-            # One small swipe-equivalent per move. The live player recentres on settle.
+        for i, d in enumerate([1] * 7 + [-1] * 5 + [1] * 4 + [-1] * 4):
             driver.execute_script(
-                "window.mark='swipe'+arguments[0];scrollBy(0,arguments[1])",
-                i,
-                140 if i < 7 else -140,
+                "window.mark='swipe'+arguments[0];scrollBy(0,arguments[1])", i, d * 140
             )
-            time.sleep(2.2)
-        for i in [3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 3, 4]:
-            driver.execute_script("window.mark='jump'+arguments[0]", i)
-            go(page, i, n)
-            time.sleep(1.65)
+            time.sleep(2.6)
+            state = page.evaluate(
+                "()=>{const s=document.querySelector('.scrolly').scrollyState;return [s.stop,s.shown,s.u,s.drawn]}"
+            )
+            print("STOP", slug, i, state)
+            if (
+                state[0]
+                != [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, 2][i]
+                or abs(state[1] - state[2]) > 0.01
+            ):
+                failed.append([slug, i, state])
         time.sleep(1)
         print(
             "NATURAL",
