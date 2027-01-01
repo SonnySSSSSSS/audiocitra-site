@@ -71,6 +71,7 @@ def capture(driver, slug, kind):
         document.body.style.paddingTop=nav.offsetHeight+'px';
         for(const el of [nav,stage])Object.assign(el.style,{position:'fixed',left:'0px',right:'0px'})""")
     name = f"shots/{slug}-{kind}"
+    log = open(name + ".log", "w")
     rec = subprocess.Popen(
         [
             "xcrun",
@@ -80,9 +81,18 @@ def capture(driver, slug, kind):
             "recordVideo",
             "--codec=h264",
             name + ".mp4",
-        ]
+        ],
+        stdout=log,
+        stderr=subprocess.STDOUT,
     )
     try:
+        for _ in range(190):
+            if "Recording started" in Path(name + ".log").read_text():
+                break
+            if rec.poll() is not None:
+                raise RuntimeError(Path(name + ".log").read_text())
+            time.sleep(0.5)
+        print("START", kind, Path(name + ".log").read_text()[-120:])
         time.sleep(2)
         page.evaluate("""()=>{
           const sec=document.querySelector('.scrolly'),stage=sec.querySelector('.sc-stage'),c=stage.querySelector('canvas'),s=sec.scrollyState;
@@ -104,6 +114,10 @@ def capture(driver, slug, kind):
                 140 if i < 7 else -140,
             )
             time.sleep(2.2)
+        for i in [3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 3, 4]:
+            driver.execute_script("window.mark='jump'+arguments[0]", i)
+            go(page, i, n)
+            time.sleep(1.65)
         time.sleep(1)
         print(
             "NATURAL",
@@ -157,7 +171,7 @@ Path("site/candidate.js").write_bytes(Path("tools/candidate.js").read_bytes())
 for slug in products:
     page = Path("site", slug + ".html").read_text()
     assert "scrolly.js?v=" in page
-    for kind in ["base", "promoted", "fixed"]:
+    for kind in ["fixed", "promoted", "base"]:
         Path("site", slug + "-" + kind + ".html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -188,7 +202,11 @@ with safari as driver:
 
     driver.set_script_timeout(70)
     for slug in products:
-        for kind in ["base", "promoted", "fixed"]:
-            capture(driver, slug, kind)
+        for kind in ["fixed", "promoted", "base"]:
+            try:
+                capture(driver, slug, kind)
+            except Exception as exc:
+                print("ERROR", kind, repr(exc)[:300])
+                failed.append(kind)
 if failed:
     raise SystemExit(str(failed))
