@@ -11,6 +11,7 @@ jobs:
       matrix:
         include:
           - {device: iphone26, os: macos-26}
+          - {device: iphone, os: macos-15}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 26
     steps:
@@ -56,6 +57,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: samples
+          name: samples-${{ matrix.device }}
           path: shots/
           retention-days: 5
