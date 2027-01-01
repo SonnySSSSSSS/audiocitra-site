@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from selenium import webdriver
+from urllib3.exceptions import ReadTimeoutError
 from selenium.common.exceptions import WebDriverException
 
 from selenium.webdriver.support.ui import WebDriverWait
@@ -165,7 +166,7 @@ for attempt in range(4):
     try:
         safari = webdriver.Safari(options=options)
         break
-    except WebDriverException as exc:
+    except (WebDriverException, ReadTimeoutError) as exc:
         print("Startup", str(exc)[:250])
         if attempt == 3:
             raise
