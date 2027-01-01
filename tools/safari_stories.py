@@ -1,5 +1,6 @@
 """Exercise the live stories in Safari using the shared layout assertions."""
 import json
+import os
 from pathlib import Path
 
 from selenium import webdriver
@@ -13,9 +14,12 @@ class Page:
         self.driver = driver
 
     def evaluate(self, script, arg=None):
-        return self.driver.execute_async_script(
+        result = self.driver.execute_async_script(
             "const done=arguments[1]; Promise.resolve((" + script +
             ")(arguments[0])).then(x=>done(x ?? null),e=>done({error:String(e)}))", arg)
+        if isinstance(result, dict) and "error" in result:
+            raise RuntimeError(result)
+        return result
 
 
 def check(driver, slug):
@@ -27,6 +31,18 @@ def check(driver, slug):
     wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, ".scrolly.sc-on"))
     wait_layout_settled(page)
     print(slug, driver.execute_script("return [innerWidth,innerHeight,typeof VideoDecoder]"))
+    driver.execute_script("""
+        window.problems=[];
+        addEventListener('error',e=>problems.push(e.message));
+        addEventListener('unhandledrejection',e=>problems.push(String(e.reason)));
+        function sample(){
+            const s=document.querySelector('.scrolly').scrollyState;
+            if(s.decoded && s.video && s.shown%1 && s.drawn && s.drawn!=='dissolve')
+                window.played=true;
+            requestAnimationFrame(sample);
+        }
+        sample();
+    """)
     issues = []
     for i, (chapter, beat, frame) in enumerate(stops):
         go(page, i, len(stops))
@@ -47,6 +63,12 @@ def check(driver, slug):
             issues.append((i,errors))
         if errors or i in (1, len(stops)//2, len(stops)-2):
             driver.save_screenshot(f"shots/{slug}-{i}.png")
+    issues.extend(driver.execute_script("""
+        if(!window.played) problems.push('no decoded motion observed');
+        for (const e of performance.getEntriesByType('resource'))
+            if(e.name.includes('/3d/scroll/') && e.responseStatus>=400) problems.push(e.name);
+        return problems;
+    """))
     print(slug, len(stops), "stops", issues, driver.execute_script("""
         const s=document.querySelector('.scrolly').scrollyState;
         return {video:s.video,decoded:s.decoded,played:!!window.played};
@@ -62,10 +84,17 @@ def check(driver, slug):
 
 Path("shots").mkdir(exist_ok=True)
 failed = []
-with webdriver.Safari() as driver:
+options = webdriver.SafariOptions()
+if os.getenv("SIMULATOR"):
+    options.set_capability("platformName", "iOS")
+    options.set_capability("safari:useSimulator", True)
+    options.set_capability("safari:deviceUDID", os.environ["SIMULATOR"])
+with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
-    driver.set_window_size(1440, 900)
+    if not os.getenv("SIMULATOR"):
+        driver.set_window_size(1440, 900)
     for slug in PRODUCTS:
+        print("Opening",slug)
         try:
             if check(driver, slug):
                 failed.append(slug)
