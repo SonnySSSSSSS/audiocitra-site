@@ -211,7 +211,7 @@
     }
     // Can this browser play the moves? Then cut each into its runs: every run starts with a key picture.
     async function prepare(mine) {
-      if (!self.VideoDecoder || !index.moves.length) return;
+      if (software || !self.VideoDecoder || !index.moves.length) return;
       deco = { codec: index.codec, codedWidth: index.w, codedHeight: index.h, description: Uint8Array.from(atob(index.desc), c => c.charCodeAt(0)) };
       let supported = false;
       try { supported = (await VideoDecoder.isConfigSupported(deco)).supported; } catch { }
@@ -231,8 +231,16 @@
     }
 
     const shot = async (src, g, mine) => {
-      const bm = await createImageBitmap(src);
-      if (mine === gen && near && on() && wanted.has(g)) { bits.get(g)?.close(); bits.set(g, bm); kick(); } else bm.close();
+      // The same unavailable graphics backend can return empty ImageBitmaps.
+      // Use decoded WebP images and the existing dissolve on these systems.
+      let bm;
+      if (software) {
+        bm = new Image();
+        const url = URL.createObjectURL(src);
+        try { bm.src = url; await bm.decode(); }
+        finally { URL.revokeObjectURL(url); }
+      } else bm = await createImageBitmap(src);
+      if (mine === gen && near && on() && wanted.has(g)) { bits.get(g)?.close?.(); bits.set(g, bm); kick(); } else bm.close?.();
     };
     // Decoded pictures are big, so only these are kept: the stills round the reader, the run being shown, two ahead, one behind.
     let wanted = new Set();
@@ -244,7 +252,7 @@
       const runs = !video || mid < 0 ? [] : [mid, mid + dir, mid + 2 * dir, mid - dir].map(k => units[k]).filter(u => u && files.has("m" + u.move));
       wanted = new Set(hold.map(i => stops[i].g));
       for (const u of runs) for (let g = u.a; g <= u.b; g++) wanted.add(g);
-      for (const [g, bm] of bits) if (!wanted.has(g)) { bm.close(); bits.delete(g); }
+      for (const [g, bm] of bits) if (!wanted.has(g)) { bm.close?.(); bits.delete(g); }
       for (const u of done) if (!runs.includes(u)) done.delete(u);
       for (const i of hold) {
         const g = stops[i].g, mine = gen;
@@ -281,7 +289,7 @@
       kick();
     }
     function drop() {
-      bits.forEach(b => b.close()); bits.clear(); done.clear(); wanted.clear();
+      bits.forEach(b => b.close?.()); bits.clear(); done.clear(); wanted.clear();
       if (dec && dec.state !== "closed") dec.close();
       dec = null; state.decoded = 0; drawn = -1;
     }
