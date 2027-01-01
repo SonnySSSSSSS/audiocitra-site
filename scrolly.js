@@ -68,8 +68,12 @@
     let set = "", geo = null, line = null, gen = 0, loading = -1, cur = 0, at = 0, jumped = false;
     let requests;   // cancel outstanding downloads when switching between portrait and wide
     const files = new Map(), busy = new Set(), failed = new Set();   // "s3" the still of stop 3, "m3" the move from it to the next
+    // On iPhone Safari the bitmap conversion of each video frame can block
+    // painting. Other decoders can stall if their output buffers are retained.
+    let direct = sec.hasAttribute("data-direct-frames") && /iPhone/.test(navigator.userAgent)
+      && navigator.vendor === "Apple Computer, Inc." && !!self.VideoFrame;
     const bits = new Map(), pending = new Set();   // decoded pictures, keyed by place in the whole story
-    let index = null, units = [], video = true, dec = null, deco = null, working = false, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
+    let index = null, units = [], video = true, dec = null, deco = null, working = null, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
     let near = false, raf = 0, drawn = -1, fresh = true, saved = null;
     let scrolled = scrollY > 0;   // no frame is fetched until the reader has moved (or landed further down)
     const state = sec.scrollyState = { u: 0, shown: 0, stop: 0, chapter: "", frame: 0, beat: "", drawn: "", loaded: 0, decoded: 0, focus: null, box: null };
@@ -249,7 +253,8 @@
       if (target !== state.shown) dir = Math.sign(target - state.shown);
       const lo = Math.floor(state.shown), hi = Math.ceil(state.shown), hold = [...new Set([lo, hi, target, target + 1, target - 1])].filter(i => stops[i] && files.has("s" + i));
       const mid = dir > 0 ? units.findIndex(u => u.b >= at) : units.findLastIndex(u => u.a <= at);
-      const runs = !video || mid < 0 ? [] : [mid, mid + dir, mid + 2 * dir, mid - dir].map(k => units[k]).filter(u => u && files.has("m" + u.move));
+      const nearby = direct ? [mid, mid + dir, mid - dir] : [mid, mid + dir, mid + 2 * dir, mid - dir];
+      const runs = !video || mid < 0 ? [] : nearby.map(k => units[k]).filter(u => u && files.has("m" + u.move));
       wanted = new Set(hold.map(i => stops[i].g));
       for (const u of runs) for (let g = u.a; g <= u.b; g++) wanted.add(g);
       for (const [g, bm] of bits) if (!wanted.has(g)) { bm.close?.(); bits.delete(g); }
@@ -266,32 +271,74 @@
       if (u && !working) run(u);
       state.decoded = bits.size;
     }
-    // One run through the decoder. Each picture is copied and handed straight back: a decoder holds only a few.
+    function closeDecoder() {
+      const owner = dec;
+      dec = null;
+      working = null;
+      if (owner && owner.state !== "closed") try { owner.close(); } catch { }
+    }
+    // A constrained decoder may need its output buffers back before flush
+    // can finish. Retry with bitmaps for the rest of this page visit.
+    function useBitmaps() {
+      direct = false;
+      for (const [g, frame] of bits) {
+        if (frame instanceof VideoFrame) { frame.close(); bits.delete(g); }
+      }
+      done.clear();
+      drawn = -1;
+      closeDecoder();
+      kick();
+    }
+    // One independently decodable run. The cache owns direct frames until
+    // eviction. The bitmap path releases each frame immediately after copying.
     async function run(u) {
       const mine = gen, data = files.get("m" + u.move), copies = [];
-      working = true;
+      const job = working = {};
+      let watchdog;
       try {
         if (!dec || dec.state === "closed") {
-          dec = new VideoDecoder({ output: f => dec.take(f), error: () => { } });
+          const owner = new VideoDecoder({ output: f => owner.take(f), error: () => { } });
+          dec = owner;
           dec.configure(deco);
         }
-        dec.take = f => copies.push(shot(f, f.timestamp, mine).finally(() => f.close()));
+        const decoder = dec;
+        if (direct) {
+          // Count only time without output. A slow group can still be healthy.
+          const watch = () => {
+            clearTimeout(watchdog);
+            watchdog = setTimeout(() => { if (working === job) useBitmaps(); }, 1500);
+          };
+          watch();
+          decoder.take = f => {
+            const g = f.timestamp;
+            if (working !== job) { f.close(); return; }
+            watch();
+            if (mine !== gen || !near || !on() || !wanted.has(g)) { f.close(); return; }
+            bits.get(g)?.close?.();
+            bits.set(g, f);
+            kick();
+          };
+        } else decoder.take = f => copies.push(shot(f, f.timestamp, mine).finally(() => f.close()));
         for (const [at, size, g, key] of u.list) dec.decode(new EncodedVideoChunk({ type: key ? "key" : "delta", timestamp: g, data: new Uint8Array(data, at, size) }));
         await dec.flush();
         await Promise.all(copies);
-        if (mine === gen) done.add(u);
+        if (mine === gen && dec === decoder) done.add(u);
       } catch {
-        if (dec?.state !== "closed") try { dec.close(); } catch { }
-        dec = null;
-        if (mine === gen && near && ++retries > 3) { video = state.video = false; }   // from here on: dissolves
+        if (working !== job) return;
+        if (direct && dec && mine === gen) useBitmaps();
+        else {
+          closeDecoder();
+          if (mine === gen && near && ++retries > 3) { video = state.video = false; }   // from here on: dissolves
+        }
+      } finally {
+        clearTimeout(watchdog);
+        if (working === job) working = null;
+        kick();
       }
-      working = false;
-      kick();
     }
     function drop() {
       bits.forEach(b => b.close?.()); bits.clear(); done.clear(); wanted.clear();
-      if (dec && dec.state !== "closed") dec.close();
-      dec = null; state.decoded = 0; drawn = -1;
+      closeDecoder(); state.decoded = 0; drawn = -1;
     }
 
     // The nearest decoded picture of this move; with none of its own yet, its two stills dissolve. Nothing at all: the old
@@ -310,7 +357,12 @@
       const { cw, ph, s, x, y } = geo;
       ctx.clearRect(0, 0, cw, ph);
       const put = g => set === "m" ? ctx.drawImage(bits.get(g), x + 980 * s, y, 860 * s, 1152 * s) : ctx.drawImage(bits.get(g), x, y, 2048 * s, 1152 * s);
-      put(best);
+      try { put(best); }
+      catch (error) {
+        if (!direct || !(bits.get(best) instanceof VideoFrame)) throw error;
+        useBitmaps();
+        return paint();
+      }
       if (over >= 0) { ctx.globalAlpha = mix; put(over); ctx.globalAlpha = 1; }
       // Black blends to the page colour. Soften any exposed side of the
       // image without shading the outer sockets of a full-width phone shot.
@@ -344,7 +396,8 @@
     let playing = false;
     function film(show) {
       if (!map) return;
-      map.dataset.s = show ? "in" : "";
+      const visibility = show ? "in" : "";
+      if (map.dataset.s !== visibility) map.dataset.s = visibility;
       const play = show && !document.hidden && !root.classList.contains("proj-open");
       if (play === playing) return;
       playing = play;
@@ -396,11 +449,15 @@
       // Listen's counter; the figure leaves with its chapter
       const lf = k ? ch[0].frames - 1 : f, tl = line ? Math.round(lf * (line.set.length - 1) / (ch[0].frames - 1)) : 0;
       const sets = line ? line.set[tl] : 0;
-      fig.dataset.s = beat === "b" || beat === "c" ? "in" : k ? "out" : "";
+      const phase = beat === "b" || beat === "c" ? "in" : k ? "out" : "";
+      if (fig.dataset.s !== phase) fig.dataset.s = phase;
       const counting = sets === 0;
-      num.textContent = !line ? "" : counting ? line.listen[tl].toFixed(1) : sets;
-      unit.textContent = counting ? "s" : "";
-      label.textContent = counting ? "listening" : "set";
+      // Replacing even unchanged text wakes the page-wide child-list observer.
+      const value = !line ? "" : counting ? line.listen[tl].toFixed(1) : String(sets);
+      const suffix = counting ? "s" : "", status = counting ? "listening" : "set";
+      if (num.textContent !== value) num.textContent = value;
+      if (unit.textContent !== suffix) unit.textContent = suffix;
+      if (label.textContent !== status) label.textContent = status;
       sec.classList.toggle("sc-done", !!line && sets >= line.set.at(-1));
     }
 
@@ -576,7 +633,13 @@
       addEventListener("motion-toggle", mode);
       reduce.addEventListener("change", mode);
       net?.addEventListener?.("change", mode);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) film(false); kick(); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          film(false);
+          if (direct) drop();
+        }
+        kick();
+      });
       if (on()) { fit(); kick(); } else mode();
       // arrived on a link to a chapter: the marks have only now been put in their places
       if (on() && location.hash.startsWith("#story-")) sec.querySelector(location.hash)?.scrollIntoView({ block: "start", behavior: "instant" });
