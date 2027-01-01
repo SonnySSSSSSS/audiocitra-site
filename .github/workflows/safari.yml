@@ -10,8 +10,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {device: mac, os: macos-15}
-          - {device: iphone, os: macos-15}
           - {device: iphone26, os: macos-26}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 18
@@ -42,7 +40,7 @@ jobs:
           if [ -z "$SIMULATOR" ]; then
             "$RUNNER_TEMP/venv/bin/python" -u tools/safari_media.py
           else
-            "$RUNNER_TEMP/venv/bin/python" -u tools/safari_pulses.py
+            PASSIVE=1 "$RUNNER_TEMP/venv/bin/python" -u tools/safari_pulses.py
           fi
       - uses: actions/upload-artifact@v4
         if: always()

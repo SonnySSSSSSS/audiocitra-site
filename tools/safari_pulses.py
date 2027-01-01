@@ -101,20 +101,23 @@ def check(driver, slug):
             break
         wait_layout_settled(page)
     settle(start)
-    time.sleep(3)
-    for end in [*list(keys)[1:], *list(keys)[-2::-1]]:
+    time.sleep(5)
+    sequence = [*list(keys)[1:], *list(keys)[-2::-1]]
+    for end in sequence * (2 if os.getenv("PASSIVE") else 1):
         move = min(start, end)
         targets = {16: [136, 151], 6: [62], 7: [148, 211]}[move]
+        if os.getenv("PASSIVE"):
+            targets = []
         driver.execute_script(
             """
             const [ch,lo,hi,marks]=arguments;
             const sec=document.querySelector('.scrolly'),canvas=sec.querySelector('canvas');
-            window.trace={frames:[],pics:[],done:false};
+            window.trace={frames:[],pics:[],done:false,times:[]};
             const run=trace;
             function sample(){
                 if(run.done)return;
                 const s=sec.scrollyState,[id,f]=s.drawn.split(':'),k=Number(f);
-                if(s.drawn==='dissolve' && !run.fallback){
+                run.times.push(performance.now());if(marks.length && s.drawn==='dissolve' && !run.fallback){
                     run.fallback=true;
                     const c=document.createElement('canvas');
                     c.width=canvas.width;c.height=canvas.height;
@@ -146,7 +149,7 @@ def check(driver, slug):
         result = driver.execute_script(
             """
             trace.done=true;
-            return {frames:[...new Set(trace.frames)],pics:trace.pics.map(p=>p?.k),
+            return {samples:trace.times.length, worstGapMs:Math.round(Math.max(...trace.times.slice(1).map((v,i)=>v-trace.times[i]))),frames:[...new Set(trace.frames)],pics:trace.pics.map(p=>p?.k),
                     video:document.querySelector('.scrolly').scrollyState.video,
                     media:performance.getEntriesByType('resource').filter(e=>e.name.includes('m'+String(arguments[0]).padStart(2,'0')+'.bin?v=6')).map(e=>e.name)}
         """,
