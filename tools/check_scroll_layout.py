@@ -8,6 +8,7 @@ transitions for repeatable measurements. Scrub and reverse the film separately.
 Use ``--playback`` to require one adjacent move to decode and visibly paint.
 Use ``--traverse`` to exercise every adjacent move in both directions.
 Use ``--rotate`` to turn the screen during the first download and again during playback.
+Use ``--early-scroll`` to scroll once while story.json is still pending.
 """
 
 import argparse
@@ -206,6 +207,48 @@ def rotate_check(browser, url, slug):
     return []
 
 
+def early_scroll_check(browser, url, slug, size):
+    """Scroll once while story.json is held, then require the first pose."""
+    w, h = size
+    held = []
+    with browser.new_context(
+        viewport={"width": w, "height": h},
+        has_touch=min(w, h) < 600,
+        is_mobile=min(w, h) < 600,
+        device_scale_factor=2 if min(w, h) < 600 else 1,
+        reduced_motion="no-preference",
+    ) as context:
+        page = context.new_page()
+        pattern = f"**/3d/scroll/{slug}-story/story.json*"
+
+        def hold_story(route):
+            held.append(route)
+
+        page.route(pattern, hold_story, times=1)
+        manifest = json.loads((ROOT / "3d/scroll" / f"{slug}-story/story.json").read_bytes())
+        stops = [(c["id"], beat, f) for c in manifest["chapters"] for beat, f in c["stops"]]
+        try:
+            with page.expect_request(pattern, timeout=5000):
+                page.goto(f"{url}/{slug}.html")
+            page.wait_for_selector(".scrolly.sc-on", state="attached", timeout=12000)
+            page.evaluate("document.fonts.ready")
+            # Wait for the browser's actual scroll event before allowing ready()
+            # to attach its listener. A later event would conceal the regression.
+            page.evaluate("""() => {
+                window.earlyScrollSeen = false;
+                addEventListener('scroll', () => { window.earlyScrollSeen = true; }, {once: true});
+            }""")
+            go(page, 0, len(stops))
+            page.wait_for_function("() => window.earlyScrollSeen && scrollY > 0", timeout=5000)
+            if not held:
+                return [f"{slug} manifest was not intercepted"]
+            held.pop().continue_()
+            wait_stop(page, 0, stops, f"{slug} early-scroll")
+        except (PlaywrightTimeoutError, RuntimeError) as exc:
+            return [f"{slug} early-scroll: {exc}"]
+    return []
+
+
 def check(browser, url, slug, size, capture, playback=False, traverse=False):
     w, h = size
     label = f"{slug} {w}x{h}"
@@ -308,6 +351,7 @@ def main():
         "--traverse", action="store_true", help="exercise every adjacent move forward and backward"
     )
     parser.add_argument("--rotate", action="store_true", help="rotate during the first download and move")
+    parser.add_argument("--early-scroll", action="store_true", help="scroll while story.json is pending")
     args = parser.parse_args()
     if set(args.products) - set(PRODUCTS):
         parser.error("Choose from " + ", ".join(PRODUCTS))
@@ -319,6 +363,11 @@ def main():
         try:
             with sync_playwright() as pw:
                 with pw.chromium.launch(channel="chrome", headless=True, args=["--mute-audio"]) as browser:
+                    if args.early_scroll:
+                        for product in args.products or PRODUCTS:
+                            early_errors = early_scroll_check(browser, url, product, sizes[0])
+                            issues += len(early_errors)
+                            print(product, "early-scroll", early_errors or "OK", flush=True)
                     if args.rotate:
                         for product in args.products or PRODUCTS:
                             rotate_errors = rotate_check(browser, url, product)
