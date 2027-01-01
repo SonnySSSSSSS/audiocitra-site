@@ -78,6 +78,8 @@ def check(driver, slug, variant, order):
             break
     time.sleep(3)
     seq = list(range(1, n)) + list(range(n - 2, -1, -1))
+    if slug == "agni":
+        seq[n - 1 : n - 1] = [n - 2, n - 1] * 3
     prev = start
     total = 0
     for i, end in enumerate(seq):
@@ -128,7 +130,10 @@ def check(driver, slug, variant, order):
         Path(f"shots/{slug}-{variant}-{order}-{i}.json").write_text(json.dumps(result))
     if variant == "candidate" and not total:
         failed.append([slug, "no direct frames"])
-    print("layout", slug, variant, layout_errors(page))
+    errors = layout_errors(page)
+    print("layout", slug, variant, errors)
+    if errors:
+        failed.append([slug, variant, errors])
 
 
 products = os.environ["PRODUCTS"].split("-")
@@ -149,9 +154,11 @@ for slug in products:
         comparisons.append((slug, m, [n // 3, 2 * n // 3]))
     for variant in ["base", "candidate"]:
         page = Path("site", slug + ".html").read_text()
-        assert "data-direct-frames" not in page
-        if variant == "candidate":
-            page = page.replace('data-scrolly="', 'data-direct-frames data-scrolly="')
+        assert page.count("data-direct-frames") == 1 and "scrolly.js?v=17" in page
+        if variant == "base":
+            page = page.replace("data-direct-frames ", "").replace(
+                "scrolly.js?v=17", "scrolly.js?v=16"
+            )
         Path("site", f"{slug}-{variant}.html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()

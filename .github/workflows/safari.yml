@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [akasa-agni, lahari-galana, samya-laya, usma-shunya]
+        device: [agni, galana-akasa, laya-shunya]
     runs-on: macos-26
     env:
       PRODUCTS: ${{ matrix.device }}
@@ -26,7 +26,7 @@ jobs:
             /3d/scroll/*-story/story.json
       - uses: actions/checkout@v4
         with:
-          ref: 3cd21095027f73ded0a7c50f82753652abd52410
+          ref: dd4200c724b83e43f7e56cb92d594d9c6498887a
           path: site
           persist-credentials: false
           sparse-checkout-cone-mode: false
