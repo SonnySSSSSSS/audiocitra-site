@@ -1,0 +1,29 @@
+name: Safari story checks
+on:
+  push:
+    branches: [codex/scroll-webkit]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/*.py
+            /3d/scroll/*-story/story.json
+      - run: |
+          sudo safaridriver --enable
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q selenium playwright
+          "$RUNNER_TEMP/venv/bin/python" -u tools/safari_stories.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari
+          path: shots/*.png
+          retention-days: 3
