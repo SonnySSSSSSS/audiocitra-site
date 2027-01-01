@@ -86,9 +86,17 @@ def check(driver, slug, variant, order):
     for m in sorted(hot[slug], reverse=True):
         seq[m + 1 : m + 1] = [m, m + 1]
 
+    # Balance each direction and transition twice per arm, rotating order
+    # between adjacent moves and reversing it in the two middle traversals.
+    lap = len(seq)
+    seq = seq * 4
     prev = start
     total = 0
     for i, end in enumerate(seq):
+        trial = bool(((i % lap) * 7 // 3) % 2) ^ (i // lap in (1, 2))
+        variant = "candidate" if trial else "base"
+        driver.execute_script("window.trial=arguments[0];window.trialKick()", trial)
+        time.sleep(0.45)
         result = driver.execute_async_script(
             """
           const [target,n,done]=arguments;
@@ -132,7 +140,6 @@ def check(driver, slug, variant, order):
         ):
             failed.append([slug, variant, prev, end, result["drawn"]])
         prev = end
-        time.sleep(0.45)
         Path(f"shots/{slug}-{variant}-{order}-{i}.json").write_text(json.dumps(result))
     if not total:
         failed.append([slug, "no direct frames"])
@@ -145,7 +152,15 @@ def check(driver, slug, variant, order):
 products = os.environ["PRODUCTS"].split("-")
 hot = {"agni": [2, 7, 13], "galana": [11, 12, 13], "akasa": [4, 5]}
 keys = {}
-Path("site/candidate.js").write_bytes(Path("tools/candidate.js").read_bytes())
+source = Path("tools/candidate.js").read_text()
+assert "const schedule = () => direct" in source
+source = source.replace(
+    "const schedule = () => direct", "const schedule = () => window.trial && direct"
+).replace(
+    "    function tick(t) {",
+    "    window.trialKick = () => kick();\n    function tick(t) {",
+)
+Path("site/candidate.js").write_text(source)
 comparisons = []
 for slug in products:
     folder = Path("site", "3d", "scroll", slug + "-story")
@@ -158,17 +173,11 @@ for slug in products:
     for m in hot[slug]:
         n = len(moves[m])
         comparisons.append((slug, m, [n // 3, 2 * n // 3]))
-    for variant in ["base", "candidate", "layer", "both"]:
-        page = Path("site", slug + ".html").read_text()
-        assert page.count("data-direct-frames") == 1 and "scrolly.js?v=17" in page
-        if variant in ["candidate", "both"]:
-            page = page.replace("scrolly.js?v=17", "candidate.js")
-        if variant in ["layer", "both"]:
-            page = page.replace(
-                "</head>",
-                "<style>.sc-on.sc-stack canvas{transform:translateZ(0)}</style></head>",
-            )
-        Path("site", f"{slug}-{variant}.html").write_text(page)
+    page = Path("site", slug + ".html").read_text()
+    assert page.count("data-direct-frames") == 1 and "scrolly.js?v=17" in page
+    Path("site", f"{slug}-paired.html").write_text(
+        page.replace("scrolly.js?v=17", "candidate.js")
+    )
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 Path("shots").mkdir(exist_ok=True)
@@ -196,17 +205,7 @@ with safari as driver:
 
     assert driver.capabilities["browserVersion"].startswith("26.5")
     for index, slug in enumerate(products):
-        variants = {
-            "agni": ["base", "candidate", "layer", "both", "base"],
-            "galana": ["base", "layer", "both", "candidate", "base"],
-            "akasa": ["base", "both", "candidate", "layer", "base"],
-        }[slug]
-        for i, variant in enumerate(variants):
-            try:
-                check(driver, slug, variant, i)
-            except Exception as e:
-                print("ERROR", slug, variant, str(e)[:400])
-                failed.append([slug, variant])
+        check(driver, slug, "paired", 0)
     driver.set_script_timeout(90)
     for slug, move, targets in comparisons:
         for track in ["d", "m"]:
