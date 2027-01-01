@@ -37,9 +37,17 @@ def check(driver, slug):
     wait.until(lambda d: d.execute_script("return !!document.querySelector('.scrolly.sc-on')"),"active story")
     driver.execute_script("""
         const sheet=document.createElement('style');
-        sheet.textContent=arguments[0];
+        window.trialSheet=sheet;
         document.head.appendChild(sheet);
-    """,(ROOT/'scrolly.css').read_text())
+        window.choices=arguments[0];
+        sheet.textContent=window.choices.reset;
+    """,{
+        "reset":".sc-on.sc-stack .sc-words{display:grid;inset:var(--ph) 0 var(--navrow);grid-template:100%/100%;align-items:center;-webkit-text-size-adjust:100%}.sc-on.sc-stack .sc-text{position:static;transform:none;grid-area:1/1;margin:0 20px;align-content:start}",
+        "lock":".sc-on.sc-stack .sc-words{height:auto;top:var(--ph);bottom:var(--navrow);-webkit-text-size-adjust:100%}.sc-on.sc-stack .sc-text{top:50%;bottom:auto;transform:translateY(-50%);margin:0;height:auto;align-content:start}",
+        "adjust":".sc-on.sc-stack .sc-stage{-webkit-text-size-adjust:100%}",
+        "direct":".sc-on.sc-stack .sc-words{display:contents}.sc-on.sc-stack .sc-text{top:calc((100% + var(--ph) - var(--navrow)) / 2);bottom:auto;transform:translateY(-50%);margin:0;align-content:start;height:auto;-webkit-text-size-adjust:100%}",
+        "physical":".sc-on.sc-stack .sc-text{top:var(--ph);bottom:auto;transform:none;align-content:start;margin:0;height:auto;-webkit-text-size-adjust:100%}",
+    })
     wait_layout_settled(page)
     print(slug, driver.execute_script("return [innerWidth,innerHeight,typeof VideoDecoder]"))
     driver.execute_script("""
@@ -55,7 +63,7 @@ def check(driver, slug):
         sample();
     """)
     issues = []
-    checks = [0,1,len(stops)//2]
+    checks = [0,1,len(stops)//2,len(stops)-1]
     for i in checks:
         chapter,beat,frame=stops[i]
         go(page, i, len(stops))
@@ -71,31 +79,35 @@ def check(driver, slug):
                 if(a instanceof CSSTransition) a.finish();
         }""")
         wait_layout_settled(page)
-        for name,css in [
-            ("default",""),
-            ("reset",".sc-on.sc-stack .sc-words {display:grid;inset:var(--ph) 0 var(--navrow);grid-template:100%/100%;align-items:center;-webkit-text-size-adjust:100%} .sc-on.sc-stack .sc-text{position:static;transform:none;grid-area:1/1;margin:0 20px;align-content:start}"),
-            ("lock",".sc-on.sc-stack .sc-words{height:auto;top:var(--ph);bottom:var(--navrow);-webkit-text-size-adjust:100%}.sc-on.sc-stack .sc-text{top:50%;margin:0;height:auto;align-content:start}"),
-            ("small",".sc-on .sc-stage{-webkit-text-size-adjust:100%}.sc-on .sc-words{display:contents}.sc-on .sc-text{align-content:start}"),
-            ("grid",".sc-on.sc-stack .sc-words {display:grid;top:var(--ph);bottom:var(--navrow);align-items:center} .sc-on.sc-stack .sc-text{position:static;transform:none;grid-area:1/1;margin:0 20px}"),
-            ("pixel",".sc-on.sc-stack .sc-text{top:513px;bottom:auto;margin:0;transform:none;height:auto;align-content:start}"),
-            ("type",".sc-on .sc-stage {-webkit-text-size-adjust:100%} .sc-on.sc-stack .sc-text{margin:0;align-content:start}"),
-            ("absolute",".sc-on.sc-stack .sc-text{top:var(--ph);bottom:var(--navrow);height:auto;transform:none;margin:0;align-content:center}.sc-on .sc-ch{display:block;position:static;isolation:auto;min-height:0}"),
-            ("noGrid",".sc-on.sc-stack .sc-text{display:block;position:absolute;top:var(--ph);transform:none;height:auto;margin:0}.sc-on.sc-stack .sc-beat:not([data-s=in]){display:none}"),
-        ]:
-            print(name,i,driver.execute_script("""
-                const sheet=window.probeStyle ||= document.head.appendChild(document.createElement("style"));
-                sheet.textContent=arguments[0];
-                let result=[];
-                for(let e=document.querySelector('.sc-stage [data-s="in"] .ln > span');e&&e!==document.body;e=e.parentElement) {
-                  const r=e.getBoundingClientRect(),s=getComputedStyle(e);
-                  result.push([e.className||e.tagName,r.top,r.height,e.offsetTop,e.offsetHeight,s.top,s.height,s.marginTop,s.transform,s.translate,s.fontSize,s.lineHeight]);
-                  if(e.classList.contains('sc-stage'))break;
+        class Raw:
+            def evaluate(self,script):return script
+        report=driver.execute_async_script("""
+            const done=arguments[arguments.length-1],errors="""+layout_errors(Raw())+""";
+            const raf=()=>new Promise(requestAnimationFrame);
+            (async()=>{
+                let results={};
+                const stage=document.querySelector('.sc-stage');
+                for (const [name,css] of Object.entries(choices)){
+                    trialSheet.textContent=css;
+                    await raf();await raf();await raf();
+                    if(name==='physical'){
+                        const target=(stage.querySelector('canvas').getBoundingClientRect().bottom+stage.querySelector('.sc-nav').getBoundingClientRect().top)/2;
+                        for(const el of stage.querySelectorAll('.sc-text')){
+                            const r=el.getBoundingClientRect();
+                            el.style.top=(parseFloat(getComputedStyle(el).top)+target-r.top-r.height/2)+'px';
+                        }
+                        await raf();
+                    }
+                    const r=stage.querySelector('[data-s=in] .ln > span')?.getBoundingClientRect()
+                    results[name]=[errors(),r?.top];
+                    if(name==='physical')for(const el of stage.querySelectorAll('.sc-text'))el.style.removeProperty('top');
                 }
-                return result
-            """,css))
-        driver.execute_script("window.probeStyle.textContent=''")
-        break
-        errors = layout_errors(page)
+                trialSheet.textContent=choices.lock;
+                await raf();await raf();done(results);
+            })().catch(e=>done(String(e)));
+        """)
+        print("row",slug,i,report)
+        errors=[] if not report['lock'][0] else report['lock'][0]
         if not driver.execute_script("""
             const c=document.querySelector('.sc-stage canvas'),g=c.getContext("2d");
             const data=g.getImageData(0,0,c.width,c.height).data;
@@ -128,13 +140,8 @@ def check(driver, slug):
         const a=document.querySelector('.sc-skip'),r=a.getBoundingClientRect();
         return [document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.className,r.toJSON()];
     """))
-    import time
-    for pad in (0,35,75,120):
-        driver.execute_script("document.querySelector('.sc-nav').style.bottom=arguments[0]+'px'",pad)
-        driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
-        time.sleep(.3)
-        print("trial",pad,driver.execute_script("return [window.clicked,location.hash,scrollY]"))
-        if driver.execute_script("return !!window.clicked"): break
+    driver.execute_script("document.querySelector('.sc-nav').style.bottom='38px'")
+    driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
     import time
     time.sleep(.7)
     print("skip",driver.execute_script("return [window.clicked,location.hash,document.activeElement.tagName,document.activeElement.className,document.querySelector('.scrolly').getBoundingClientRect().bottom]"))
@@ -160,8 +167,8 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    driver.set_page_load_timeout(150)
-    for slug in ["spanda"]:
+    driver.set_page_load_timeout(120)
+    for slug in PRODUCTS:
         print("Opening",slug)
         try:
             if check(driver, slug):
