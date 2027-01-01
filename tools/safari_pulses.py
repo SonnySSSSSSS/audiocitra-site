@@ -76,7 +76,7 @@ def check(driver, slug):
         )
         time.sleep(0.45)
         issues.extend(layout_errors(page))
-        driver.save_screenshot(f"shots/{slug}-{i}.png")
+        print("settled",slug,i)
 
     start = min(keys)
     go(page, start, n)
@@ -107,7 +107,7 @@ def check(driver, slug):
                         if(Math.abs(k-mark)>8)return;
                         if(run.pics[j] && Math.abs(run.pics[j].k-mark)<=Math.abs(k-mark))return;
                         const c=run.pics[j]?.c || document.createElement('canvas');
-                        c.width=Math.min(1200,canvas.width);c.height=Math.round(canvas.height*c.width/canvas.width);
+                        c.width=Math.min(560,canvas.width);c.height=Math.round(canvas.height*c.width/canvas.width);
                         c.getContext('2d',{willReadFrequently:true}).drawImage(canvas,0,0,c.width,c.height);
                         run.pics[j]={k,c};
                     });
@@ -148,11 +148,11 @@ def check(driver, slug):
                 continue
             raw = base64.b64decode(
                 driver.execute_script(
-                    "return trace.pics[arguments[0]].c.toDataURL('image/png').split(',')[1]",
+                    "return trace.pics[arguments[0]].c.toDataURL('image/jpeg',0.9).split(',')[1]",
                     j,
                 )
             )
-            Path(f"shots/{slug}-{start}-{end}-{target}.png").write_bytes(raw)
+            Path(f"shots/{slug}-{start}-{end}-{target}.jpg").write_bytes(raw)
             if Image.open(BytesIO(raw)).convert("L").getextrema()[1] < 80:
                 issues.append("dark canvas")
         start = end
@@ -172,7 +172,7 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    driver.set_page_load_timeout(120)
+    driver.set_page_load_timeout(55)
     for slug in ("tula", "spanda"):
         print("Opening", slug)
         try:
