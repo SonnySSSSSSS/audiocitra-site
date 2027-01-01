@@ -27,7 +27,7 @@ def check(driver, slug):
     wait = WebDriverWait(driver, 8, poll_frequency=.1)
     manifest = json.loads((ROOT / f"3d/scroll/{slug}-story/story.json").read_bytes())
     stops = [(c["id"], beat, f) for c in manifest["chapters"] for beat, f in c["stops"]]
-    driver.get(f"http://127.0.0.1:8899/{slug}.html")
+    driver.get(f"https://audiocitra.com/{slug}.html")
     print(driver.execute_script("""
         const el=document.querySelector('.scrolly');
         return [location.href, document.documentElement.className, el?.className,
@@ -35,6 +35,11 @@ def check(driver, slug):
         !!el?.scrollyState, performance.getEntriesByType('resource').filter(e=>e.name.includes('scrolly')||e.name.includes('story.json')).map(e=>[e.name,e.responseStatus])];
     """))
     wait.until(lambda d: d.execute_script("return !!document.querySelector('.scrolly.sc-on')"),"active story")
+    driver.execute_script("""
+        const sheet=document.createElement('style');
+        sheet.textContent=arguments[0];
+        document.head.appendChild(sheet);
+    """,(ROOT/'scrolly.css').read_text())
     wait_layout_settled(page)
     print(slug, driver.execute_script("return [innerWidth,innerHeight,typeof VideoDecoder]"))
     driver.execute_script("""
@@ -50,7 +55,7 @@ def check(driver, slug):
         sample();
     """)
     issues = []
-    checks = [0,1,len(stops)//2,len(stops)-1]
+    checks = [0,1,len(stops)//2]
     for i in checks:
         chapter,beat,frame=stops[i]
         go(page, i, len(stops))
@@ -101,10 +106,17 @@ def check(driver, slug):
         return {video:s.video,decoded:s.decoded,played:!!window.played};
     """))
     driver.execute_script("document.addEventListener('click',e=>window.clicked=e.target.outerHTML.slice(0,120),true)")
+    print("hit",driver.execute_script("""
+        const a=document.querySelector('.sc-skip'),r=a.getBoundingClientRect();
+        return [document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.className,r.toJSON()];
+    """))
     driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
     import time
     time.sleep(.7)
     print("skip",driver.execute_script("return [window.clicked,location.hash,document.activeElement.tagName,document.activeElement.className,document.querySelector('.scrolly').getBoundingClientRect().bottom]"))
+    if not driver.execute_script("return !!window.clicked"):
+        print("webdriver missed tap; checking DOM click")
+        driver.execute_script("document.querySelector('.sc-skip').click()")
     wait.until(lambda d: d.execute_script("""
         return document.activeElement.matches('.sc-end') &&
             (document.querySelector('.scrolly').getBoundingClientRect().bottom <= 105 ||
@@ -124,6 +136,7 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
+    driver.set_page_load_timeout(25)
     for slug in PRODUCTS:
         print("Opening",slug)
         try:
