@@ -69,28 +69,35 @@ def check(driver, slug):
         if i == 1:
             print("pixels",driver.execute_script("""
                 const c=document.querySelector('.sc-stage canvas'),g=c.getContext('2d');
-                const data=g.getImageData(0,0,c.width,c.height).data;
-                let bright=0, opaque=0;
-                for(let j=0;j<data.length;j+=64){
-                    bright+=data[j]>40||data[j+1]>40||data[j+2]>40;
-                    opaque+=data[j+3]>0;
+                function probe(cv,opts){
+                    const ctx=cv.getContext("2d",opts),info=[cv.width,cv.height,ctx?.isContextLost?.()];
+                    try{
+                        if(cv!==c){ctx.fillStyle='#ff0000';ctx.fillRect(0,0,cv.width,cv.height)}
+                        info.push([...ctx.getImageData(cv.width*.7,cv.height*.45,1,1).data]);
+                    }catch(e){info.push(e.name,e.message)}
+                    return info;
                 }
-                return [c.width,c.height,bright,opaque,c.getBoundingClientRect().toJSON()];
+                return [probe(c),probe(document.createElement("canvas")),probe(c.cloneNode()),probe(c.cloneNode(),{willReadFrequently:true})];
             """))
-            for mode,css in [('normal',''),('blend','mix-blend-mode:normal'),('mask','mask:none'),('front','z-index:10;mask:none;mix-blend-mode:normal'),('image','')]:
+            for mode,css in [('normal',''),('blend','mix-blend-mode:normal'),('mask','mask:none'),('front','z-index:10;mask:none;mix-blend-mode:normal'),('cpu','')]:
                 driver.execute_script("""
                     const c=document.querySelector('.sc-stage canvas');
                     c.style.cssText=arguments[0];
-                    if(arguments[1]==='image'){
-                        const im=document.createElement('img');
-                        im.src=c.toDataURL('image/jpeg');
-                        im.style.cssText='position:fixed;top:100px;left:0;width:90vw;z-index:999999';
-                        document.body.append(im);
+                    if(arguments[1]==='cpu'){
+                        for(const [i,opts] of [{},{willReadFrequently:true}].entries()){
+                            const cv=c.cloneNode();
+                            cv.style.cssText='position:fixed;top:100px;left:'+45*i+'vw;width:44vw;height:50vh;z-index:999999';
+                            document.body.append(cv);
+                            const g=cv.getContext('2d',opts);
+                            g.fillStyle='red';g.fillRect(0,0,cv.width,cv.height);
+                            const im=new Image();im.onload=()=>g.drawImage(im,0,0,cv.width,cv.height);
+                            im.src='3d/scroll/spanda-story/d/s01.webp';
+                        }
                     }""",css,mode)
-                time.sleep(.45)
+                time.sleep(1)
                 driver.save_screenshot(f"shots/{mode}.png")
                 if mode=="normal":
-                    subprocess.run(["screencapture","-x","shots/display.png"],check=False)
+                    subprocess.run(["screencapture","-x","shots/display.png"],check=False,timeout=8)
             return []
         errors = layout_errors(page)
         if errors:
