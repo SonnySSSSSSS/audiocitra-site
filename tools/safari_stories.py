@@ -24,7 +24,7 @@ class Page:
 
 def check(driver, slug):
     page = Page(driver)
-    wait = WebDriverWait(driver, 15, poll_frequency=.1)
+    wait = WebDriverWait(driver, 8, poll_frequency=.1)
     manifest = json.loads((ROOT / f"3d/scroll/{slug}-story/story.json").read_bytes())
     stops = [(c["id"], beat, f) for c in manifest["chapters"] for beat, f in c["stops"]]
     driver.get(f"http://127.0.0.1:8899/{slug}.html")
@@ -43,7 +43,6 @@ def check(driver, slug):
         addEventListener('unhandledrejection',e=>problems.push(String(e.reason)));
         function sample(){
             const s=document.querySelector('.scrolly').scrollyState;
-            if(s.drawn==='dissolve') window.dissolved=true;
             if(s.decoded && s.video && s.shown%1 && s.drawn && s.drawn!=='dissolve')
                 window.played=true;
             requestAnimationFrame(sample);
@@ -57,7 +56,6 @@ def check(driver, slug):
         go(page, i, len(stops))
         wait.until(lambda d: d.execute_script("""
             const s=document.querySelector('.scrolly').scrollyState;
-            if(s.drawn==='dissolve') window.dissolved=true;
             if(s.decoded && s.video && s.shown%1 && s.drawn && s.drawn!=='dissolve')
                 window.played=true;
             return s.shown===arguments[0] && s.beat===arguments[1] && s.drawn===arguments[2]
@@ -68,6 +66,12 @@ def check(driver, slug):
                 if(a instanceof CSSTransition) a.finish();
         }""")
         wait_layout_settled(page)
+        print("geometry",i,driver.execute_script("""
+            const r=e=>{const a=e.getBoundingClientRect();return [a.left,a.top,a.width,a.height]};
+            const line=document.querySelector('.sc-stage [data-s="in"] .ln > span');
+            const range=document.createRange(); if(line)range.selectNodeContents(line);
+            return [scrollY,innerHeight,visualViewport.height,visualViewport.offsetTop, ...['.sc-stage','.sc-stage canvas','.sc-nav','.sc-skip'].map(s=>r(document.querySelector(s))),line&&r(line),line&&r(range)];
+        """))
         errors = layout_errors(page)
         if not driver.execute_script("""
             const c=document.querySelector('.sc-stage canvas'),g=c.getContext("2d");
@@ -80,19 +84,27 @@ def check(driver, slug):
             errors.append("blank canvas")
         if errors:
             issues.append((i,errors))
-        if errors or i == 1:
-            driver.save_screenshot(f"shots/{slug}-{i}.png")
+        if i == 1 or (errors and i == 0):
+            import io
+            from PIL import Image
+            im=Image.open(io.BytesIO(driver.get_screenshot_as_png()))
+            im.thumbnail((420,920))
+            im.save(f"shots/{slug}-{i}.png")
     issues.extend(driver.execute_script("""
-        if(!window.played && !window.dissolved) problems.push('no motion observed');
+        if(!window.played) problems.push('no decoded motion observed');
         for (const e of performance.getEntriesByType('resource'))
             if(e.name.includes('/3d/scroll/') && e.responseStatus>=400) problems.push(e.name);
         return problems;
     """))
     print(slug, len(checks), "stops", issues, driver.execute_script("""
         const s=document.querySelector('.scrolly').scrollyState;
-        return {video:s.video,decoded:s.decoded,played:!!window.played,dissolved:!!window.dissolved};
+        return {video:s.video,decoded:s.decoded,played:!!window.played};
     """))
+    driver.execute_script("document.addEventListener('click',e=>window.clicked=e.target.outerHTML.slice(0,120),true)")
     driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
+    import time
+    time.sleep(.7)
+    print("skip",driver.execute_script("return [window.clicked,location.hash,document.activeElement.tagName,document.activeElement.className,document.querySelector('.scrolly').getBoundingClientRect().bottom]"))
     wait.until(lambda d: d.execute_script("""
         return document.activeElement.matches('.sc-end') &&
             (document.querySelector('.scrolly').getBoundingClientRect().bottom <= 105 ||
