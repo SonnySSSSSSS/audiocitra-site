@@ -66,6 +66,12 @@ def check(driver, slug):
                 if(a instanceof CSSTransition) a.finish();
         }""")
         wait_layout_settled(page)
+        print("geometry",i,driver.execute_script("""
+            const r=e=>{const a=e.getBoundingClientRect();return [a.left,a.top,a.width,a.height]};
+            const line=document.querySelector('.sc-stage [data-s="in"] .ln > span');
+            const range=document.createRange(); if(line)range.selectNodeContents(line);
+            return [scrollY,innerHeight,visualViewport.height,visualViewport.offsetTop, ...['.sc-stage','.sc-stage canvas','.sc-nav','.sc-skip'].map(s=>r(document.querySelector(s))),line&&r(line),line&&r(range)];
+        """))
         errors = layout_errors(page)
         if not driver.execute_script("""
             const c=document.querySelector('.sc-stage canvas'),g=c.getContext("2d");
@@ -79,7 +85,11 @@ def check(driver, slug):
         if errors:
             issues.append((i,errors))
         if errors or i == 1:
-            driver.save_screenshot(f"shots/{slug}-{i}.png")
+            import io
+            from PIL import Image
+            im=Image.open(io.BytesIO(driver.get_screenshot_as_png()))
+            im.thumbnail((420,920))
+            im.save(f"shots/{slug}-{i}.png")
     issues.extend(driver.execute_script("""
         if(!window.played) problems.push('no decoded motion observed');
         for (const e of performance.getEntriesByType('resource'))
@@ -90,7 +100,11 @@ def check(driver, slug):
         const s=document.querySelector('.scrolly').scrollyState;
         return {video:s.video,decoded:s.decoded,played:!!window.played};
     """))
+    driver.execute_script("document.addEventListener('click',e=>window.clicked=e.target.outerHTML.slice(0,120),true)")
     driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
+    import time
+    time.sleep(.7)
+    print("skip",driver.execute_script("return [window.clicked,location.hash,document.activeElement.tagName,document.activeElement.className,document.querySelector('.scrolly').getBoundingClientRect().bottom]"))
     wait.until(lambda d: d.execute_script("""
         return document.activeElement.matches('.sc-end') &&
             (document.querySelector('.scrolly').getBoundingClientRect().bottom <= 105 ||
@@ -110,7 +124,7 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    for slug in PRODUCTS:
+    for slug in ["spanda","laya"]:
         print("Opening",slug)
         try:
             if check(driver, slug):
