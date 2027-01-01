@@ -474,12 +474,30 @@
     // delta across those two layouts would turn a rotation into a large push.
     const resizing = () => geo && (stage.clientWidth !== geo.cw || stage.clientHeight !== geo.chh);
     const top = () => (navH() - sec.getBoundingClientRect().top) / (stage.offsetHeight * gap);
-    const goto = i => { scrollTo({ top: scrollY + (i - top()) * stage.offsetHeight * gap, behavior: "instant" }); raw = top(); };
+    const iphone = /iPhone/.test(navigator.userAgent);
+    let centering = false;
+    const goto = (i, ease = false) => {
+      centering = ease;
+      if (ease) {
+        // A browser can cancel a smooth scroll before its first scroll event.
+        clearTimeout(idle);
+        idle = setTimeout(quiet, 1000);
+      }
+      scrollTo({ top: scrollY + (i - top()) * stage.offsetHeight * gap, behavior: ease ? "smooth" : "instant" });
+      raw = top();
+    };
 
     // Which stop the reader has pushed for. Coming in from outside, the first stop met is shown before any push counts.
     function steer() {
       const last = stops.length - 1, px = stage.offsetHeight * gap, now = top(), was = raw ?? now, d = (now - was) * px;
       raw = now;
+      // Ignore only progress towards the stop we already selected. A reversal
+      // or a push beyond it belongs to the reader, even without a touch event.
+      if (centering) {
+        if (Math.abs(now - target) * px <= 1.5) { centering = false; return; }
+        if ((was - target) * (now - target) >= 0 && Math.abs(now - target) <= Math.abs(was - target)) return;
+        centering = false;
+      }
       if (Math.abs(d) < .5) return;
       if (d > 0 ? was * px < -2 : (was - last) * px > 2) entering = true;
       const push = entering ? 0 : PUSH / px;
@@ -493,11 +511,17 @@
       raw = top();
       if (raw * px < -2 || (raw - last) * px > 2) return;
       entering = false;
-      if (Math.abs(raw - target) * px > 1.5) goto(target);
+      // An instant jump can discard the entire sticky page on iPhone.
+      // Ease only the invisible correction, after the artwork has settled.
+      const distance = Math.abs(raw - target) * px;
+      if (distance > 1.5 && !centering) goto(target, iphone && distance > 24);
     }
     const quiet = () => {
       clearTimeout(idle);
       if (touching) return;
+      // A cancelled correction may stop short without a touch event. Release
+      // it on idle rather than restarting it repeatedly against the reader.
+      if (centering) { centering = false; still = false; return; }
       still = true;
       if (story && on() && !resizing()) { steer(); kick(); settle(); }
     };
@@ -522,7 +546,7 @@
 
     function tick(t) {
       raf = 0;
-      if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { move = null; if (story) film(false); return; }
+      if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { centering = false; move = null; if (story) film(false); return; }
       if (resizing()) return;   // the observer schedules the next tick
       const r = sec.getBoundingClientRect();
       if (fresh || jumped) { raw = top(); target = clamp(Math.round(raw), 0, stops.length - 1); entering = false; } else steer();
@@ -539,7 +563,7 @@
     // Pinned player or stills. On a switch the reader keeps their chapter.
     function mode() {
       const want = !reduce.matches && !root.classList.contains("still") && !thin();
-      if (!want) stills();
+      if (!want) { centering = false; stills(); }
       if (want === on() || (want && !story)) return;
       const mid = innerHeight / 2, r = sec.getBoundingClientRect(), after = sec.nextElementSibling;
       const inside = r.top < mid && r.bottom > mid, past = r.bottom <= mid, was = past ? after.getBoundingClientRect().top : 0;
@@ -565,6 +589,7 @@
       const t = sec.querySelector(a.getAttribute("href"));
       if (!t) return;
       e.preventDefault();
+      centering = false;
       jumped = true;
       t.scrollIntoView({ block: "start", behavior: "instant" });
       if (a.classList.contains("sc-skip")) t.focus({ preventScroll: true });
@@ -611,7 +636,7 @@
           // A turn can happen after the first request but before our first animation frame.
           fresh = true; raw = resizing() ? null : top();
           load(); kick();
-        } else if (!near) { raw = null; drop(); film(false); }
+        } else if (!near) { centering = false; raw = null; drop(); film(false); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
       const resize = new ResizeObserver(() => {
@@ -635,7 +660,14 @@
         idle = setTimeout(quiet, IDLE);
         kick();
       }, { passive: true });
-      addEventListener("touchstart", () => { touching = true; }, { passive: true });
+      addEventListener("touchstart", () => {
+        touching = true;
+        if (centering) {
+          centering = false;
+          scrollTo({ top: scrollY, behavior: "instant" });
+          raw = top();
+        }
+      }, { passive: true });
       for (const n of ["touchend", "touchcancel"]) addEventListener(n, e => { touching = e.touches.length > 0; clearTimeout(idle); idle = setTimeout(quiet, IDLE); }, { passive: true });
       addEventListener("proj-toggle", kick);
       addEventListener("motion-toggle", mode);

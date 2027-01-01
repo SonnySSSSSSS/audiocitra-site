@@ -172,6 +172,8 @@ def rotate_check(browser, url, slug):
     held = []
     with browser.new_context(
         viewport={"width": 390, "height": 844},
+        # Exercise iPhone scroll correction in Chrome. Actual compositing needs Safari.
+        user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15 Mobile Safari/604.1",
         has_touch=True,
         is_mobile=True,
         device_scale_factor=2,
@@ -261,6 +263,19 @@ def rotate_check(browser, url, slug):
             )
             page.set_viewport_size({"width": 844, "height": 390})
             wait_stop(page, 1, stops, phase)
+            phase = "iPhone short scroll and reverse"
+            page.set_viewport_size({"width": 390, "height": 844})
+            wait_layout_settled(page)
+            for direction, stop in [(1, 2), (-1, 1)]:
+                page.evaluate("dy => scrollBy({top:dy,behavior:'instant'})", 140 * direction)
+                wait_stop(page, stop, stops, phase)
+                page.wait_for_function("""i => {
+                    const s = document.querySelector('.scrolly').scrollyState;
+                    return s.stop === i && Math.abs(s.u-i) < .001;
+                }""", arg=stop, timeout=4000)
+            phase = "Skip after iPhone recentering"
+            page.locator(".sc-nav .sc-skip").click(timeout=3000)
+            page.wait_for_function("document.activeElement.matches('.sc-end')", timeout=3000)
         except (PlaywrightTimeoutError, RuntimeError) as exc:
             return [f"{phase}: {exc}"]
     return []
