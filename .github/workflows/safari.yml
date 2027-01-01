@@ -12,7 +12,7 @@ jobs:
         include:
           - {device: iphone26, os: macos-26}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
+    timeout-minutes: 26
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,6 +22,20 @@ jobs:
             /tools/*.py
             /scrolly.css
             /3d/scroll/*-story/story.json
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e8fb63bba2496a408db25fb14e44905849bb6fd
+          path: site
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.js
+            /*.css
+            /fonts/
+            /tula.html
+            /spanda.html
+            /3d/scroll/tula-story/
+            /3d/scroll/spanda-story/
       - name: Boot iPhone Simulator
         if: matrix.device != 'mac'
         run: |
@@ -37,14 +51,10 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q selenium playwright pillow
 
-          if [ -z "$SIMULATOR" ]; then
-            "$RUNNER_TEMP/venv/bin/python" -u tools/safari_media.py
-          else
-            PASSIVE=1 "$RUNNER_TEMP/venv/bin/python" -u tools/safari_pulses.py
-          fi
+          "$RUNNER_TEMP/venv/bin/python" -u tools/frame_check.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: safari-${{ matrix.device }}
+          name: samples
           path: shots/
-          retention-days: 3
+          retention-days: 5
