@@ -74,7 +74,7 @@
       && navigator.vendor === "Apple Computer, Inc." && !!self.VideoFrame;
     const bits = new Map(), pending = new Set();   // decoded pictures, keyed by place in the whole story
     let index = null, units = [], video = true, dec = null, deco = null, working = null, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
-    let near = false, raf = 0, drawn = -1, fresh = true, saved = null;
+    let near = false, raf = 0, drawn = -1, fresh = true, saved = null, backingDpr = 0;
     let scrolled = scrollY > 0;   // no frame is fetched until the reader has moved (or landed further down)
     const state = sec.scrollyState = { u: 0, shown: 0, stop: 0, chapter: "", frame: 0, beat: "", drawn: "", loaded: 0, decoded: 0, focus: null, box: null };
     const on = () => sec.classList.contains("sc-on");
@@ -124,9 +124,7 @@
         t.style.setProperty("--col", Math.round(Math.min(660, cw * .46, room)) + "px");
       });
       const dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = Math.round(cw * dpr); cv.height = Math.round(ph * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      geo = { cw, chh, ph, row, stack, inset, base, fits, ...base };
+      geo = { cw, chh, ph, row, stack, inset, dpr, base, fits, ...base };
       // a beat whose own picture reaches further left than the chapter's box says so ("clear", an x in the frame)
       for (const b of all) {
         if (b.clear == null) continue;
@@ -354,7 +352,17 @@
       drawn = now;
       const c = ch[chapterOf(best)];
       state.drawn = over < 0 ? `${c.id}:${best - c.off}` : "dissolve";
-      const { cw, ph, s, x, y } = geo;
+      const { cw, ph, dpr, s, x, y } = geo;
+      // Even a same-size assignment clears the canvas. Keep the old picture
+      // through reflow and resize only when we can draw its replacement.
+      const width = Math.round(cw * dpr), height = Math.round(ph * dpr);
+      const resized = cv.width !== width || cv.height !== height;
+      if (cv.width !== width) cv.width = width;
+      if (cv.height !== height) cv.height = height;
+      if (resized || backingDpr !== dpr) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        backingDpr = dpr;
+      }
       ctx.clearRect(0, 0, cw, ph);
       const put = g => set === "m" ? ctx.drawImage(bits.get(g), x + 980 * s, y, 860 * s, 1152 * s) : ctx.drawImage(bits.get(g), x, y, 2048 * s, 1152 * s);
       try { put(best); }

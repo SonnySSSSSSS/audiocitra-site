@@ -223,6 +223,33 @@ def rotate_check(browser, url, slug):
             # An animation frame can fire after reflow but before ResizeObserver.
             # A change of stage height must not count as a push to a later stop.
             wait_layout_settled(page)
+            phase = "caption reflow while pinned"
+            # A ResizeObserver fires after the frame callbacks but before paint.
+            # Check at that point, since waiting for the next frame hides a flash.
+            visible = page.evaluate("""async () => {
+                const text = document.querySelector('.sc-text');
+                const canvas = document.querySelector('.sc-stage canvas');
+                const probe = document.createElement('canvas');
+                probe.width = probe.height = 8;
+                const ctx = probe.getContext('2d', {willReadFrequently:true});
+                const old = text.style.height, h = text.offsetHeight;
+                const painted = await new Promise(resolve => {
+                    const observer = new ResizeObserver(() => {
+                        if (text.offsetHeight === h) return;
+                        observer.disconnect();
+                        ctx.drawImage(canvas, 0, 0, 8, 8);
+                        resolve(ctx.getImageData(0, 0, 8, 8).data.some((v,i) => i%4 === 3 && v));
+                    });
+                    observer.observe(text);
+                    text.style.height = (h + 2) + 'px';
+                    setTimeout(() => {observer.disconnect(); resolve(false);}, 2000);
+                });
+                text.style.height = old;
+                return painted;
+            }""")
+            if not visible:
+                return [f"{phase}: no visible frame during caption resize"]
+            wait_layout_settled(page)
             phase = "rotation during the first move"
             go(page, 1, len(stops))
             page.wait_for_function(
