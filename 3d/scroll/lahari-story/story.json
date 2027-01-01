@@ -4,6 +4,6 @@
  {"id":"flanger","name":"Flanger","folder":"flanger","frames":19,"still":18,"focus":[960,330,1860,1100],"stops":[["g",18]]},
  {"id":"vibrato","name":"Vibrato","folder":"vibrato","frames":19,"still":18,"focus":[960,330,1860,1100],"stops":[["h",18]]},
  {"id":"sync","name":"Sync","folder":"sync","frames":19,"still":18,"focus":[960,330,1860,1100],"stops":[["i",18]]},
- {"id":"more","name":"And more","folder":"more","frames":55,"still":54,"focus":[960,120,1860,1100],"stops":[["j",18],["k",36],["l",54]]},
- {"id":"more2","name":"More","folder":"more2","frames":37,"still":36,"focus":[960,120,1860,1100],"stops":[["m",18],["n",36]]},
- {"id":"end","name":"Beta","folder":"end","frames":37,"still":36,"focus":[980,330,1840,960],"stops":[["o",18],["p",36]]}],"v":4}
+ {"id":"more","name":"And more","folder":"more","frames":97,"still":66,"focus":[960,120,1860,1100],"stops":[["j",18],["k",66],["l",96]]},
+ {"id":"more2","name":"More","folder":"more2","frames":67,"still":66,"focus":[960,120,1860,1100],"stops":[["m",30],["n",66]]},
+ {"id":"end","name":"Beta","folder":"end","frames":37,"still":36,"focus":[980,330,1840,960],"stops":[["o",18],["p",36]]}],"v":5}

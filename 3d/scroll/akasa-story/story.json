@@ -1,6 +1,6 @@
 {"gap":1.2,"gap_touch":2,"chapters":[
  {"id":"sound","name":"The sound","folder":"sound","frames":53,"still":32,"focus":[980,60,1860,960],"stops":[["room",0],["curve",32],["grain",52]]},
- {"id":"eight","name":"Eight reverbs","folder":"eight","frames":73,"still":18,"focus":[980,60,1860,960],"stops":[["eight",18],["megha",36],["guha",54],["kundala",72]]},
+ {"id":"eight","name":"Eight reverbs","folder":"eight","frames":85,"still":30,"focus":[980,60,1860,960],"stops":[["eight",30],["megha",48],["guha",66],["kundala",84]]},
  {"id":"slots","name":"Three slots","folder":"slots","frames":37,"still":18,"focus":[980,60,1860,960],"stops":[["slots",18],["freeze",36]]},
- {"id":"more","name":"And more","folder":"more","frames":67,"still":34,"focus":[980,60,1860,960],"stops":[["more",18],["vayu",34],["adi",50],["mridu",66]]},
- {"id":"rest","name":"Finish","folder":"rest","frames":51,"still":50,"focus":[980,60,1860,960],"stops":[["level",16],["skins",32],["valley",50]]}],"v":5}
+ {"id":"more","name":"And more","folder":"more","frames":81,"still":60,"focus":[980,60,1860,960],"stops":[["more",18],["vayu",34],["adi",60],["mridu",80]]},
+ {"id":"rest","name":"Finish","folder":"rest","frames":63,"still":40,"focus":[980,60,1860,960],"stops":[["level",16],["skins",40],["valley",62]]}],"v":6}

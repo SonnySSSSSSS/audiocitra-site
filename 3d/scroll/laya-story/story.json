@@ -3,7 +3,7 @@
  {"id":"tube","name":"Tube","folder":"tube","frames":22,"still":21,"focus":[1000,200,1840,1000],"stops":[["t",21]]},
  {"id":"solid","name":"Solid","folder":"solid","frames":24,"still":23,"focus":[1000,200,1840,1000],"stops":[["s",23]]},
  {"id":"dry","name":"Dry half","folder":"dry","frames":40,"still":39,"focus":[980,200,1900,1000],"stops":[["d",14],["e",39]]},
- {"id":"colour","name":"Colour","folder":"colour","frames":20,"still":14,"focus":[1000,200,1840,1000],"stops":[["c",14]]},
+ {"id":"colour","name":"Colour","folder":"colour","frames":48,"still":32,"focus":[1000,200,1840,1000],"stops":[["c",32]]},
  {"id":"out","name":"Outsiders","folder":"out","frames":69,"still":68,"focus":[1000,250,1850,900],"stops":[["o",24],["p",44],["q",68]]},
- {"id":"more","name":"And more","folder":"more","frames":70,"still":69,"focus":[1000,200,1840,1000],"stops":[["m",12],["k",31],["n",50],["x",69]]},
- {"id":"all","name":"All","folder":"all","frames":20,"still":19,"focus":[1000,300,1840,960],"stops":[["z",19]]}],"v":3}
+ {"id":"more","name":"And more","folder":"more","frames":89,"still":69,"focus":[1000,200,1840,1000],"stops":[["m",12],["k",31],["n",69],["x",88]]},
+ {"id":"all","name":"All","folder":"all","frames":20,"still":19,"focus":[1000,300,1840,960],"stops":[["z",19]]}],"v":4}

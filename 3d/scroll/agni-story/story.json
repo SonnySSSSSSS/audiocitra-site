@@ -4,4 +4,4 @@
  {"id":"engines","name":"Engines","folder":"engines","frames":37,"still":36,"focus":[980,80,1860,1060],"stops":[["split",18],["wreck",36]]},
  {"id":"lab","name":"The Lab","folder":"lab","frames":19,"still":18,"focus":[980,80,1860,1060],"stops":[["lab",18]]},
  {"id":"loop","name":"Feedback","folder":"loop","frames":19,"still":18,"focus":[980,180,1860,1060],"stops":[["loop",18]]},
- {"id":"more","name":"And more","folder":"more","frames":145,"still":144,"focus":[980,80,1860,1060],"stops":[["more",18],["eight",36],["six",54],["breathe",72],["cab",90],["guitar",108],["level",126],["forge",144]]}],"v":4}
+ {"id":"more","name":"And more","folder":"more","frames":237,"still":120,"focus":[980,80,1860,1060],"stops":[["more",18],["eight",74],["six",120],["breathe",162],["cab",182],["guitar",200],["level",218],["forge",236]]}],"v":5}
