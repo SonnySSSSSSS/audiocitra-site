@@ -112,8 +112,7 @@ def check(driver, slug, variant, order):
         if result["stop"] != end or not result["video"] or result["errors"]:
             failed.append([slug, variant, end])
         time.sleep(0.45)
-        if i == 0:
-            driver.save_screenshot(f"shots/{slug}-{variant}-{order}.png")
+        Path(f"shots/{slug}-{variant}-{order}-{i}.json").write_text(json.dumps(result))
     print("layout", slug, variant, layout_errors(page))
 
 

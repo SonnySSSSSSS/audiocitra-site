@@ -73,7 +73,7 @@
     let direct = sec.hasAttribute("data-direct-frames") && /iPhone/.test(navigator.userAgent)
       && navigator.vendor === "Apple Computer, Inc." && !!self.VideoFrame;
     const bits = new Map(), pending = new Set();   // decoded pictures, keyed by place in the whole story
-    let index = null, units = [], video = true, dec = null, deco = null, working = false, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
+    let index = null, units = [], video = true, dec = null, deco = null, working = null, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
     let near = false, raf = 0, drawn = -1, fresh = true, saved = null;
     let scrolled = scrollY > 0;   // no frame is fetched until the reader has moved (or landed further down)
     const state = sec.scrollyState = { u: 0, shown: 0, stop: 0, chapter: "", frame: 0, beat: "", drawn: "", loaded: 0, decoded: 0, focus: null, box: null };
@@ -271,6 +271,12 @@
       if (u && !working) run(u);
       state.decoded = bits.size;
     }
+    function closeDecoder() {
+      const owner = dec;
+      dec = null;
+      working = null;
+      if (owner && owner.state !== "closed") try { owner.close(); } catch { }
+    }
     // A constrained decoder may need its output buffers back before flush
     // can finish. Retry with bitmaps for the rest of this page visit.
     function useBitmaps() {
@@ -280,15 +286,14 @@
       }
       done.clear();
       drawn = -1;
-      if (dec && dec.state !== "closed") dec.close();
-      dec = null;
+      closeDecoder();
       kick();
     }
     // One independently decodable run. The cache owns direct frames until
     // eviction. The bitmap path releases each frame immediately after copying.
     async function run(u) {
       const mine = gen, data = files.get("m" + u.move), copies = [];
-      working = true;
+      const job = working = {};
       let watchdog;
       try {
         if (!dec || dec.state === "closed") {
@@ -298,10 +303,17 @@
         }
         const decoder = dec;
         if (direct) {
-          watchdog = setTimeout(() => { if (decoder === dec) useBitmaps(); }, 1500);
+          // Count only time without output. A slow group can still be healthy.
+          const watch = () => {
+            clearTimeout(watchdog);
+            watchdog = setTimeout(() => { if (working === job) useBitmaps(); }, 1500);
+          };
+          watch();
           decoder.take = f => {
             const g = f.timestamp;
-            if (decoder !== dec || mine !== gen || !near || !on() || !wanted.has(g)) { f.close(); return; }
+            if (working !== job) { f.close(); return; }
+            watch();
+            if (mine !== gen || !near || !on() || !wanted.has(g)) { f.close(); return; }
             bits.get(g)?.close?.();
             bits.set(g, f);
             kick();
@@ -312,21 +324,21 @@
         await Promise.all(copies);
         if (mine === gen && dec === decoder) done.add(u);
       } catch {
+        if (working !== job) return;
         if (direct && dec && mine === gen) useBitmaps();
-        else if (dec) {
-          if (dec.state !== "closed") dec.close();
-          dec = null;
+        else {
+          closeDecoder();
           if (mine === gen && near && ++retries > 3) { video = state.video = false; }   // from here on: dissolves
         }
+      } finally {
+        clearTimeout(watchdog);
+        if (working === job) working = null;
+        kick();
       }
-      clearTimeout(watchdog);
-      working = false;
-      kick();
     }
     function drop() {
       bits.forEach(b => b.close?.()); bits.clear(); done.clear(); wanted.clear();
-      if (dec && dec.state !== "closed") dec.close();
-      dec = null; state.decoded = 0; drawn = -1;
+      closeDecoder(); state.decoded = 0; drawn = -1;
     }
 
     // The nearest decoded picture of this move; with none of its own yet, its two stills dissolve. Nothing at all: the old
@@ -621,7 +633,13 @@
       addEventListener("motion-toggle", mode);
       reduce.addEventListener("change", mode);
       net?.addEventListener?.("change", mode);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) film(false); kick(); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          film(false);
+          if (direct) drop();
+        }
+        kick();
+      });
       if (on()) { fit(); kick(); } else mode();
       // arrived on a link to a chapter: the marks have only now been put in their places
       if (on() && location.hash.startsWith("#story-")) sec.querySelector(location.hash)?.scrollIntoView({ block: "start", behavior: "instant" });
