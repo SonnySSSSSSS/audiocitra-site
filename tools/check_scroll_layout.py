@@ -5,7 +5,7 @@
 
 This is a resting-pose check. Jump between distant stops and finish CSS
 transitions for repeatable measurements. Scrub and reverse the film separately.
-Use ``--playback`` to require one adjacent move to decode and visibly paint.
+Use ``--playback`` to verify the first move and both directions of the Tulā and Spanda pulses.
 Use ``--traverse`` to exercise every adjacent move in both directions.
 Use ``--rotate`` to turn the screen during the first download and again during playback.
 Use ``--early-scroll`` to scroll once while story.json is still pending.
@@ -134,6 +134,16 @@ def adjacent_move(page, start, destination, n, stops, packets, label):
     go(page, start, n)
     wait_stop(page, start, stops, f"{label} {start}->{destination}")
     page.wait_for_timeout(100)
+    watch_counter = start_chapter == dest_chapter == "more" and "m4" in (
+        stops[start][1], stops[destination][1]
+    ) and page.locator(".sc-fig").count() > 0
+    if watch_counter:
+        page.evaluate("""() => {
+            const counter = document.querySelector(".sc-fig");
+            window.counterChanges = 0;
+            window.counterObserver = new MutationObserver(rows => { window.counterChanges += rows.length; });
+            window.counterObserver.observe(counter, {childList: true, subtree: true});
+        }""")
     go(page, destination, n)
     if packets:
         try:
@@ -149,6 +159,10 @@ def adjacent_move(page, start, destination, n, stops, packets, label):
         except PlaywrightTimeoutError as exc:
             raise RuntimeError(f"{label} {start}->{destination}: no decoded intermediate picture") from exc
     wait_stop(page, destination, stops, f"{label} {start}->{destination}")
+    if watch_counter:
+        changes = page.evaluate("() => { counterObserver.disconnect(); return counterChanges; }")
+        if changes:
+            raise RuntimeError(f"{label}: hidden Listen counter changed {changes} times during FX Auto")
 
 
 def rotate_check(browser, url, slug):
@@ -347,6 +361,9 @@ def check(browser, url, slug, size, capture, playback=False, traverse=False):
                     adjacent_move(page, i + 1, i, n, stops, len(moves[i]), label)
             else:
                 adjacent_move(page, 0, 1, n, stops, len(moves[0]), label)
+                for i in {"tula": (16,), "spanda": (6, 7)}.get(slug, ()):
+                    adjacent_move(page, i, i + 1, n, stops, len(moves[i]), label)
+                    adjacent_move(page, i + 1, i, n, stops, len(moves[i]), label)
         page.locator(".sc-nav .sc-skip").click()
         page.wait_for_function(
             """() => document.activeElement.matches('.sc-end') &&
