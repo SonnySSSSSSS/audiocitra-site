@@ -73,6 +73,9 @@ def check(driver, slug):
         wait_layout_settled(page)
         for name,css in [
             ("default",""),
+            ("reset",".sc-on.sc-stack .sc-words {display:grid;inset:var(--ph) 0 var(--navrow);grid-template:100%/100%;align-items:center;-webkit-text-size-adjust:100%} .sc-on.sc-stack .sc-text{position:static;transform:none;grid-area:1/1;margin:0 20px;align-content:start}"),
+            ("lock",".sc-on.sc-stack .sc-words{height:auto;top:var(--ph);bottom:var(--navrow);-webkit-text-size-adjust:100%}.sc-on.sc-stack .sc-text{top:50%;margin:0;height:auto;align-content:start}"),
+            ("small",".sc-on .sc-stage{-webkit-text-size-adjust:100%}.sc-on .sc-words{display:contents}.sc-on .sc-text{align-content:start}"),
             ("grid",".sc-on.sc-stack .sc-words {display:grid;top:var(--ph);bottom:var(--navrow);align-items:center} .sc-on.sc-stack .sc-text{position:static;transform:none;grid-area:1/1;margin:0 20px}"),
             ("pixel",".sc-on.sc-stack .sc-text{top:513px;bottom:auto;margin:0;transform:none;height:auto;align-content:start}"),
             ("type",".sc-on .sc-stage {-webkit-text-size-adjust:100%} .sc-on.sc-stack .sc-text{margin:0;align-content:start}"),
@@ -125,7 +128,13 @@ def check(driver, slug):
         const a=document.querySelector('.sc-skip'),r=a.getBoundingClientRect();
         return [document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.className,r.toJSON()];
     """))
-    driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
+    import time
+    for pad in (0,35,75,120):
+        driver.execute_script("document.querySelector('.sc-nav').style.bottom=arguments[0]+'px'",pad)
+        driver.find_element(By.CSS_SELECTOR, ".sc-nav .sc-skip").click()
+        time.sleep(.3)
+        print("trial",pad,driver.execute_script("return [window.clicked,location.hash,scrollY]"))
+        if driver.execute_script("return !!window.clicked"): break
     import time
     time.sleep(.7)
     print("skip",driver.execute_script("return [window.clicked,location.hash,document.activeElement.tagName,document.activeElement.className,document.querySelector('.scrolly').getBoundingClientRect().bottom]"))
@@ -151,7 +160,7 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    driver.set_page_load_timeout(25)
+    driver.set_page_load_timeout(150)
     for slug in ["spanda"]:
         print("Opening",slug)
         try:
