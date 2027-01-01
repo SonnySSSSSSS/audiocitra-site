@@ -9,8 +9,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [mac, iphone]
-    runs-on: macos-15
+        include:
+          - {device: mac, os: macos-15}
+          - {device: iphone, os: macos-15}
+          - {device: iphone26, os: macos-26}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -22,16 +25,16 @@ jobs:
             /scrolly.css
             /3d/scroll/*-story/story.json
       - name: Boot iPhone Simulator
-        if: matrix.device == 'iphone'
+        if: matrix.device != 'mac'
         run: |
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in k for d in v if d["name"].startswith("iPhone")))')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$id" -b
-          xcrun simctl openurl "$id" "https://audiocitra.com/" || true
-          sleep 12
+          xcrun simctl list devices booted
+          sleep 30
       - run: |
 
-          defaults write com.apple.universalaccess reduceMotion -bool false || true
+          if [ -z "$SIMULATOR" ]; then defaults write com.apple.universalaccess reduceMotion -bool false || true; fi
           sudo safaridriver --enable
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q selenium playwright pillow
