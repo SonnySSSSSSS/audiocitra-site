@@ -353,6 +353,8 @@
       const c = ch[chapterOf(best)];
       state.drawn = over < 0 ? `${c.id}:${best - c.off}` : "dissolve";
       const { cw, ph, dpr, s, x, y } = geo;
+      // Even a same-size assignment clears the canvas. Keep the old picture
+      // through reflow and resize only when we can draw its replacement.
       const width = Math.round(cw * dpr), height = Math.round(ph * dpr);
       const resized = cv.width !== width || cv.height !== height;
       if (cv.width !== width) cv.width = width;
@@ -518,11 +520,24 @@
       if (q >= 1) { state.shown = to; move = null; }
     }
 
+    // The automatic snap can move the document by almost two screens. On
+    // iPhone, keep the stage and header in the viewport while inside the story.
+    const iphone = /iPhone/.test(navigator.userAgent);
+    function pin(inside) {
+      if (!iphone || stage.classList.contains("sc-fixed") === inside) return;
+      stage.classList.toggle("sc-fixed", inside);
+      document.body.classList.toggle("sc-header-fixed", inside);
+    }
+
     function tick(t) {
       raf = 0;
       if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { move = null; if (story) film(false); return; }
       if (resizing()) return;   // the observer schedules the next tick
       const r = sec.getBoundingClientRect();
+      if (iphone) {
+        const y = navH();
+        pin(r.top <= y + 1 && r.bottom >= y + geo.chh - 1);
+      }
       if (fresh || jumped) { raw = top(); target = clamp(Math.round(raw), 0, stops.length - 1); entering = false; } else steer();
       state.u = raw; state.stop = target;
       advance(t);
@@ -537,7 +552,7 @@
     // Pinned player or stills. On a switch the reader keeps their chapter.
     function mode() {
       const want = !reduce.matches && !root.classList.contains("still") && !thin();
-      if (!want) stills();
+      if (!want) { pin(false); stills(); }
       if (want === on() || (want && !story)) return;
       const mid = innerHeight / 2, r = sec.getBoundingClientRect(), after = sec.nextElementSibling;
       const inside = r.top < mid && r.bottom > mid, past = r.bottom <= mid, was = past ? after.getBoundingClientRect().top : 0;
@@ -563,6 +578,7 @@
       const t = sec.querySelector(a.getAttribute("href"));
       if (!t) return;
       e.preventDefault();
+      if (a.classList.contains("sc-skip")) pin(false);
       jumped = true;
       t.scrollIntoView({ block: "start", behavior: "instant" });
       if (a.classList.contains("sc-skip")) t.focus({ preventScroll: true });
@@ -609,7 +625,7 @@
           // A turn can happen after the first request but before our first animation frame.
           fresh = true; raw = resizing() ? null : top();
           load(); kick();
-        } else if (!near) { raw = null; drop(); film(false); }
+        } else if (!near) { pin(false); raw = null; drop(); film(false); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
       const resize = new ResizeObserver(() => {

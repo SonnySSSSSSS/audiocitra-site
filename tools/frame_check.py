@@ -62,14 +62,9 @@ def capture(driver, slug, kind):
     wait_layout_settled(page)
     go(page, 0, n)
     time.sleep(2)
-    if kind == "promoted":
-        driver.execute_script(
-            "for(const el of document.querySelectorAll('body>nav,.sc-stage'))el.style.transform='translateZ(0)'"
-        )
-    if kind == "fixed":
-        driver.execute_script("""const nav=document.querySelector('body>nav'),stage=document.querySelector('.sc-stage');
-        document.body.style.paddingTop=nav.offsetHeight+'px';
-        for(const el of [nav,stage])Object.assign(el.style,{position:'fixed',left:'0px',right:'0px'})""")
+    assert page.evaluate(
+        "()=>document.querySelector('.sc-stage').classList.contains('sc-fixed')"
+    )
     name = f"shots/{slug}-{kind}"
     log = open(name + ".log", "w")
     rec = subprocess.Popen(
@@ -142,6 +137,18 @@ def capture(driver, slug, kind):
             rec.wait(timeout=45)
         print("VIDEO", name, rec.returncode)
 
+    print(
+        "PIN",
+        slug,
+        page.evaluate(
+            """()=>[getComputedStyle(document.querySelector('.sc-stage')).position,getComputedStyle(document.querySelector('body>nav')).position,failures]"""
+        ),
+    )
+    driver.execute_script("document.querySelector('.sc-skip').click()")
+    time.sleep(1)
+    assert page.evaluate(
+        """()=>!document.body.classList.contains('sc-header-fixed') && document.activeElement.matches('.sc-end')"""
+    )
     groups = []
     with av.open(name + ".mp4") as video:
         for j, frame in enumerate(video.decode(video=0)):
@@ -155,6 +162,8 @@ def capture(driver, slug, kind):
                     if len(groups) <= 2:
                         im.save(name + f"-dark{j}.png")
                 groups[-1].append(j)
+    if groups or j < 100:
+        failed.append([slug, len(groups), j])
     print(
         "SCREEN",
         slug,
@@ -167,11 +176,12 @@ def capture(driver, slug, kind):
 
 
 products = os.environ["PRODUCTS"].split("-")
-Path("site/candidate.js").write_bytes(Path("tools/candidate.js").read_bytes())
+Path("site/scrolly.css").write_bytes(Path("tools/candidate.css").read_bytes())
+Path("site/scrolly.js").write_bytes(Path("tools/candidate.js").read_bytes())
 for slug in products:
     page = Path("site", slug + ".html").read_text()
     assert "scrolly.js?v=" in page
-    for kind in ["fixed", "promoted", "base"]:
+    for kind in ["candidate"]:
         Path("site", slug + "-" + kind + ".html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -202,7 +212,7 @@ with safari as driver:
 
     driver.set_script_timeout(70)
     for slug in products:
-        for kind in ["fixed", "promoted", "base"]:
+        for kind in ["candidate"]:
             try:
                 capture(driver, slug, kind)
             except Exception as exc:

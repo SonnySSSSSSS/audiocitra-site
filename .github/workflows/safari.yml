@@ -22,6 +22,7 @@ jobs:
           sparse-checkout: |
             /tools/*.py
             /tools/*.js
+            /tools/candidate.css
             /scrolly.css
             /3d/scroll/*-story/story.json
       - uses: actions/checkout@v4
