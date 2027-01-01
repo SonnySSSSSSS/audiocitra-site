@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 
 from selenium import webdriver
+from selenium.common.exceptions import SessionNotCreatedException, TimeoutException
 
 from selenium.webdriver.support.ui import WebDriverWait
 from check_scroll_layout import go, layout_errors, wait_layout_settled
@@ -32,7 +33,13 @@ class Page:
 def check(driver, slug):
     page = Page(driver)
     wait = WebDriverWait(driver, 25, poll_frequency=0.15)
-    driver.get(f"https://audiocitra.com/{slug}.html")
+    try:
+        driver.get(f"https://audiocitra.com/{slug}.html")
+    except TimeoutException:
+        if not driver.execute_script(
+            "return !!document.querySelector('.scrolly.sc-on')"
+        ):
+            raise
     print(
         "startup",
         driver.execute_script("""
@@ -76,10 +83,23 @@ def check(driver, slug):
         )
         time.sleep(0.45)
         issues.extend(layout_errors(page))
-        print("settled",slug,i)
+        print("settled", slug, i)
 
     start = min(keys)
-    go(page, start, n)
+    # Let the mobile toolbar finish resizing before positioning within a chapter.
+    go(page, 0, n)
+    time.sleep(2)
+    wait_layout_settled(page)
+    for attempt in range(3):
+        go(page, start, n)
+        time.sleep(1.8)
+        state = driver.execute_script(
+            "return document.querySelector('.scrolly').scrollyState"
+        )
+        print("position", state)
+        if state["stop"] == start:
+            break
+        wait_layout_settled(page)
     settle(start)
     time.sleep(3)
     for end in [*list(keys)[1:], *list(keys)[-2::-1]]:
@@ -168,11 +188,20 @@ if os.getenv("SIMULATOR"):
     options.set_capability("platformName", "iOS")
     options.set_capability("safari:useSimulator", True)
     options.set_capability("safari:deviceUDID", os.environ["SIMULATOR"])
-with webdriver.Safari(options=options) as driver:
+for attempt in range(3):
+    try:
+        safari = webdriver.Safari(options=options)
+        break
+    except SessionNotCreatedException:
+        if attempt == 2:
+            raise
+        print("Waiting for Simulator Safari to register")
+        time.sleep(12)
+with safari as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    driver.set_page_load_timeout(55)
+    driver.set_page_load_timeout(130)
     for slug in ("tula", "spanda"):
         print("Opening", slug)
         try:

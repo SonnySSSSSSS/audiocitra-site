@@ -27,6 +27,8 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for k,v in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in k for d in v if d["name"].startswith("iPhone")))')
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$id" -b
+          xcrun simctl openurl "$id" "https://audiocitra.com/" || true
+          sleep 12
       - run: |
 
           defaults write com.apple.universalaccess reduceMotion -bool false || true
