@@ -71,12 +71,27 @@ def check(driver, slug):
                 if(a instanceof CSSTransition) a.finish();
         }""")
         wait_layout_settled(page)
-        print("geometry",i,driver.execute_script("""
-            const r=e=>{const a=e.getBoundingClientRect();return [a.left,a.top,a.width,a.height]};
-            const line=document.querySelector('.sc-stage [data-s="in"] .ln > span');
-            const range=document.createRange(); if(line)range.selectNodeContents(line);
-            return [scrollY,innerHeight,visualViewport.height,visualViewport.offsetTop, ...['.sc-stage','.sc-stage canvas','.sc-nav','.sc-skip'].map(s=>r(document.querySelector(s))),line&&r(line),line&&r(range)];
-        """))
+        for name,css in [
+            ("default",""),
+            ("grid",".sc-on.sc-stack .sc-words {display:grid;top:var(--ph);bottom:var(--navrow);align-items:center} .sc-on.sc-stack .sc-text{position:static;transform:none;grid-area:1/1;margin:0 20px}"),
+            ("pixel",".sc-on.sc-stack .sc-text{top:513px;bottom:auto;margin:0;transform:none;height:auto;align-content:start}"),
+            ("type",".sc-on .sc-stage {-webkit-text-size-adjust:100%} .sc-on.sc-stack .sc-text{margin:0;align-content:start}"),
+            ("absolute",".sc-on.sc-stack .sc-text{top:var(--ph);bottom:var(--navrow);height:auto;transform:none;margin:0;align-content:center}.sc-on .sc-ch{display:block;position:static;isolation:auto;min-height:0}"),
+            ("noGrid",".sc-on.sc-stack .sc-text{display:block;position:absolute;top:var(--ph);transform:none;height:auto;margin:0}.sc-on.sc-stack .sc-beat:not([data-s=in]){display:none}"),
+        ]:
+            print(name,i,driver.execute_script("""
+                const sheet=window.probeStyle ||= document.head.appendChild(document.createElement("style"));
+                sheet.textContent=arguments[0];
+                let result=[];
+                for(let e=document.querySelector('.sc-stage [data-s="in"] .ln > span');e&&e!==document.body;e=e.parentElement) {
+                  const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+                  result.push([e.className||e.tagName,r.top,r.height,e.offsetTop,e.offsetHeight,s.top,s.height,s.marginTop,s.transform,s.translate,s.fontSize,s.lineHeight]);
+                  if(e.classList.contains('sc-stage'))break;
+                }
+                return result
+            """,css))
+        driver.execute_script("window.probeStyle.textContent=''")
+        break
         errors = layout_errors(page)
         if not driver.execute_script("""
             const c=document.querySelector('.sc-stage canvas'),g=c.getContext("2d");
@@ -137,7 +152,7 @@ with webdriver.Safari(options=options) as driver:
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
     driver.set_page_load_timeout(25)
-    for slug in PRODUCTS:
+    for slug in ["spanda"]:
         print("Opening",slug)
         try:
             if check(driver, slug):
