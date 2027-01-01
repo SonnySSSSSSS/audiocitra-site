@@ -7,7 +7,7 @@ body.pale .scrolly{--on-accent:#111;--bg:var(--night);--panel:#16141d;--line:#2a
 .sc-at{position:absolute;scroll-margin-top:var(--nav-h)}
 .sc-end{position:absolute;bottom:0;scroll-margin-top:var(--nav-h)}
 .sc-ch{position:relative;display:grid;align-items:center;min-height:min(56.25vw,var(--view));scroll-margin-top:var(--nav-h);isolation:isolate;background:var(--bg)}
-.sc-ch img:not([src]){visibility:hidden}
+.sc-ch img:not([src]){display:none}
 .sc-ch img{position:absolute;z-index:-1;right:0;top:50%;translate:0 -50%;width:min(100%,var(--view) * 16 / 9);height:auto;aspect-ratio:16/9;mix-blend-mode:screen;
   -webkit-mask:linear-gradient(90deg,#0000 6%,#000 36%),linear-gradient(#0000,#000 12%,#000 90%,#0000);-webkit-mask-composite:source-in;
   mask:linear-gradient(90deg,#0000 6%,#000 36%),linear-gradient(#0000,#000 12%,#000 90%,#0000);mask-composite:intersect}
@@ -31,7 +31,7 @@ body.pale .scrolly{--on-accent:#111;--bg:var(--night);--panel:#16141d;--line:#2a
 .scrolly .sc-gold{color:var(--accent)}
 .scrolly .sc-big{font:800 clamp(48px,min(7.4vw,15vh),140px)/1 var(--display);letter-spacing:-.025em}
 .scrolly h3.sc-name{font-size:clamp(34px,min(4.4vw,8.4vh),72px);line-height:1.04;letter-spacing:-.022em;color:var(--accent)}
-.scrolly h3.sc-huge{font-size:min(calc(var(--col,43vw) / 5.7),22vh);line-height:1;letter-spacing:-.035em;white-space:nowrap}
+.scrolly h3.sc-huge{font-size:min(calc(var(--col,43vw) / 5.84),22vh);line-height:1;letter-spacing:-.035em;white-space:nowrap}
 .scrolly .sc-shout{font:500 clamp(15px,min(1.7vw,3vh),24px)/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#ff8a3c}
 .scrolly .sc-tag{display:none;font:italic 500 clamp(17px,min(1.6vw,3vh),26px)/1.2 var(--display);color:var(--mute)}
 .scrolly .sc-five>span{display:flex;flex-wrap:wrap;gap:4px clamp(10px,1.3vw,22px);font:500 12px/1.8 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
@@ -93,7 +93,7 @@ body.pale .scrolly{--on-accent:#111;--bg:var(--night);--panel:#16141d;--line:#2a
     -webkit-mask:linear-gradient(#000 76%,#0000);mask:linear-gradient(#000 76%,#0000)}
   .sc-text{margin:0;width:auto;padding:8px max(20px,4vw) 36px}
   .sc-chart,.sc-chart.minis{width:auto;max-width:470px}
-  .scrolly h3.sc-huge{font-size:clamp(48px,15vw,120px)}
+  .scrolly:not(.sc-on) h3.sc-huge{font-size:clamp(48px,15vw,120px)}
 }
 
 /* the player; the height is set by the script from story.json, this is the same figure for before it has arrived */
@@ -132,7 +132,7 @@ main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,3
 /* the chart stays through its chapter's stops: the first curve is drawn from the left, the second leaves it as the picture moves on */
 .sc-on .sc-text.sc-charted{grid-template:"text" auto "chart" auto/minmax(0,1fr)}
 .sc-on .sc-ch .sc-text.sc-charted .sc-beat.charted{grid-area:text;align-self:end}
-.sc-on .sc-chart{grid-area:chart;opacity:0;transition:opacity .25s ease}
+.sc-on .sc-chart{grid-area:chart;max-width:100%;min-width:0;opacity:0;transition:opacity .25s ease}
 .sc-on .sc-chart[data-s="in"]{opacity:1;transition:opacity .5s ease .45s}
 .sc-on .sc-plot svg{clip-path:inset(-9px 100% -9px -9px)}
 .sc-on .sc-chart[data-s="in"] .sc-plot svg{clip-path:inset(-9px calc(100% - var(--to,109%)) -9px -9px);transition:clip-path 1.5s cubic-bezier(.4,0,.2,1) .6s}
@@ -156,20 +156,40 @@ main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,3
 .sc-nav .sc-skip{margin-left:clamp(4px,2vw,36px);opacity:.75}
 .scrolly{--navrow:44px}
 @media (max-width:600px){.sc-nav a{font-size:10px;letter-spacing:.04em;padding-inline:3px}}
+@media (max-width:400px){
+  .sc-on .sc-nav{gap:clamp(2px,1vw,4px)}
+  .sc-nav a{font:600 11px/1 var(--body);text-transform:none;letter-spacing:0;padding:13px 2px}
+  .sc-nav .sc-skip{margin-left:2px}
+}
+
+/* Keep unbroken display words inside their animated line masks. */
+.sc-on:not(.sc-stack) [data-ch="phase"] .sc-big{font-size:min(calc(var(--col) / 3.62),7.4vw,15vh,140px)}
 
 /* a beat kept narrow by "clear" in story.json */
 [data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-beat="m2"] h3.sc-name{font-size:min(calc(var(--clear,30vw) / 7.4),7vh,52px)}
 [data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-beat="m2"] .spec .ln,[data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-beat="m2"] .spec{font-size:11px}
 
+/* Keep the heading to the left of Samya's gold branch. */
+.sc-on:not(.sc-stack) [data-beat="stretch"] h3.sc-name{max-width:6em}
+
+/* Keep Tulā's last captions on the dark side of the silk. */
+@media (min-width:900px){
+  [data-scrolly="tula-story"].sc-on:not(.sc-stack) [data-ch="more"] :is([data-beat="m4"],[data-beat="m7"],[data-beat="end"]) .sc-quote{max-width:31vw}
+}
+
 /* picture above, words below */
 .sc-on.sc-stack .sc-stage::before{display:none}
-.sc-on.sc-stack canvas{-webkit-mask:linear-gradient(#0000,#000 8%,#000 84%,#0000);mask:linear-gradient(#0000,#000 8%,#000 84%,#0000)}
-.sc-on.sc-stack .sc-text{top:var(--ph);left:max(20px,4vw);right:max(20px,4vw);width:auto;row-gap:14px}
+.sc-on.sc-stack canvas{-webkit-mask:linear-gradient(#0000,#000 5%,#000 91%,#0000);mask:linear-gradient(#0000,#000 5%,#000 91%,#0000)}
+.sc-on.sc-stack .sc-text{top:var(--ph);left:max(20px,4vw);right:max(20px,4vw);width:auto;height:max-content;margin-block:auto;row-gap:14px}
 .sc-on.sc-stack h2{font-size:clamp(34px,10.4vw,62px)}
 .sc-on.sc-stack h3{font-size:clamp(20px,5.8vw,32px)}
 .sc-on.sc-stack h3.sc-name{font-size:clamp(28px,8vw,48px)}
 .sc-on.sc-stack h3.sc-huge{font-size:clamp(48px,15.5vw,120px)}
 .sc-on.sc-stack .sc-big{font-size:clamp(46px,14vw,96px)}
+@media (min-width:650px){
+  .sc-on.sc-stack .sc-charted .sc-big{font-size:min(11vw,78px)}
+  .sc-on.sc-stack .sc-text.sc-charted{row-gap:22px}
+}
 .sc-on.sc-stack .sc-quote{font-size:clamp(17px,4.9vw,27px)}
 .sc-on.sc-stack .sc-shout{font-size:15px}
 .sc-on.sc-stack .sc-tag{font-size:16px}
@@ -180,15 +200,27 @@ main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,3
 .sc-on.sc-stack .sc-chart{width:auto;max-width:470px}
 .sc-on.sc-stack .sc-chart.short .sc-plot{height:clamp(70px,11vh,150px)}
 .sc-on.sc-stack .sc-minis svg{height:clamp(34px,5.6vh,64px)}
+/* The large counter's type box extends above its tight line height. */
+.sc-on.sc-stack .sc-fig{padding-top:min(6vw,38px)}
 .sc-on.sc-stack .sc-fig .ln>span{font-size:clamp(72px,22vw,140px)}
+
+@media (max-height:700px){
+  .sc-on.sc-stack .sc-text{row-gap:9px}
+  .sc-on.sc-stack .sc-beat{gap:6px}
+  .sc-on.sc-stack h3.sc-huge,.sc-on.sc-stack .sc-big{font-size:clamp(34px,10vw,46px)}
+  .sc-on.sc-stack .sc-fig{padding-top:14px}
+  .sc-on.sc-stack .sc-fig .ln>span{font-size:clamp(52px,17vw,72px)}
+  .sc-on.sc-stack .sc-plot{height:clamp(68px,13vh,88px)}
+  .sc-on.sc-stack .sc-minis svg{height:30px}
+}
 
 /* a phone held sideways */
 @media (orientation:landscape) and (max-height:480px){
   .scrolly{--navrow:34px}
   .scrolly h2{font-size:34px}
-  .scrolly h3{font-size:21px}
+  .scrolly h3{font-size:min(21px,calc(var(--col,150px) / 6.85))}
   .scrolly h3.sc-name{font-size:30px}
-  .scrolly h3.sc-huge{font-size:52px}
+  .scrolly h3.sc-huge{font-size:min(52px,calc(var(--col,43vw) / 5.84))}
   .scrolly .sc-big{font-size:46px}
   .scrolly .sc-quote{font-size:17px}
   .scrolly .sc-tag{font-size:14px}
@@ -199,6 +231,23 @@ main>section.scrolly.sc-on:not(.proj-pane){height:calc(var(--view) * var(--len,3
   .sc-fig .ln>span{font-size:72px}
   .sc-on .sc-text{row-gap:12px}
   .sc-nav a{padding-block:6px}
+  .sc-on .sc-plot .key.left.down{top:3px;left:4px;grid-auto-flow:column}
+  .sc-on .sc-plot .key.low:not(.left){bottom:3px;grid-auto-flow:column}
+}
+
+@media (orientation:landscape) and (max-height:370px){
+  .scrolly h2{font-size:26px}
+  .scrolly h3{font-size:18px}
+  .scrolly .sc-big,.scrolly h3.sc-huge{font-size:32px}
+  .scrolly .sc-quote{font-size:15px}
+  .scrolly .sc-fig .ln>span{font-size:44px}
+  .scrolly .sc-beat p.lede,.scrolly [data-beat="a"] p.lede{line-height:1.32}
+  .scrolly .sc-plot,.scrolly .sc-chart.short .sc-plot{height:62px}
+  .scrolly .sc-chart{font-size:9.5px}
+  .scrolly .sc-plot .dot b{font-size:10px}
+  .scrolly .sc-plot .key{gap:4px}
+  .scrolly .sc-minis svg{height:25px}
+  .sc-on .sc-text{row-gap:8px}
 }
 
 .scrolly .sc-text a.btn,.scrolly .sc-text .btn{text-shadow:none}

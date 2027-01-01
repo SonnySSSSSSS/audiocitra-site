@@ -54,6 +54,7 @@
     let story = null, ch = [], stops = [], secs = [], gap = 1, all = [];
     let target = 0, move = null, raw = null, entering = false, still = true, idle = 0, touching = false;   // raw: the page's place, in stops
     let set = "", geo = null, line = null, gen = 0, loading = -1, cur = 0, at = 0, jumped = false;
+    let requests;   // cancel outstanding downloads when switching between portrait and wide
     const files = new Map(), busy = new Set(), failed = new Set();   // "s3" the still of stop 3, "m3" the move from it to the next
     const bits = new Map(), pending = new Set();   // decoded pictures, keyed by place in the whole story
     let index = null, units = [], video = true, dec = null, deco = null, working = false, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
@@ -70,34 +71,46 @@
       const cw = stage.clientWidth, chh = stage.clientHeight, stack = cw / chh < 1.1, phone = stack && innerWidth < 700;
       const row = parseFloat(getComputedStyle(sec).getPropertyValue("--navrow")) || 44;
       sec.classList.toggle("sc-stack", stack);
-      const ph = stack ? Math.round(chh * (chh < 720 ? .5 : .56)) : chh;
+      // The upright track is a fixed 860-pixel window. Keep the top of the
+      // instrument and the front edge of the set together on shorter phones.
+      // Reserve the tallest caption (including its chart) once. Advancing
+      // through the story must not resize the canvas or move the nav.
+      const caption = stack ? Math.max(0, ...$$(".sc-text").map(el => el.offsetHeight)) : 0;
+      const available = Math.max(1, chh - row - caption - 22);
+      // On a nearly square tablet, covering the stage at full height can
+      // push a wide shot right across its caption. Centre a shorter canvas.
+      const ph = stack ? Math.floor(Math.min(chh * .62, available, cw * 1152 / 860)) : Math.min(chh, Math.round(cw / 1.5));
+      const inset = stack ? 0 : Math.round((chh - ph) / 2);
+      cv.style.top = inset + "px";
       const place = s => stack
-        ? { s, x: clamp(cw / 2 - 1410 * s, cw - (phone ? 1840 : 2048) * s, phone ? -980 * s : 0), y: clamp(ph / 2 - 680 * s, ph - 1152 * s, 0) }
-        : { s, x: 2048 * s > cw ? Math.max(cw - 2048 * s, Math.min(0, cw * .95 - 1695 * s)) : cw - 2048 * s, y: clamp(chh * .92 - 930 * s, chh - 1152 * s, 0) };
+        ? { s, x: cw / 2 - 1410 * s, y: (ph - 1152 * s) / 2 }
+        : { s, x: 2048 * s > cw ? Math.max(cw - 2048 * s, Math.min(0, cw * .95 - 1695 * s)) : cw - 2048 * s, y: clamp(ph * .92 - 930 * s, ph - 1152 * s, 0) };
       // wide: the unit never takes more than 60% of the height; a wider window then shows page colour on the left
-      const base = place(stack ? Math.max(ph / 1152, cw / (phone ? 860 : 2048)) : Math.max(chh / 1152, Math.min(cw / 2048, chh * .6 / 500)));
+      const upright = Math.min(cw / 860, ph / 1064);
+      const base = place(stack ? upright : Math.max(ph / 1152, Math.min(cw / 2048, ph * .6 / 500)));
       const own = c => {
         const [, y0, , y1] = c.focus;
-        // a wide window may draw the picture smaller to hold the box; a narrow one has no width to spare and only slides it
-        const g = place(stack ? base.s : Math.max(chh / 1152, Math.min(base.s, ph / (y1 - y0))));
+        // Keep a common scale through the portrait cuts, with only a small vertical reframe.
+        const g = place(stack ? base.s : Math.max(ph / 1152, Math.min(base.s, ph / (y1 - y0))));
         // and slide left when the box runs off a picture that is wider than the window
         if (!stack && 2048 * g.s > cw) g.x = Math.max(cw - 2048 * g.s, Math.min(g.x, cw - c.focus[2] * g.s));
         const lo = ph - y1 * g.s, hi = -y0 * g.s;
         g.y = clamp(lo <= hi ? clamp(g.y, lo, hi) : (lo + hi) / 2, ph - 1152 * g.s, 0);
         return g;
       };
-      const left = Math.round(clamp(cw * .07, 24, 170));
+      const compact = !stack && (cw < 800 || cw < chh * 1.55);
+      const left = Math.round(clamp(cw * (compact ? .04 : .07), 20, 170));
       sec.style.setProperty("--ph", ph + "px");
       sec.style.setProperty("--x", left + "px");
       const fits = ch.map(own);
       texts.forEach((t, k) => {
-        const room = Math.min(base.x + ch[k].focus[0] * base.s, fits[k].x + ch[k].focus[0] * fits[k].s) - left - 32;
+        const room = Math.min(base.x + ch[k].focus[0] * base.s, fits[k].x + ch[k].focus[0] * fits[k].s) - left - (compact ? 16 : 32);
         t.style.setProperty("--col", Math.round(Math.min(660, cw * .46, room)) + "px");
       });
       const dpr = Math.min(2, devicePixelRatio || 1);
       cv.width = Math.round(cw * dpr); cv.height = Math.round(ph * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      geo = { cw, ph, row, stack, base, fits, ...base };
+      geo = { cw, chh, ph, row, stack, inset, base, fits, ...base };
       // a beat whose own picture reaches further left than the chapter's box says so ("clear", an x in the frame)
       for (const b of all) {
         if (b.clear == null) continue;
@@ -106,8 +119,22 @@
         b.el.style.setProperty("--clear", Math.round(Math.max(184, edge)) + "px");
       }
       drawn = -1;
-      const want = phone ? "m" : "d";
-      if (want !== set) { drop(); files.clear(); failed.clear(); index = null; units = []; state.loaded = 0; set = want; gen++; if (near) load(); }
+      // A short phone would leave over a tenth of the canvas empty even
+      // at the tallest picture allowed by the caption. Use the surrounding
+      // set from the wide take there. Base this on the stage, so a webfont
+      // wrapping differently can't make us download two tracks.
+      const lightweight = net?.effectiveType === "3g" || navigator.deviceMemory <= 2;
+      const want = phone && (cw / chh < .56 || lightweight) ? "m" : "d";
+      if (want !== set) {
+        // The two tracks reuse frame numbers. A pending portrait still must
+        // never block its landscape replacement, even on the very first beat.
+        gen++; set = want;
+        requests?.abort(); requests = new AbortController();
+        drop(); files.clear(); busy.clear(); failed.clear(); pending.clear();
+        index = null; units = []; retries = 0;
+        state.loaded = 0; state.drawn = ""; state.video = video = false;
+        if (near) load();
+      }
     }
 
     // Where the picture sits in chapter k: its own placing, easing to the shared one (w = 0) at a cut.
@@ -125,7 +152,7 @@
       const t = Math.max(8, y + 480 * s), b = Math.min(y + 1020 * s, stack ? ph - 6 : ph - row - 8);
       let h = b - t, wide = h * shape;
       if (wide > r - l) { wide = r - l; h = wide / shape; }
-      const box = [l + (r - l - wide) / 2, b - h, wide, h].map(Math.round);
+      const box = [l + (r - l - wide) / 2, geo.inset + b - h, wide, h].map(Math.round);
       if (String(box) !== String(state.box)) Object.assign(map.style, { left: box[0] + "px", top: box[1] + "px", width: box[2] + "px", height: box[3] + "px" });
       state.box = box;
     }
@@ -144,12 +171,13 @@
       if (!set || !story || !scrolled || !near || loading === gen) return;
       if (document.readyState !== "complete") return void addEventListener("load", load, { once: true });   // after the page itself
       const mine = loading = gen, from = `${base}${set}/`, v = `?v=${story.v}`;
+      const { signal } = requests;
       if (fig && !line) fetch(`${base}${ch[0].folder}/timeline.json`).then(r => r.json()).then(j => { line = j; kick(); }).catch(() => {});
       if (!index) {
-        const j = await fetch(from + "index.json" + v).then(r => r.json()).catch(() => null);
+        const j = await fetch(from + "index.json" + v, { signal }).then(r => r.json()).catch(() => null);
         if (mine !== gen) return;
         index = j || { moves: [] };
-        await prepare();
+        await prepare(mine);
         if (mine !== gen) return;
       }
       const worker = async () => {
@@ -158,11 +186,11 @@
           if (!q) return;
           busy.add(q);
           try {
-            const r = await fetch(from + q[0] + q.slice(1).padStart(2, "0") + (q[0] === "s" ? ".webp" : ".bin") + v);
+            const r = await fetch(from + q[0] + q.slice(1).padStart(2, "0") + (q[0] === "s" ? ".webp" : ".bin") + v, { signal });
             const b = r.ok ? await (q[0] === "s" ? r.blob() : r.arrayBuffer()) : null;
             if (mine === gen) { if (b) { files.set(q, b); state.loaded = files.size; kick(); } else failed.add(q); }
-          } catch { failed.add(q); }
-          busy.delete(q);
+          } catch { if (mine === gen) failed.add(q); }
+          if (mine === gen) busy.delete(q);
         }
       };
       await Promise.all([worker(), worker(), worker()]);
@@ -170,11 +198,13 @@
       if (mine === gen && near && on() && next()) load();   // left and came back, or moved on, while finishing
     }
     // Can this browser play the moves? Then cut each into its runs: every run starts with a key picture.
-    async function prepare() {
-      video = false;
+    async function prepare(mine) {
       if (!self.VideoDecoder || !index.moves.length) return;
       deco = { codec: index.codec, codedWidth: index.w, codedHeight: index.h, description: Uint8Array.from(atob(index.desc), c => c.charCodeAt(0)) };
-      try { video = (await VideoDecoder.isConfigSupported(deco)).supported; } catch { }
+      let supported = false;
+      try { supported = (await VideoDecoder.isConfigSupported(deco)).supported; } catch { }
+      if (mine !== gen) return;
+      video = supported;
       units = [];
       index.moves.forEach((m, i) => {
         let at = 0, u = null;
@@ -208,7 +238,9 @@
         const g = stops[i].g, mine = gen;
         if (bits.has(g) || pending.has(g)) continue;
         pending.add(g);
-        shot(files.get("s" + i), g, mine).catch(() => failed.add("s" + i)).then(() => pending.delete(g));
+        shot(files.get("s" + i), g, mine)
+          .catch(() => { if (mine === gen) failed.add("s" + i); })
+          .finally(() => { if (mine === gen) pending.delete(g); });
       }
       const u = runs.find(q => !done.has(q));
       if (u && !working) run(u);
@@ -260,11 +292,23 @@
       const put = g => set === "m" ? ctx.drawImage(bits.get(g), x + 980 * s, y, 860 * s, 1152 * s) : ctx.drawImage(bits.get(g), x, y, 2048 * s, 1152 * s);
       put(best);
       if (over >= 0) { ctx.globalAlpha = mix; put(over); ctx.globalAlpha = 1; }
-      // narrower than the window: fade the left edge to black, which the screen blend turns into exactly the page colour
-      if (x > 0) {
-        const g = ctx.createLinearGradient(x, 0, x + 260 * s, 0);
+      // Black blends to the page colour. Soften any exposed side of the
+      // image without shading the outer sockets of a full-width phone shot.
+      const feather = (edge, dx) => {
+        const g = ctx.createLinearGradient(edge, 0, edge + dx, 0);
         g.addColorStop(0, "#000"); g.addColorStop(1, "#0000");
-        ctx.fillStyle = g; ctx.fillRect(x - 1, 0, 260 * s + 1, ph);
+        ctx.fillStyle = g; ctx.fillRect(edge - Math.sign(dx), 0, dx + Math.sign(dx), ph);
+      };
+      if (set === "m") {
+        const edge = x + 980 * s;
+        if (edge >= .5) {
+          const width = Math.min(edge * 1.5, 96 * s);
+          feather(edge, width);
+          feather(cw - edge, -width);
+        }
+      } else {
+        if (x > 0) feather(x, 260 * s);
+        if (x + 2048 * s < cw - .5) feather(x + 2048 * s, -120 * s);
       }
     }
 
@@ -321,7 +365,7 @@
       at = c.off + f;
       frame(k, w);
       const { s, x, y } = geo;
-      state.focus = [x + c.focus[0] * s, y + c.focus[1] * s, x + c.focus[2] * s, y + c.focus[3] * s].map(Math.round);
+      state.focus = [x + c.focus[0] * s, geo.inset + y + c.focus[1] * s, x + c.focus[2] * s, geo.inset + y + c.focus[3] * s].map(Math.round);
       film(c.id === "mixmap" && beat === "map");
       if (c.finishes) {
         let name = c.finishes[0][0];
@@ -340,6 +384,10 @@
       sec.classList.toggle("sc-done", !!line && sets >= line.set.at(-1));
     }
 
+    // A pending animation frame or idle timer can run after the stage has
+    // resized but before ResizeObserver restores our stop. Reading a scroll
+    // delta across those two layouts would turn a rotation into a large push.
+    const resizing = () => geo && (stage.clientWidth !== geo.cw || stage.clientHeight !== geo.chh);
     const top = () => (navH() - sec.getBoundingClientRect().top) / (stage.offsetHeight * gap);
     const goto = i => { scrollTo({ top: scrollY + (i - top()) * stage.offsetHeight * gap, behavior: "instant" }); raw = top(); };
 
@@ -362,7 +410,12 @@
       entering = false;
       if (Math.abs(raw - target) * px > 1.5) goto(target);
     }
-    const quiet = () => { clearTimeout(idle); if (touching) return; still = true; if (story && on()) { steer(); kick(); settle(); } };
+    const quiet = () => {
+      clearTimeout(idle);
+      if (touching) return;
+      still = true;
+      if (story && on() && !resizing()) { steer(); kick(); settle(); }
+    };
 
     // From where the film is, at the speed it has, to the target: no start from standstill when a push comes mid-move.
     function advance(t) {
@@ -385,6 +438,7 @@
     function tick(t) {
       raf = 0;
       if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { move = null; if (story) film(false); return; }
+      if (resizing()) return;   // the observer schedules the next tick
       const r = sec.getBoundingClientRect();
       if (fresh || jumped) { raw = top(); target = clamp(Math.round(raw), 0, stops.length - 1); entering = false; } else steer();
       state.u = raw; state.stop = target;
@@ -468,13 +522,16 @@
         if (near && on()) { fresh = true; load(); kick(); } else if (!near) { drop(); film(false); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
-      new ResizeObserver(() => {
+      const resize = new ResizeObserver(() => {
         if (!on()) return;
         const inside = raw != null && raw > -.001 && raw < stops.length - .999;
         fit();
         if (inside && !fresh) goto(target); else raw = null;
         kick();
-      }).observe(stage);
+      });
+      resize.observe(stage);
+      // A webfont can change line wrapping after the first layout.
+      $$(".sc-text").forEach(el => resize.observe(el));
       addEventListener("scroll", () => {
         if (!scrolled) { scrolled = true; load(); }
         still = false;

@@ -5,6 +5,6 @@
  {"id":"slots","name":"Three slots","folder":"slots","frames":19,"still":18,"focus":[960,120,1880,1060],"stops":[["f",18]]},
  {"id":"wait","name":"It waits","folder":"wait","frames":37,"still":36,"focus":[960,120,1880,1060],"stops":[["g",18],["h",36]]},
  {"id":"more","name":"And more","folder":"more","frames":37,"still":36,"focus":[960,120,1880,1060],"stops":[["i",18],["j",36]]},
- {"id":"chakra","name":"Chakra","folder":"chakra","frames":55,"still":54,"focus":[960,120,1880,1060],"stops":[["k",18],["l",36],["m",54]]},
- {"id":"gain","name":"Level","folder":"gain","frames":37,"still":36,"focus":[960,120,1880,1060],"stops":[["n",18],["o",36]]},
- {"id":"beta","name":"Beta","folder":"beta","frames":19,"still":18,"focus":[960,120,1880,1060],"stops":[["p",18]]}],"v":4}
+ {"id":"chakra","name":"Chakra","folder":"chakra","frames":108,"still":56,"focus":[960,120,1880,1060],"stops":[["k",56],["l",86],["m",107]]},
+ {"id":"gain","name":"Level","folder":"gain","frames":52,"still":51,"focus":[960,120,1880,1060],"stops":[["n",18],["o",51]]},
+ {"id":"beta","name":"Beta","folder":"beta","frames":19,"still":18,"focus":[960,120,1880,1060],"stops":[["p",18]]}],"v":5}
