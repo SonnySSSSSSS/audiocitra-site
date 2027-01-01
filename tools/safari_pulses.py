@@ -33,6 +33,15 @@ def check(driver, slug):
     page = Page(driver)
     wait = WebDriverWait(driver, 25, poll_frequency=0.15)
     driver.get(f"https://audiocitra.com/{slug}.html")
+    print(
+        "startup",
+        driver.execute_script("""
+        const probe=(options)=>{try{const c=document.createElement("canvas").getContext("2d",options);c.fillRect(0,0,1,1);return c.getImageData(0,0,1,1).data[3]}catch(e){return e.name}};
+        return [location.href,document.documentElement.className,document.querySelector(".scrolly")?.className,
+        matchMedia("(prefers-reduced-motion: reduce)").matches,probe({}),probe({willReadFrequently:true}),
+        performance.getEntriesByType("resource").filter(e=>e.name.includes("story.json")||e.name.includes("scrolly.js")).map(e=>[e.name,e.responseStatus])];
+    """),
+    )
     wait.until(
         lambda d: d.execute_script("return !!document.querySelector('.scrolly.sc-on')")
     )
@@ -85,6 +94,13 @@ def check(driver, slug):
             function sample(){
                 if(run.done)return;
                 const s=sec.scrollyState,[id,f]=s.drawn.split(':'),k=Number(f);
+                if(s.drawn==='dissolve' && !run.fallback){
+                    run.fallback=true;
+                    const c=document.createElement('canvas');
+                    c.width=canvas.width;c.height=canvas.height;
+                    c.getContext('2d',{willReadFrequently:true}).drawImage(canvas,0,0);
+                    run.still=c;
+                }
                 if(id===ch && k>lo && k<hi && s.video){
                     run.frames.push(k);
                     marks.forEach((mark,j)=>{
@@ -92,7 +108,7 @@ def check(driver, slug):
                         if(run.pics[j] && Math.abs(run.pics[j].k-mark)<=Math.abs(k-mark))return;
                         const c=run.pics[j]?.c || document.createElement('canvas');
                         c.width=Math.min(1200,canvas.width);c.height=Math.round(canvas.height*c.width/canvas.width);
-                        c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);
+                        c.getContext('2d',{willReadFrequently:true}).drawImage(canvas,0,0,c.width,c.height);
                         run.pics[j]={k,c};
                     });
                 }
@@ -117,6 +133,13 @@ def check(driver, slug):
             move,
         )
         print(slug, start, end, result)
+        if not result["video"] and driver.execute_script("return !!trace.fallback"):
+            data = driver.execute_script("return trace.still.toDataURL().split(',')[1]")
+            Path(f"shots/{slug}-{start}-{end}-fallback.png").write_bytes(
+                base64.b64decode(data)
+            )
+            print("Only software dissolve available")
+
         if len(result["frames"]) < 4 or not result["video"]:
             issues.append(f"no motion {start}->{end}")
         for j, target in enumerate(targets):
