@@ -84,7 +84,10 @@ posters and the shared player live in the ten product pages.
   Use `--rotate` to delay a phone's opening image, switch to landscape,
   and require the wide frame to paint while the portrait request is still
   blocked. Returning to portrait must also fetch and paint the opening pose.
-  Rotate again during playback and verify the move reaches the intended stop.
+  It also rotates during playback and verifies the intended stop.
+  Use `--early-scroll` to pause the story manifest at the first requested
+  viewport size. A single scroll into the section must display the opening
+  pose when the manifest arrives, without another gesture.
   Short portrait screens use the wide track
   to show the surrounding scene. Phones with a reported 3G connection or
   at most 2 GB of memory use the lighter portrait crop in this layout.

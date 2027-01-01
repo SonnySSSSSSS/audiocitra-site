@@ -489,6 +489,9 @@
 
     function ready(j) {
       story = j;
+      // A reader may already have scrolled into the story while its manifest
+      // was in flight, before the scroll listener below was installed.
+      scrolled ||= scrollY > 0;
       let off = 0;
       gap = matchMedia("(pointer: coarse)").matches ? j.gap_touch : j.gap;   // a hard flick travels further than a wheel: one scene each
       ch = j.chapters.map((c, k) => {
