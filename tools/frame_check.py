@@ -61,6 +61,11 @@ def check(driver, slug, variant, order):
           if(args[0] instanceof VideoFrame)directCount++;
           return draw.apply(this,args);
       };
+      const flush=VideoDecoder.prototype.flush;
+      VideoDecoder.prototype.flush=function(){groups++;return flush.call(this)};
+      const bitmap=window.createImageBitmap;
+      window.createImageBitmap=function(...args){stills++;return bitmap.apply(this,args)};
+      window.groups=0;window.stills=0;
       window.errors=[]; addEventListener('error',e=>errors.push(e.message));
       addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
     }""")
@@ -78,8 +83,9 @@ def check(driver, slug, variant, order):
             break
     time.sleep(3)
     seq = list(range(1, n)) + list(range(n - 2, -1, -1))
-    if slug == "agni":
-        seq[n - 1 : n - 1] = [n - 2, n - 1] * 3
+    for m in sorted(hot[slug], reverse=True):
+        seq[m + 1 : m + 1] = [m, m + 1]
+
     prev = start
     total = 0
     for i, end in enumerate(seq):
@@ -89,7 +95,7 @@ def check(driver, slug, variant, order):
           const sec=document.querySelector('.scrolly'),stage=sec.querySelector('.sc-stage');
           const step=(sec.offsetHeight-stage.offsetHeight)/(n-1);
           const y=scrollY+sec.getBoundingClientRect().top-parseFloat(getComputedStyle(stage).top)+step*target;
-          window.directCount=0;const start=performance.now(), s=sec.scrollyState, initial=s.shown, frames=[], times=[], decoded=[];
+          window.directCount=0;window.groups=0;window.stills=0;const start=performance.now(), s=sec.scrollyState, initial=s.shown, frames=[], times=[], decoded=[];
           let changes=0;
           const observer=new MutationObserver(list=>changes+=list.length);
           observer.observe(sec,{childList:true,subtree:true});
@@ -101,7 +107,7 @@ def check(driver, slug, variant, order):
             }
             if(ms>11000 || s.shown===target && s.drawn===s.chapter+':'+s.frame){
               observer.disconnect();
-              done({ms,directCount,frames:[...new Set(frames)],times,changes,video:s.video,stop:s.stop,drawn:s.drawn,peak:Math.max(0,...decoded),errors});
+              done({ms,groups,stills,dissolves:frames.filter(f=>f==="dissolve").length,directCount,frames:[...new Set(frames)],times,changes,video:s.video,stop:s.stop,drawn:s.drawn,peak:Math.max(0,...decoded),errors});
             }else requestAnimationFrame(sample)
           }
           scrollTo({top:y,behavior:'instant'});requestAnimationFrame(sample);
@@ -128,7 +134,7 @@ def check(driver, slug, variant, order):
         prev = end
         time.sleep(0.45)
         Path(f"shots/{slug}-{variant}-{order}-{i}.json").write_text(json.dumps(result))
-    if variant == "candidate" and not total:
+    if not total:
         failed.append([slug, "no direct frames"])
     errors = layout_errors(page)
     print("layout", slug, variant, errors)
@@ -137,7 +143,9 @@ def check(driver, slug, variant, order):
 
 
 products = os.environ["PRODUCTS"].split("-")
+hot = {"agni": [2, 7, 13], "galana": [11, 12, 13], "akasa": [4, 5]}
 keys = {}
+Path("site/candidate.js").write_bytes(Path("tools/candidate.js").read_bytes())
 comparisons = []
 for slug in products:
     folder = Path("site", "3d", "scroll", slug + "-story")
@@ -147,17 +155,18 @@ for slug in products:
         for _, f in c["stops"]
     ]
     moves = json.loads((folder / "d/index.json").read_text())["moves"]
-    for m in sorted(
-        {0, max(range(1, len(moves)), key=lambda i: len(moves[i])), len(moves) - 1}
-    ):
+    for m in hot[slug]:
         n = len(moves[m])
         comparisons.append((slug, m, [n // 3, 2 * n // 3]))
-    for variant in ["base", "candidate"]:
+    for variant in ["base", "candidate", "layer", "both"]:
         page = Path("site", slug + ".html").read_text()
         assert page.count("data-direct-frames") == 1 and "scrolly.js?v=17" in page
-        if variant == "base":
-            page = page.replace("data-direct-frames ", "").replace(
-                "scrolly.js?v=17", "scrolly.js?v=16"
+        if variant in ["candidate", "both"]:
+            page = page.replace("scrolly.js?v=17", "candidate.js")
+        if variant in ["layer", "both"]:
+            page = page.replace(
+                "</head>",
+                "<style>.sc-on.sc-stack canvas{transform:translateZ(0)}</style></head>",
             )
         Path("site", f"{slug}-{variant}.html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
@@ -187,7 +196,11 @@ with safari as driver:
 
     assert driver.capabilities["browserVersion"].startswith("26.5")
     for index, slug in enumerate(products):
-        variants = ["base", "candidate"][:: 1 if not index else -1]
+        variants = {
+            "agni": ["base", "candidate", "layer", "both", "base"],
+            "galana": ["base", "layer", "both", "candidate", "base"],
+            "akasa": ["base", "both", "candidate", "layer", "base"],
+        }[slug]
         for i, variant in enumerate(variants):
             try:
                 check(driver, slug, variant, i)
