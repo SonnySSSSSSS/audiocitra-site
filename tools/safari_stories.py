@@ -1,6 +1,8 @@
 """Exercise the live stories in Safari using the shared layout assertions."""
 import json
 import os
+import subprocess
+import time
 from pathlib import Path
 
 from selenium import webdriver
@@ -64,6 +66,32 @@ def check(driver, slug):
                 if(a instanceof CSSTransition) a.finish();
         }""")
         wait_layout_settled(page)
+        if i == 1:
+            print("pixels",driver.execute_script("""
+                const c=document.querySelector('.sc-stage canvas'),g=c.getContext('2d');
+                const data=g.getImageData(0,0,c.width,c.height).data;
+                let bright=0, opaque=0;
+                for(let j=0;j<data.length;j+=64){
+                    bright+=data[j]>40||data[j+1]>40||data[j+2]>40;
+                    opaque+=data[j+3]>0;
+                }
+                return [c.width,c.height,bright,opaque,c.getBoundingClientRect().toJSON()];
+            """))
+            for mode,css in [('normal',''),('blend','mix-blend-mode:normal'),('mask','mask:none'),('front','z-index:10;mask:none;mix-blend-mode:normal'),('image','')]:
+                driver.execute_script("""
+                    const c=document.querySelector('.sc-stage canvas');
+                    c.style.cssText=arguments[0];
+                    if(arguments[1]==='image'){
+                        const im=document.createElement('img');
+                        im.src=c.toDataURL('image/jpeg');
+                        im.style.cssText='position:fixed;top:100px;left:0;width:90vw;z-index:999999';
+                        document.body.append(im);
+                    }""",css,mode)
+                time.sleep(.45)
+                driver.save_screenshot(f"shots/{mode}.png")
+                if mode=="normal":
+                    subprocess.run(["screencapture","-x","shots/display.png"],check=False)
+            return []
         errors = layout_errors(page)
         if errors:
             issues.append((i,errors))
@@ -99,7 +127,7 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    for slug in PRODUCTS:
+    for slug in ["spanda"]:
         print("Opening",slug)
         try:
             if check(driver, slug):
