@@ -15,7 +15,19 @@
 
   function player(sec) {
     const $ = s => sec.querySelector(s), $$ = s => [...sec.querySelectorAll(s)];
-    const stage = $(".sc-stage"), cv = $("canvas"), ctx = cv.getContext("2d");
+    const stage = $(".sc-stage"), cv = $("canvas");
+    // Safari can return an accelerated context that cannot draw on a virtual Mac.
+    // Probe a disposable surface so a readback never changes the film's normal path.
+    let ctx = null, software = false;
+    try {
+      const probe = document.createElement("canvas").getContext("2d");
+      probe.fillRect(0, 0, 1, 1);
+      probe.getImageData(0, 0, 1, 1);
+    } catch (e) { software = e?.name === "InvalidStateError"; }
+    try {
+      ctx = software ? cv.getContext("2d", { willReadFrequently: true }) : cv.getContext("2d");
+      if (software) ctx.getImageData(0, 0, 1, 1);
+    } catch { ctx = null; }
     // The still pictures are asked for only when the stills are what is shown, and then only as they come into view.
     const stills = () => $$("img[data-src]").forEach(i => { i.loading = "lazy"; i.src = i.dataset.src; i.removeAttribute("data-src"); });
     if (!ctx || !self.createImageBitmap) return void stills();
@@ -522,20 +534,28 @@
       links[0]?.setAttribute("aria-current", "step");
       new IntersectionObserver(es => {
         near = es[es.length - 1].isIntersecting;
-        if (near && on()) { fresh = true; load(); kick(); } else if (!near) { drop(); film(false); }
+        if (near && on()) {
+          // A turn can happen after the first request but before our first animation frame.
+          fresh = true; raw = resizing() ? null : top();
+          load(); kick();
+        } else if (!near) { raw = null; drop(); film(false); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
       const resize = new ResizeObserver(() => {
         if (!on()) return;
-        const inside = raw != null && raw > -.001 && raw < stops.length - .999;
+        const edge = 4 / (geo.chh * gap); // a few CSS pixels of rounding at either end of the old layout
+        const inside = raw != null && raw > -edge && raw < stops.length - 1 + edge;
         fit();
-        if (inside && !fresh) goto(target); else raw = null;
+        if (inside && !fresh) goto(target);
+        else if (inside && Math.abs(raw - Math.round(raw)) <= edge) goto(Math.round(raw));
+        else raw = null;
         kick();
       });
       resize.observe(stage);
       // A webfont can change line wrapping after the first layout.
       $$(".sc-text").forEach(el => resize.observe(el));
       addEventListener("scroll", () => {
+        if (near && fresh && on() && !resizing()) raw = top();
         if (!scrolled) { scrolled = true; load(); }
         still = false;
         clearTimeout(idle);

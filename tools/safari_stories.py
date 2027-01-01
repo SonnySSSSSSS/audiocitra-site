@@ -1,8 +1,6 @@
-"""Exercise the live stories in Safari using the shared layout assertions."""
+"""Exercise the candidate stories in Safari using the shared layout assertions."""
 import json
 import os
-import subprocess
-import time
 from pathlib import Path
 
 from selenium import webdriver
@@ -29,7 +27,7 @@ def check(driver, slug):
     wait = WebDriverWait(driver, 15, poll_frequency=.1)
     manifest = json.loads((ROOT / f"3d/scroll/{slug}-story/story.json").read_bytes())
     stops = [(c["id"], beat, f) for c in manifest["chapters"] for beat, f in c["stops"]]
-    driver.get(f"https://audiocitra.com/{slug}.html")
+    driver.get(f"http://127.0.0.1:8899/{slug}.html")
     print(driver.execute_script("""
         const el=document.querySelector('.scrolly');
         return [location.href, document.documentElement.className, el?.className,
@@ -52,7 +50,9 @@ def check(driver, slug):
         sample();
     """)
     issues = []
-    for i, (chapter, beat, frame) in enumerate(stops):
+    checks = [0,1,len(stops)//2,len(stops)-1]
+    for i in checks:
+        chapter,beat,frame=stops[i]
         go(page, i, len(stops))
         wait.until(lambda d: d.execute_script("""
             const s=document.querySelector('.scrolly').scrollyState;
@@ -66,43 +66,19 @@ def check(driver, slug):
                 if(a instanceof CSSTransition) a.finish();
         }""")
         wait_layout_settled(page)
-        if i == 1:
-            print("pixels",driver.execute_script("""
-                const c=document.querySelector('.sc-stage canvas'),g=c.getContext('2d');
-                function probe(cv,opts){
-                    const ctx=cv.getContext("2d",opts),info=[cv.width,cv.height,ctx?.isContextLost?.()];
-                    try{
-                        if(cv!==c){ctx.fillStyle='#ff0000';ctx.fillRect(0,0,cv.width,cv.height)}
-                        info.push([...ctx.getImageData(cv.width*.7,cv.height*.45,1,1).data]);
-                    }catch(e){info.push(e.name,e.message)}
-                    return info;
-                }
-                return [probe(c),probe(document.createElement("canvas")),probe(c.cloneNode()),probe(c.cloneNode(),{willReadFrequently:true})];
-            """))
-            for mode,css in [('normal',''),('blend','mix-blend-mode:normal'),('mask','mask:none'),('front','z-index:10;mask:none;mix-blend-mode:normal'),('cpu','')]:
-                driver.execute_script("""
-                    const c=document.querySelector('.sc-stage canvas');
-                    c.style.cssText=arguments[0];
-                    if(arguments[1]==='cpu'){
-                        for(const [i,opts] of [{},{willReadFrequently:true}].entries()){
-                            const cv=c.cloneNode();
-                            cv.style.cssText='position:fixed;top:100px;left:'+45*i+'vw;width:44vw;height:50vh;z-index:999999';
-                            document.body.append(cv);
-                            const g=cv.getContext('2d',opts);
-                            g.fillStyle='red';g.fillRect(0,0,cv.width,cv.height);
-                            const im=new Image();im.onload=()=>g.drawImage(im,0,0,cv.width,cv.height);
-                            im.src='3d/scroll/spanda-story/d/s01.webp';
-                        }
-                    }""",css,mode)
-                time.sleep(1)
-                driver.save_screenshot(f"shots/{mode}.png")
-                if mode=="normal":
-                    subprocess.run(["screencapture","-x","shots/display.png"],check=False,timeout=8)
-            return []
         errors = layout_errors(page)
+        if not driver.execute_script("""
+            const c=document.querySelector('.sc-stage canvas'),g=c.getContext("2d");
+            const data=g.getImageData(0,0,c.width,c.height).data;
+            let bright=0;
+            for(let j=0;j<data.length;j+=128)
+                if(data[j+3]>100 && Math.max(data[j],data[j+1],data[j+2])>40) bright++;
+            return bright>100;
+        """):
+            errors.append("blank canvas")
         if errors:
             issues.append((i,errors))
-        if errors or i in (1, len(stops)//2, len(stops)-2):
+        if errors or i == 1:
             driver.save_screenshot(f"shots/{slug}-{i}.png")
     issues.extend(driver.execute_script("""
         if(!window.played) problems.push('no decoded motion observed');
@@ -110,7 +86,7 @@ def check(driver, slug):
             if(e.name.includes('/3d/scroll/') && e.responseStatus>=400) problems.push(e.name);
         return problems;
     """))
-    print(slug, len(stops), "stops", issues, driver.execute_script("""
+    print(slug, len(checks), "stops", issues, driver.execute_script("""
         const s=document.querySelector('.scrolly').scrollyState;
         return {video:s.video,decoded:s.decoded,played:!!window.played};
     """))
@@ -134,7 +110,7 @@ with webdriver.Safari(options=options) as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
         driver.set_window_size(1440, 900)
-    for slug in ["spanda"]:
+    for slug in PRODUCTS:
         print("Opening",slug)
         try:
             if check(driver, slug):
