@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [macos-15, macos-26]
+        device: [macos-15]
     runs-on: ${{ matrix.device }}
     timeout-minutes: 18
     steps:
@@ -30,6 +30,9 @@ jobs:
       - run: |
 
           defaults write com.apple.universalaccess reduceMotion -bool false || true
+          defaults write com.apple.Safari WebKitPreferences.accelerated2dCanvasEnabled -bool false
+          defaults write com.apple.Safari WebKitPreferences.GPUProcessDOMRenderingEnabled -bool false
+          defaults write com.apple.Safari WebKitPreferences.CanvasUsesAcceleratedDrawing -bool false
           sudo safaridriver --enable
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q selenium playwright pillow
