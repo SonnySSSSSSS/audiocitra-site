@@ -3,6 +3,8 @@
 import time
 import subprocess
 import signal
+import av
+from PIL import ImageStat
 import os
 from pathlib import Path
 
@@ -60,6 +62,14 @@ def capture(driver, slug, kind):
     wait_layout_settled(page)
     go(page, 0, n)
     time.sleep(2)
+    if kind == "promoted":
+        driver.execute_script(
+            "for(const el of document.querySelectorAll('body>nav,.sc-stage'))el.style.transform='translateZ(0)'"
+        )
+    if kind == "fixed":
+        driver.execute_script("""const nav=document.querySelector('body>nav'),stage=document.querySelector('.sc-stage');
+        document.body.style.paddingTop=nav.offsetHeight+'px';
+        for(const el of [nav,stage])Object.assign(el.style,{position:'fixed',left:'0px',right:'0px'})""")
     name = f"shots/{slug}-{kind}"
     rec = subprocess.Popen(
         [
@@ -86,10 +96,14 @@ def capture(driver, slug, kind):
           let prev='';
           function sample(){const sig=[mark,s.drawn,innerHeight,visualViewport.height,stage.getBoundingClientRect().top].join('|');if(sig!==prev)stamp('paint');prev=sig;requestAnimationFrame(sample)}sample();
         }""")
-        for i in [1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 3, 4, 5]:
-            driver.execute_script("window.mark='to'+arguments[0]", i)
-            go(page, i, n)
-            time.sleep(1.85)
+        for i in range(12):
+            # One small swipe-equivalent per move. The live player recentres on settle.
+            driver.execute_script(
+                "window.mark='swipe'+arguments[0];scrollBy(0,arguments[1])",
+                i,
+                140 if i < 7 else -140,
+            )
+            time.sleep(2.2)
         time.sleep(1)
         print(
             "NATURAL",
@@ -99,32 +113,43 @@ def capture(driver, slug, kind):
                 "()=>[trace.filter(x=>x[2]!=='paint'),failures,trace.length]"
             ),
         )
-        # ResizeObserver runs before presentation; inspect the backing store in that same phase.
-        result = page.evaluate("""async()=>{
-          const s=document.querySelector('.scrolly'),stage=s.querySelector('.sc-stage'),c=s.querySelector('canvas'),el=s.querySelector('.sc-text');
-          const probe=document.createElement('canvas');probe.width=32;probe.height=24;
-          const ctx=probe.getContext('2d',{willReadFrequently:true});
-          function light(){ctx.clearRect(0,0,32,24);ctx.drawImage(c,0,0,32,24);const a=ctx.getImageData(0,0,32,24).data;let sum=0;for(let i=3;i<a.length;i+=4)sum+=a[i];return Math.round(sum/768)}
-          let rows=[];const ro=new ResizeObserver(()=>rows.push([mark,c.width,c.height,light()]));
-          ro.observe(stage);ro.observe(el);
-          const pause=ms=>new Promise(r=>setTimeout(r,ms));
-          mark='probe';await pause(500);
-          const h=stage.clientHeight, w=el.clientWidth;
-          for(let i=0;i<4;i++){
-            mark='caption'+i;el.style.width=(w-(i%2?0:2))+'px';await pause(550);
-            mark='stage'+i;stage.style.height=(h-(i%2?0:10))+'px';await pause(650);
-          }
-          ro.disconnect();el.style.width='';stage.style.height='';return rows
-        }""")
-        print("PROBE", slug, kind, result)
+        print(
+            "TRACE",
+            slug,
+            kind,
+            page.evaluate(
+                "()=>trace.filter((x,i,a)=>!i||x[3]!==a[i-1][3]).map(x=>[x[1],x[3],x[9]])"
+            ),
+        )
         Path(name + ".json").write_text(json.dumps(page.evaluate("()=>trace")))
-        if kind == "new" and (not result or any(not row[-1] for row in result)):
-            failed.append([slug, kind, "blank"])
     finally:
         if rec.poll() is None:
             rec.send_signal(signal.SIGINT)
             rec.wait(timeout=45)
         print("VIDEO", name, rec.returncode)
+
+    groups = []
+    with av.open(name + ".mp4") as video:
+        for j, frame in enumerate(video.decode(video=0)):
+            im = frame.reformat(width=150, height=325, format="rgb24").to_image()
+            art = ImageStat.Stat(im.crop((8, 60, 142, 154))).mean
+            if j == 10:
+                im.save(name + "-check.png")
+            if sum(art) / 3 < 18:
+                if not groups or groups[-1][-1] != j - 1:
+                    groups.append([])
+                    if len(groups) <= 2:
+                        im.save(name + f"-dark{j}.png")
+                groups[-1].append(j)
+    print(
+        "SCREEN",
+        slug,
+        kind,
+        j + 1,
+        len(groups),
+        sum(map(len, groups)),
+        [(g[0], len(g)) for g in groups][:20],
+    )
 
 
 products = os.environ["PRODUCTS"].split("-")
@@ -132,10 +157,8 @@ Path("site/candidate.js").write_bytes(Path("tools/candidate.js").read_bytes())
 for slug in products:
     page = Path("site", slug + ".html").read_text()
     assert "scrolly.js?v=" in page
-    for kind in ["base", "new"]:
-        Path("site", slug + "-" + kind + ".html").write_text(
-            page.replace("scrolly.js?v=", "candidate.js?v=") if kind == "new" else page
-        )
+    for kind in ["base", "promoted", "fixed"]:
+        Path("site", slug + "-" + kind + ".html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 Path("shots").mkdir(exist_ok=True)
@@ -165,7 +188,7 @@ with safari as driver:
 
     driver.set_script_timeout(70)
     for slug in products:
-        for kind in ["base", "new"]:
+        for kind in ["base", "promoted", "fixed"]:
             capture(driver, slug, kind)
 if failed:
     raise SystemExit(str(failed))
