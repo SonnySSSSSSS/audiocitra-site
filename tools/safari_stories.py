@@ -28,7 +28,13 @@ def check(driver, slug):
     manifest = json.loads((ROOT / f"3d/scroll/{slug}-story/story.json").read_bytes())
     stops = [(c["id"], beat, f) for c in manifest["chapters"] for beat, f in c["stops"]]
     driver.get(f"https://audiocitra.com/{slug}.html")
-    wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, ".scrolly.sc-on"))
+    print(driver.execute_script("""
+        const el=document.querySelector('.scrolly');
+        return [location.href, document.documentElement.className, el?.className,
+        typeof createImageBitmap, matchMedia('(prefers-reduced-motion: reduce)').matches,
+        !!el?.scrollyState, performance.getEntriesByType('resource').filter(e=>e.name.includes('scrolly')||e.name.includes('story.json')).map(e=>[e.name,e.responseStatus])];
+    """))
+    wait.until(lambda d: d.execute_script("return !!document.querySelector('.scrolly.sc-on')"),"active story")
     wait_layout_settled(page)
     print(slug, driver.execute_script("return [innerWidth,innerHeight,typeof VideoDecoder]"))
     driver.execute_script("""
@@ -102,5 +108,8 @@ with webdriver.Safari(options=options) as driver:
             failed.append(slug)
             print(slug, type(exc).__name__, str(exc)[:400])
             driver.save_screenshot(f"shots/{slug}-error.png")
+            print(driver.execute_script("return [document.querySelector('.scrolly')?.className,document.querySelector('.scrolly')?.scrollyState,scrollY]"))
+            if len(failed)>=2 and 'active story' in str(exc):
+                break
 if failed:
     raise SystemExit(f"Failed: {failed}")
