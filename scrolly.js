@@ -15,7 +15,19 @@
 
   function player(sec) {
     const $ = s => sec.querySelector(s), $$ = s => [...sec.querySelectorAll(s)];
-    const stage = $(".sc-stage"), cv = $("canvas"), ctx = cv.getContext("2d");
+    const stage = $(".sc-stage"), cv = $("canvas");
+    // Safari can return an accelerated context that cannot draw on a virtual Mac.
+    // Probe a disposable surface so a readback never changes the film's normal path.
+    let ctx = null, software = false;
+    try {
+      const probe = document.createElement("canvas").getContext("2d");
+      probe.fillRect(0, 0, 1, 1);
+      probe.getImageData(0, 0, 1, 1);
+    } catch (e) { software = e?.name === "InvalidStateError"; }
+    try {
+      ctx = software ? cv.getContext("2d", { willReadFrequently: true }) : cv.getContext("2d");
+      if (software) ctx.getImageData(0, 0, 1, 1);
+    } catch { ctx = null; }
     // The still pictures are asked for only when the stills are what is shown, and then only as they come into view.
     const stills = () => $$("img[data-src]").forEach(i => { i.loading = "lazy"; i.src = i.dataset.src; i.removeAttribute("data-src"); });
     if (!ctx || !self.createImageBitmap) return void stills();
