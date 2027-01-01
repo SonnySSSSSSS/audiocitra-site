@@ -11,6 +11,13 @@ from selenium.webdriver.support.ui import WebDriverWait
 from check_scroll_layout import go, layout_errors, wait_layout_settled
 
 
+import threading
+import json
+import shutil
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+
 class Page:
     def __init__(self, driver):
         self.driver = driver
@@ -25,13 +32,6 @@ class Page:
         if isinstance(result, dict) and "error" in result:
             raise RuntimeError(result)
         return result
-
-
-import threading
-import json
-import shutil
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 
 class Handler(SimpleHTTPRequestHandler):

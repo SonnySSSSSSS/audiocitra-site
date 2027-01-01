@@ -20,6 +20,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/*.py
+            /tools/*.js
             /scrolly.css
             /3d/scroll/*-story/story.json
       - uses: actions/checkout@v4
