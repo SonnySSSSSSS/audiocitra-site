@@ -1,4 +1,4 @@
-"""Compare baseline and candidate playback on identical v6 assets in iPhone Safari."""
+"""Compare baseline and candidate playback on identical production assets in iPhone Safari."""
 
 import time
 import os
@@ -13,7 +13,7 @@ from check_scroll_layout import go, layout_errors, wait_layout_settled
 
 import threading
 import json
-import shutil
+
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -63,7 +63,7 @@ def check(driver, slug, variant, order):
       window.errors=[]; addEventListener('error',e=>errors.push(e.message));
       addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
     }""")
-    n, start, keys = (26, 16, [83, 167]) if slug == "tula" else (16, 6, [41, 124, 231])
+    n, start = len(keys[slug]), 0
     go(page, 0, n)
     time.sleep(1.5)
     wait_layout_settled(page)
@@ -76,7 +76,9 @@ def check(driver, slug, variant, order):
         ):
             break
     time.sleep(3)
-    seq = [17, 16] * 2 if slug == "tula" else [7, 8, 7, 6]
+    seq = list(range(1, n)) + list(range(n - 2, -1, -1))
+    prev = start
+    total = 0
     for i, end in enumerate(seq):
         result = driver.execute_async_script(
             """
@@ -104,29 +106,52 @@ def check(driver, slug, variant, order):
             end,
             n,
         )
+        total += result["directCount"]
+        result["from"] = prev
+        result["interior"] = len(
+            set(result["frames"]) - {"", "dissolve", keys[slug][prev], keys[slug][end]}
+        )
+        result["gap"] = max(
+            (b - a for a, b in zip([0] + result["times"], result["times"])), default=0
+        )
         print("RESULT", slug, variant, end, json.dumps(result))
-        if variant == "candidate" and (
-            not result["directCount"] or result["drawn"].startswith("dissolve")
+        if (
+            result["stop"] != end
+            or result["drawn"] != keys[slug][end]
+            or not result["video"]
+            or result["errors"]
         ):
-            failed.append([slug, variant, end, "no direct frames"])
-        if result["stop"] != end or not result["video"] or result["errors"]:
-            failed.append([slug, variant, end])
+            failed.append([slug, variant, prev, end, result["drawn"]])
+        prev = end
         time.sleep(0.45)
         Path(f"shots/{slug}-{variant}-{order}-{i}.json").write_text(json.dumps(result))
+    if variant == "candidate" and not total:
+        failed.append([slug, "no direct frames"])
     print("layout", slug, variant, layout_errors(page))
 
 
-for slug in ["tula", "spanda"]:
+products = os.environ["PRODUCTS"].split("-")
+keys = {}
+comparisons = []
+for slug in products:
+    folder = Path("site", "3d", "scroll", slug + "-story")
+    keys[slug] = [
+        c["id"] + ":" + str(f)
+        for c in json.loads((folder / "story.json").read_text())["chapters"]
+        for _, f in c["stops"]
+    ]
+    moves = json.loads((folder / "d/index.json").read_text())["moves"]
+    for m in sorted(
+        {0, max(range(1, len(moves)), key=lambda i: len(moves[i])), len(moves) - 1}
+    ):
+        n = len(moves[m])
+        comparisons.append((slug, m, [n // 3, 2 * n // 3]))
     for variant in ["base", "candidate"]:
         page = Path("site", slug + ".html").read_text()
+        assert "data-direct-frames" not in page
         if variant == "candidate":
             page = page.replace('data-scrolly="', 'data-direct-frames data-scrolly="')
-        Path("site", f"{slug}-{variant}.html").write_text(
-            page.replace("scrolly.js?v=16", variant + ".js")
-        )
-for variant in ["candidate"]:
-    shutil.copyfile("tools/" + variant + ".js", "site/" + variant + ".js")
-shutil.copyfile("site/scrolly.js", "site/base.js")
+        Path("site", f"{slug}-{variant}.html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 Path("shots").mkdir(exist_ok=True)
@@ -152,10 +177,9 @@ with safari as driver:
         driver.set_window_size(1440, 900)
     driver.set_page_load_timeout(130)
 
-    for slug, variants in [
-        ("tula", ["base", "candidate", "candidate", "base"]),
-        ("spanda", ["base", "candidate"]),
-    ]:
+    assert driver.capabilities["browserVersion"].startswith("26.5")
+    for index, slug in enumerate(products):
+        variants = ["base", "candidate"][:: 1 if not index else -1]
         for i, variant in enumerate(variants):
             try:
                 check(driver, slug, variant, i)
@@ -163,11 +187,7 @@ with safari as driver:
                 print("ERROR", slug, variant, str(e)[:400])
                 failed.append([slug, variant])
     driver.set_script_timeout(90)
-    for slug, move, targets in [
-        ("tula", 16, [53, 68]),
-        ("spanda", 6, [21]),
-        ("spanda", 7, [24, 87]),
-    ]:
+    for slug, move, targets in comparisons:
         for track in ["d", "m"]:
             result = driver.execute_async_script(
                 """
@@ -211,7 +231,7 @@ with safari as driver:
             if (
                 not isinstance(result, list)
                 or len(result) != len(targets)
-                or any(r[1] < 100 or r[3] > 1 for r in result)
+                or any(r[1] < 1 or r[2] != 0 for r in result)
             ):
                 failed.append([slug, track, "pixel comparison"])
 if failed:

@@ -9,10 +9,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {device: iphone26, os: macos-26}
-          - {device: iphone, os: macos-15}
-    runs-on: ${{ matrix.os }}
+        device: [agni-akasa, galana-lahari, laya-samya, shunya-usma]
+    runs-on: macos-26
+    env:
+      PRODUCTS: ${{ matrix.device }}
     timeout-minutes: 26
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
             /3d/scroll/*-story/story.json
       - uses: actions/checkout@v4
         with:
-          ref: 0e8fb63bba2496a408db25fb14e44905849bb6fd
+          ref: 3cd21095027f73ded0a7c50f82753652abd52410
           path: site
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -34,10 +34,8 @@ jobs:
             /*.js
             /*.css
             /fonts/
-            /tula.html
-            /spanda.html
-            /3d/scroll/tula-story/
-            /3d/scroll/spanda-story/
+            /*.html
+            /3d/scroll/*-story/
       - name: Boot iPhone Simulator
         if: matrix.device != 'mac'
         run: |
