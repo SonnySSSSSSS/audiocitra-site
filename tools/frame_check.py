@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from selenium import webdriver
-from selenium.common.exceptions import SessionNotCreatedException
+from selenium.common.exceptions import WebDriverException
 
 from selenium.webdriver.support.ui import WebDriverWait
 from check_scroll_layout import go, layout_errors, wait_layout_settled
@@ -125,15 +125,16 @@ if os.getenv("SIMULATOR"):
     options.set_capability("platformName", "iOS")
     options.set_capability("safari:useSimulator", True)
     options.set_capability("safari:deviceUDID", os.environ["SIMULATOR"])
-for attempt in range(3):
+for attempt in range(4):
     try:
         safari = webdriver.Safari(options=options)
         break
-    except SessionNotCreatedException:
-        if attempt == 2:
+    except WebDriverException as exc:
+        print("Startup",str(exc)[:250])
+        if attempt == 3:
             raise
         print("Waiting for Simulator Safari to register")
-        time.sleep(12)
+        time.sleep(20)
 with safari as driver:
     print("Safari", driver.capabilities["browserVersion"])
     if not os.getenv("SIMULATOR"):
