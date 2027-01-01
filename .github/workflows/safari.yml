@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [agni, galana, akasa]
+        device: [agni, tula, usma]
     runs-on: macos-26
     env:
       PRODUCTS: ${{ matrix.device }}

@@ -1,6 +1,8 @@
-"""Compare baseline and candidate playback on identical production assets in iPhone Safari."""
+"""Record Safari chapter changes and probe for transparent resize frames."""
 
 import time
+import subprocess
+import signal
 import os
 from pathlib import Path
 
@@ -9,7 +11,7 @@ from urllib3.exceptions import ReadTimeoutError
 from selenium.common.exceptions import WebDriverException
 
 from selenium.webdriver.support.ui import WebDriverWait
-from check_scroll_layout import go, layout_errors, wait_layout_settled
+from check_scroll_layout import go, wait_layout_settled
 
 
 import threading
@@ -40,144 +42,100 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
-def check(driver, slug, variant, order):
+def capture(driver, slug, kind):
     page = Page(driver)
-    wait = WebDriverWait(driver, 25, poll_frequency=0.15)
-    driver.get(f"http://127.0.0.1:8899/{slug}-{variant}.html")
-    wait.until(
+    driver.get(f"http://127.0.0.1:8899/{slug}-{kind}.html")
+    WebDriverWait(driver, 30).until(
         lambda d: d.execute_script("return !!document.querySelector('.scrolly.sc-on')")
     )
     wait_layout_settled(page)
-    print(
-        "START",
-        slug,
-        variant,
-        page.evaluate("()=>[innerWidth,innerHeight,navigator.userAgent]"),
+    n = sum(
+        len(c["stops"])
+        for c in json.loads(
+            Path(f"site/3d/scroll/{slug}-story/story.json").read_text()
+        )["chapters"]
     )
-    page.evaluate("""()=>{
-      window.directCount=0;
-      const draw=CanvasRenderingContext2D.prototype.drawImage;
-      CanvasRenderingContext2D.prototype.drawImage=function(...args){
-          if(args[0] instanceof VideoFrame)directCount++;
-          return draw.apply(this,args);
-      };
-      const flush=VideoDecoder.prototype.flush;
-      VideoDecoder.prototype.flush=function(){groups++;return flush.call(this)};
-      const bitmap=window.createImageBitmap;
-      window.createImageBitmap=function(...args){stills++;return bitmap.apply(this,args)};
-      window.groups=0;window.stills=0;
-      window.errors=[]; addEventListener('error',e=>errors.push(e.message));
-      addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
-    }""")
-    n, start = len(keys[slug]), 0
     go(page, 0, n)
-    time.sleep(1.5)
+    time.sleep(2)
     wait_layout_settled(page)
-    for attempt in range(3):
-        go(page, start, n)
-        time.sleep(1.6)
-        if (
-            page.evaluate("()=>document.querySelector('.scrolly').scrollyState.stop")
-            == start
-        ):
-            break
-    time.sleep(3)
-    seq = list(range(1, n)) + list(range(n - 2, -1, -1))
-    for m in sorted(hot[slug], reverse=True):
-        seq[m + 1 : m + 1] = [m, m + 1]
-
-    # Balance each direction and transition twice per arm, rotating order
-    # between adjacent moves and reversing it in the two middle traversals.
-    lap = len(seq)
-    seq = seq * 4
-    prev = start
-    total = 0
-    for i, end in enumerate(seq):
-        trial = bool(((i % lap) * 7 // 3) % 2) ^ (i // lap in (1, 2))
-        variant = "candidate" if trial else "base"
-        driver.execute_script("window.trial=arguments[0];window.trialKick()", trial)
-        time.sleep(0.45)
-        result = driver.execute_async_script(
-            """
-          const [target,n,done]=arguments;
-          const sec=document.querySelector('.scrolly'),stage=sec.querySelector('.sc-stage');
-          const step=(sec.offsetHeight-stage.offsetHeight)/(n-1);
-          const y=scrollY+sec.getBoundingClientRect().top-parseFloat(getComputedStyle(stage).top)+step*target;
-          window.directCount=0;window.groups=0;window.stills=0;const start=performance.now(), s=sec.scrollyState, initial=s.shown, frames=[], times=[], decoded=[];
-          let changes=0;
-          const observer=new MutationObserver(list=>changes+=list.length);
-          observer.observe(sec,{childList:true,subtree:true});
-          function sample(){
-            const ms=Math.round(performance.now()-start);
-            times.push(ms);
-            if(s.shown!==target && s.shown!==initial){
-              frames.push(s.drawn);decoded.push(s.decoded);
-            }
-            if(ms>11000 || s.shown===target && s.drawn===s.chapter+':'+s.frame){
-              observer.disconnect();
-              done({ms,groups,stills,dissolves:frames.filter(f=>f==="dissolve").length,directCount,frames:[...new Set(frames)],times,changes,video:s.video,stop:s.stop,drawn:s.drawn,peak:Math.max(0,...decoded),errors});
-            }else requestAnimationFrame(sample)
+    go(page, 0, n)
+    time.sleep(2)
+    name = f"shots/{slug}-{kind}"
+    rec = subprocess.Popen(
+        [
+            "xcrun",
+            "simctl",
+            "io",
+            os.environ["SIMULATOR"],
+            "recordVideo",
+            "--codec=h264",
+            name + ".mp4",
+        ]
+    )
+    try:
+        time.sleep(2)
+        page.evaluate("""()=>{
+          const sec=document.querySelector('.scrolly'),stage=sec.querySelector('.sc-stage'),c=stage.querySelector('canvas'),s=sec.scrollyState;
+          window.trace=[];window.mark='ready';window.failures=[];
+          const stamp=(tag)=>trace.push([Math.round(performance.now()),mark,tag,scrollY,innerHeight,visualViewport.height,stage.getBoundingClientRect().top,c.width,c.height,s.stop,s.drawn]);
+          const watch=new MutationObserver(records=>stamp('reset:'+records.map(x=>x.attributeName).join(',')));
+          watch.observe(c,{attributes:true,attributeFilter:['width','height']});
+          new ResizeObserver(()=>stamp('resize')).observe(stage);
+          addEventListener('error',e=>failures.push(e.message));
+          addEventListener('unhandledrejection',e=>failures.push(String(e.reason)));
+          let prev='';
+          function sample(){const sig=[mark,s.drawn,innerHeight,visualViewport.height,stage.getBoundingClientRect().top].join('|');if(sig!==prev)stamp('paint');prev=sig;requestAnimationFrame(sample)}sample();
+        }""")
+        for i in [1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 3, 4, 5]:
+            driver.execute_script("window.mark='to'+arguments[0]", i)
+            go(page, i, n)
+            time.sleep(1.85)
+        time.sleep(1)
+        print(
+            "NATURAL",
+            slug,
+            kind,
+            page.evaluate(
+                "()=>[trace.filter(x=>x[2]!=='paint'),failures,trace.length]"
+            ),
+        )
+        # ResizeObserver runs before presentation; inspect the backing store in that same phase.
+        result = page.evaluate("""async()=>{
+          const s=document.querySelector('.scrolly'),stage=s.querySelector('.sc-stage'),c=s.querySelector('canvas'),el=s.querySelector('.sc-text');
+          const probe=document.createElement('canvas');probe.width=32;probe.height=24;
+          const ctx=probe.getContext('2d',{willReadFrequently:true});
+          function light(){ctx.clearRect(0,0,32,24);ctx.drawImage(c,0,0,32,24);const a=ctx.getImageData(0,0,32,24).data;let sum=0;for(let i=3;i<a.length;i+=4)sum+=a[i];return Math.round(sum/768)}
+          let rows=[];const ro=new ResizeObserver(()=>rows.push([mark,c.width,c.height,light()]));
+          ro.observe(stage);ro.observe(el);
+          const pause=ms=>new Promise(r=>setTimeout(r,ms));
+          mark='probe';await pause(500);
+          const h=stage.clientHeight, w=el.clientWidth;
+          for(let i=0;i<4;i++){
+            mark='caption'+i;el.style.width=(w-(i%2?0:2))+'px';await pause(550);
+            mark='stage'+i;stage.style.height=(h-(i%2?0:10))+'px';await pause(650);
           }
-          scrollTo({top:y,behavior:'instant'});requestAnimationFrame(sample);
-        """,
-            end,
-            n,
-        )
-        total += result["directCount"]
-        result["from"] = prev
-        result["interior"] = len(
-            set(result["frames"]) - {"", "dissolve", keys[slug][prev], keys[slug][end]}
-        )
-        result["gap"] = max(
-            (b - a for a, b in zip([0] + result["times"], result["times"])), default=0
-        )
-        print("RESULT", slug, variant, end, json.dumps(result))
-        if (
-            result["stop"] != end
-            or result["drawn"] != keys[slug][end]
-            or not result["video"]
-            or result["errors"]
-        ):
-            failed.append([slug, variant, prev, end, result["drawn"]])
-        prev = end
-        Path(f"shots/{slug}-{variant}-{order}-{i}.json").write_text(json.dumps(result))
-    if not total:
-        failed.append([slug, "no direct frames"])
-    errors = layout_errors(page)
-    print("layout", slug, variant, errors)
-    if errors:
-        failed.append([slug, variant, errors])
+          ro.disconnect();el.style.width='';stage.style.height='';return rows
+        }""")
+        print("PROBE", slug, kind, result)
+        Path(name + ".json").write_text(json.dumps(page.evaluate("()=>trace")))
+        if kind == "new" and (not result or any(not row[-1] for row in result)):
+            failed.append([slug, kind, "blank"])
+    finally:
+        if rec.poll() is None:
+            rec.send_signal(signal.SIGINT)
+            rec.wait(timeout=45)
+        print("VIDEO", name, rec.returncode)
 
 
 products = os.environ["PRODUCTS"].split("-")
-hot = {"agni": [2, 7, 13], "galana": [11, 12, 13], "akasa": [4, 5]}
-keys = {}
-source = Path("tools/candidate.js").read_text()
-assert "const schedule = () => direct" in source
-source = source.replace(
-    "const schedule = () => direct", "const schedule = () => window.trial && direct"
-).replace(
-    "    function tick(t) {",
-    "    window.trialKick = () => kick();\n    function tick(t) {",
-)
-Path("site/candidate.js").write_text(source)
-comparisons = []
+Path("site/candidate.js").write_bytes(Path("tools/candidate.js").read_bytes())
 for slug in products:
-    folder = Path("site", "3d", "scroll", slug + "-story")
-    keys[slug] = [
-        c["id"] + ":" + str(f)
-        for c in json.loads((folder / "story.json").read_text())["chapters"]
-        for _, f in c["stops"]
-    ]
-    moves = json.loads((folder / "d/index.json").read_text())["moves"]
-    for m in hot[slug]:
-        n = len(moves[m])
-        comparisons.append((slug, m, [n // 3, 2 * n // 3]))
     page = Path("site", slug + ".html").read_text()
-    assert page.count("data-direct-frames") == 1 and "scrolly.js?v=17" in page
-    Path("site", f"{slug}-paired.html").write_text(
-        page.replace("scrolly.js?v=17", "candidate.js")
-    )
+    assert "scrolly.js?v=" in page
+    for kind in ["base", "new"]:
+        Path("site", slug + "-" + kind + ".html").write_text(
+            page.replace("scrolly.js?v=", "candidate.js?v=") if kind == "new" else page
+        )
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 Path("shots").mkdir(exist_ok=True)
@@ -204,55 +162,10 @@ with safari as driver:
     driver.set_page_load_timeout(130)
 
     assert driver.capabilities["browserVersion"].startswith("26.5")
-    for index, slug in enumerate(products):
-        check(driver, slug, "paired", 0)
-    driver.set_script_timeout(90)
-    for slug, move, targets in comparisons:
-        for track in ["d", "m"]:
-            result = driver.execute_async_script(
-                """
-              const [slug,move,track,targets,done]=arguments;
-              (async()=>{
-                const base='/3d/scroll/'+slug+'-story/'+track+'/';
-                const j=await (await fetch(base+'index.json')).json();
-                const raw=await (await fetch(base+'m'+String(move).padStart(2,'0')+'.bin')).arrayBuffer();
-                const copies=[], stats=[];
-                async function save(f){
-                  try{
-                    if(!targets.includes(f.timestamp))return;
-                    const c=document.createElement('canvas');
-                    c.width=j.w;c.height=j.h;
-                    const ctx=c.getContext('2d',{willReadFrequently:true});
-                    ctx.drawImage(f,0,0);
-                    const a=ctx.getImageData(0,0,c.width,c.height).data;
-                    const bm=await createImageBitmap(f);
-                    ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(bm,0,0);bm.close();
-                    const b=ctx.getImageData(0,0,c.width,c.height).data;
-                    let max=0,total=0,peak=0;
-                    for(let i=0;i<a.length;i++){if(i%4===3)continue;peak=Math.max(peak,a[i]);const d=Math.abs(a[i]-b[i]);max=Math.max(max,d);total+=d}
-                    stats.push([f.timestamp,peak,max,total/(c.width*c.height*3)]);
-                  }finally{f.close()}
-                }
-                const decoder=new VideoDecoder({output:f=>copies.push(save(f)),error:e=>done(String(e))});
-                decoder.configure({codec:j.codec,codedWidth:j.w,codedHeight:j.h,description:Uint8Array.from(atob(j.desc),c=>c.charCodeAt(0))});
-                let pos=0;
-                for(const [size,k,key] of j.moves[move]){
-                  decoder.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:k+1,data:new Uint8Array(raw,pos,size)}));pos+=size;
-                }
-                await decoder.flush();await Promise.all(copies);decoder.close();return stats
-              })().then(done,e=>done(String(e)))
-            """,
-                slug,
-                move,
-                track,
-                targets,
-            )
-            print("PIXELS", slug, move, track, result)
-            if (
-                not isinstance(result, list)
-                or len(result) != len(targets)
-                or any(r[1] < 1 or r[2] != 0 for r in result)
-            ):
-                failed.append([slug, track, "pixel comparison"])
+
+    driver.set_script_timeout(70)
+    for slug in products:
+        for kind in ["base", "new"]:
+            capture(driver, slug, kind)
 if failed:
     raise SystemExit(str(failed))

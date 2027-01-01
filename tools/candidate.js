@@ -72,10 +72,9 @@
     // painting. Other decoders can stall if their output buffers are retained.
     let direct = sec.hasAttribute("data-direct-frames") && /iPhone/.test(navigator.userAgent)
       && navigator.vendor === "Apple Computer, Inc." && !!self.VideoFrame;
-    const schedule = () => direct && /^(agni|akasa|galana)-story$/.test(sec.dataset.scrolly);
     const bits = new Map(), pending = new Set();   // decoded pictures, keyed by place in the whole story
     let index = null, units = [], video = true, dec = null, deco = null, working = null, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
-    let near = false, raf = 0, drawn = -1, fresh = true, saved = null;
+    let near = false, raf = 0, drawn = -1, fresh = true, saved = null, backingDpr = 0;
     let scrolled = scrollY > 0;   // no frame is fetched until the reader has moved (or landed further down)
     const state = sec.scrollyState = { u: 0, shown: 0, stop: 0, chapter: "", frame: 0, beat: "", drawn: "", loaded: 0, decoded: 0, focus: null, box: null };
     const on = () => sec.classList.contains("sc-on");
@@ -125,9 +124,7 @@
         t.style.setProperty("--col", Math.round(Math.min(660, cw * .46, room)) + "px");
       });
       const dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = Math.round(cw * dpr); cv.height = Math.round(ph * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      geo = { cw, chh, ph, row, stack, inset, base, fits, ...base };
+      geo = { cw, chh, ph, row, stack, inset, dpr, base, fits, ...base };
       // a beat whose own picture reaches further left than the chapter's box says so ("clear", an x in the frame)
       for (const b of all) {
         if (b.clear == null) continue;
@@ -187,9 +184,6 @@
     async function load() {
       if (!set || !story || !scrolled || !near || loading === gen) return;
       if (document.readyState !== "complete") return void addEventListener("load", load, { once: true });   // after the page itself
-      // Avoid new speculative network work while an adjacent move has its data.
-      if (schedule() && move && Math.abs(target - state.shown) <= 1 &&
-          files.has("m" + Math.min(target, Math.floor(state.shown))) && files.has("s" + target)) return;
       const mine = loading = gen, from = `${base}${set}/`, v = `?v=${story.v}`;
       const { signal } = requests;
       if (fig && !line) fetch(`${base}${ch[0].folder}/timeline.json`).then(r => r.json()).then(j => { line = j; kick(); }).catch(() => {});
@@ -256,20 +250,9 @@
       if (!index) return;
       if (target !== state.shown) dir = Math.sign(target - state.shown);
       const lo = Math.floor(state.shown), hi = Math.ceil(state.shown), hold = [...new Set([lo, hi, target, target + 1, target - 1])].filter(i => stops[i] && files.has("s" + i));
-      // Keep cached neighbours available for a quick reversal, but don't start
-      // decoding their stills or video until the current move has landed.
-      const active = schedule() && move && Math.abs(target - state.shown) <= 1;
-      const current = dir > 0 ? target - 1 : target;
       const mid = dir > 0 ? units.findIndex(u => u.b >= at) : units.findLastIndex(u => u.a <= at);
       const nearby = direct ? [mid, mid + dir, mid - dir] : [mid, mid + dir, mid + 2 * dir, mid - dir];
       const runs = !video || mid < 0 ? [] : nearby.map(k => units[k]).filter(u => u && files.has("m" + u.move));
-      // At a stop use spare room from short groups for the other direction.
-      // Never retain more than the existing three full groups (36 pictures).
-      if (schedule() && video && !move && mid >= 0) {
-        const extra = units[mid - 2 * dir];
-        if (extra && files.has("m" + extra.move) && runs.reduce((n, r) => n + r.list.length, extra.list.length) <= 36)
-          runs.push(extra);
-      }
       wanted = new Set(hold.map(i => stops[i].g));
       for (const u of runs) for (let g = u.a; g <= u.b; g++) wanted.add(g);
       for (const [g, bm] of bits) if (!wanted.has(g)) { bm.close?.(); bits.delete(g); }
@@ -277,13 +260,12 @@
       for (const i of hold) {
         const g = stops[i].g, mine = gen;
         if (bits.has(g) || pending.has(g)) continue;
-        if (active && i !== current && i !== current + 1) continue;
         pending.add(g);
         shot(files.get("s" + i), g, mine)
           .catch(() => { if (mine === gen) failed.add("s" + i); })
           .finally(() => { if (mine === gen) pending.delete(g); });
       }
-      const u = runs.find(q => !done.has(q) && (!active || q.move === current));
+      const u = runs.find(q => !done.has(q));
       if (u && !working) run(u);
       state.decoded = bits.size;
     }
@@ -370,7 +352,15 @@
       drawn = now;
       const c = ch[chapterOf(best)];
       state.drawn = over < 0 ? `${c.id}:${best - c.off}` : "dissolve";
-      const { cw, ph, s, x, y } = geo;
+      const { cw, ph, dpr, s, x, y } = geo;
+      const width = Math.round(cw * dpr), height = Math.round(ph * dpr);
+      const resized = cv.width !== width || cv.height !== height;
+      if (cv.width !== width) cv.width = width;
+      if (cv.height !== height) cv.height = height;
+      if (resized || backingDpr !== dpr) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        backingDpr = dpr;
+      }
       ctx.clearRect(0, 0, cw, ph);
       const put = g => set === "m" ? ctx.drawImage(bits.get(g), x + 980 * s, y, 860 * s, 1152 * s) : ctx.drawImage(bits.get(g), x, y, 2048 * s, 1152 * s);
       try { put(best); }
