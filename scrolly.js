@@ -522,20 +522,28 @@
       links[0]?.setAttribute("aria-current", "step");
       new IntersectionObserver(es => {
         near = es[es.length - 1].isIntersecting;
-        if (near && on()) { fresh = true; load(); kick(); } else if (!near) { drop(); film(false); }
+        if (near && on()) {
+          // A turn can happen after the first request but before our first animation frame.
+          fresh = true; raw = resizing() ? null : top();
+          load(); kick();
+        } else if (!near) { raw = null; drop(); film(false); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
       const resize = new ResizeObserver(() => {
         if (!on()) return;
-        const inside = raw != null && raw > -.001 && raw < stops.length - .999;
+        const edge = 4 / (geo.chh * gap); // a few CSS pixels of rounding at either end of the old layout
+        const inside = raw != null && raw > -edge && raw < stops.length - 1 + edge;
         fit();
-        if (inside && !fresh) goto(target); else raw = null;
+        if (inside && !fresh) goto(target);
+        else if (inside && Math.abs(raw - Math.round(raw)) <= edge) goto(Math.round(raw));
+        else raw = null;
         kick();
       });
       resize.observe(stage);
       // A webfont can change line wrapping after the first layout.
       $$(".sc-text").forEach(el => resize.observe(el));
       addEventListener("scroll", () => {
+        if (near && fresh && on() && !resizing()) raw = top();
         if (!scrolled) { scrolled = true; load(); }
         still = false;
         clearTimeout(idle);

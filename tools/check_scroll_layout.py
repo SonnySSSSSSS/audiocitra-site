@@ -172,6 +172,7 @@ def rotate_check(browser, url, slug):
         page.route(pattern, hold_first_portrait, times=1)
         page.goto(f"{url}/{slug}.html")
         page.wait_for_selector(".scrolly.sc-on", state="attached", timeout=12000)
+        wait_layout_settled(page)
         phase = "first portrait request"
         try:
             with page.expect_request(pattern, timeout=5000):
@@ -185,12 +186,29 @@ def rotate_check(browser, url, slug):
             # The player may already have cancelled the outdated request.
             with suppress(PlaywrightError):
                 held[0].continue_()
+            # Exercise the first stop a few CSS pixels before its boundary. WebKit
+            # can report this as a small negative raw position during rotation.
+            page.evaluate(
+                """() => {
+                    const story = document.querySelector('.scrolly'), stage = story.querySelector('.sc-stage');
+                    const top = scrollY + story.getBoundingClientRect().top - (parseFloat(getComputedStyle(stage).top) || 0);
+                    scrollTo({top: top - 3, behavior: 'instant'});
+                }"""
+            )
+            page.wait_for_function(
+                """() => {
+                    const u = document.querySelector('.scrolly').scrollyState.u;
+                    return u < -.001 && u > -.01;
+                }""",
+                timeout=3000,
+            )
             phase = "portrait after landscape"
             with page.expect_response(pattern, timeout=5000):
                 page.set_viewport_size({"width": 390, "height": 844})
             wait_stop(page, 0, stops, phase)
             # An animation frame can fire after reflow but before ResizeObserver.
             # A change of stage height must not count as a push to a later stop.
+            wait_layout_settled(page)
             phase = "rotation during the first move"
             go(page, 1, len(stops))
             page.wait_for_function(
