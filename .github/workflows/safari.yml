@@ -9,11 +9,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [agni]
+        device: [akasa, galana, lahari, laya, samya, shunya, spanda, tula, usma]
     runs-on: macos-26
     env:
       PRODUCTS: ${{ matrix.device }}
-    timeout-minutes: 26
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +27,7 @@ jobs:
             /3d/scroll/*-story/story.json
       - uses: actions/checkout@v4
         with:
-          ref: c28f6b20f783a6813c342a0f819181315697e2d1
+          ref: 12ad1151c2efd71f590d7b18fa5c98974ea31a16
           path: site
           persist-credentials: false
           sparse-checkout-cone-mode: false

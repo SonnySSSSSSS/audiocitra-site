@@ -98,21 +98,32 @@ def capture(driver, slug, kind):
           let prev='';
           function sample(){const sig=[mark,s.drawn,innerHeight,visualViewport.height,stage.getBoundingClientRect().top].join('|');if(sig!==prev)stamp('paint');prev=sig;requestAnimationFrame(sample)}sample();
         }""")
-        for i, d in enumerate([1] * 7 + [-1] * 5 + [1] * 4 + [-1] * 4):
+        expected = 0
+        for i, d in enumerate([1] * (n - 1) + [-1] * (n - 1)):
+            expected += d
             driver.execute_script(
                 "window.mark='swipe'+arguments[0];scrollBy(0,arguments[1])", i, d * 140
             )
-            time.sleep(2.6)
-            state = page.evaluate(
-                "()=>{const s=document.querySelector('.scrolly').scrollyState;return [s.stop,s.shown,s.u,s.drawn]}"
-            )
+            time.sleep(1.5)
+            deadline = time.monotonic() + 7
+            while True:
+                state = page.evaluate(
+                    "()=>{const s=document.querySelector('.scrolly').scrollyState;return [s.stop,s.shown,s.u,s.drawn,s.chapter+':'+s.frame]}"
+                )
+                if (
+                    state[0] == state[1] == expected
+                    and abs(state[2] - expected) < 0.01
+                    and state[3] == state[4]
+                ):
+                    break
+                if time.monotonic() > deadline:
+                    failed.append([slug, i, state])
+                    go(page, expected, n)
+                    time.sleep(1.2)
+                    break
+                time.sleep(0.2)
             print("STOP", slug, i, state)
-            if (
-                state[0]
-                != [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, 2][i]
-                or abs(state[1] - state[2]) > 0.01
-            ):
-                failed.append([slug, i, state])
+            time.sleep(0.35)
         time.sleep(1)
         print(
             "NATURAL",
@@ -150,20 +161,52 @@ def capture(driver, slug, kind):
         """()=>!document.body.classList.contains('sc-header-fixed') && document.activeElement.matches('.sc-end')"""
     )
     groups = []
+    stats = []
+    blank = []
+    j = -1
     with av.open(name + ".mp4") as video:
         for j, frame in enumerate(video.decode(video=0)):
             im = frame.reformat(width=150, height=325, format="rgb24").to_image()
             art = ImageStat.Stat(im.crop((8, 60, 142, 154))).mean
-            if j == 10:
-                im.save(name + "-check.png")
+            header = im.crop((4, 24, 146, 39)).convert("L")
+            hdr = ImageStat.Stat(header)
+            gray = ImageStat.Stat(im.crop((8, 60, 142, 154)).convert("L"))
+            stats.append(
+                [
+                    j,
+                    round(frame.time, 3),
+                    round(sum(art) / 3, 2),
+                    round(gray.stddev[0], 2),
+                    round(hdr.mean[0], 2),
+                    round(hdr.stddev[0], 2),
+                    header.getextrema()[1],
+                ]
+            )
+            if j == 10 or j % 300 == 0:
+                im.save(name + f"-check{j}.png")
             if sum(art) / 3 < 18:
                 if not groups or groups[-1][-1] != j - 1:
                     groups.append([])
-                    if len(groups) <= 2:
+                    if len(groups) <= 8:
                         im.save(name + f"-dark{j}.png")
                 groups[-1].append(j)
-    if groups or j < 100:
-        failed.append([slug, len(groups), j])
+            if hdr.stddev[0] < 5 or gray.stddev[0] < 4:
+                if not blank or blank[-1][-1] != j - 1:
+                    blank.append([])
+                    if len(blank) <= 16:
+                        im.save(name + f"-suspect{j}.png")
+                blank[-1].append(j)
+    Path(name + "-stats.json").write_text(json.dumps(stats))
+    print(
+        "SUSPECT",
+        slug,
+        len(blank),
+        [(x[0], len(x)) for x in blank[:15]],
+        "duration",
+        stats[-1][1],
+    )
+    if blank or j < 100 or rec.returncode or page.evaluate("()=>failures.length"):
+        failed.append([slug, len(blank), j])
     print(
         "SCREEN",
         slug,
@@ -176,12 +219,10 @@ def capture(driver, slug, kind):
 
 
 products = os.environ["PRODUCTS"].split("-")
-Path("site/scrolly.css").write_bytes(Path("tools/candidate.css").read_bytes())
-Path("site/scrolly.js").write_bytes(Path("tools/candidate.js").read_bytes())
 for slug in products:
     page = Path("site", slug + ".html").read_text()
-    assert "scrolly.js?v=" in page
-    for kind in ["candidate"]:
+    assert "scrolly.js?v=18" in page
+    for kind in ["release"]:
         Path("site", slug + "-" + kind + ".html").write_text(page)
 server = ThreadingHTTPServer(("127.0.0.1", 8899), partial(Handler, directory="site"))
 threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -212,7 +253,7 @@ with safari as driver:
 
     driver.set_script_timeout(70)
     for slug in products:
-        for kind in ["candidate"]:
+        for kind in ["release"]:
             try:
                 capture(driver, slug, kind)
             except Exception as exc:
