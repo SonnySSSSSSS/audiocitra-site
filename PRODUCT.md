@@ -12,7 +12,7 @@ Home and project-studio producers and mixers on Windows. They're tired of plug-i
 ## Product Purpose
 audiocitra.com presents and sells Audio Citra's VST3 plug-ins for Windows. Success means a visitor understands what a plug-in does and how it sounds, tries it, and keeps it.
 
-What's on sale changes. `buy.html` (Tulā) and `laya-buy.html` (Laya) are the source of truth. Since 2027-01-02 Laya Tube and Laya Solid are out in early access, $29 once each, each with its own licence; Laya Outsiders is not out. Tulā (mix utility) is in early access and permanently free. The planned $10 USD one-time Pro upgrade adds preamp modes. Keep purchase controls off until the downloadable build and licence issuer both support the tiers. Ākāśa and Shunya are "coming Q1 2027"; Spanda, Gālana, Agni and Lahari are "coming soon".
+What's on sale changes. `buy.html` (Tulā) and `laya-buy.html` (Laya) are the source of truth. Since 2027-01-02 Laya Tube and Laya Solid are out in early access, $29 once each, each with its own licence; Laya Outsiders is not out. Sāmya Layers is out in early access too, $29 once (`samya-layers.html` has its download and checkout); Samya Tone and Precision are not. Tulā (mix utility) is in early access and permanently free. The planned $10 USD one-time Pro upgrade adds preamp modes. Keep purchase controls off until the downloadable build and licence issuer both support the tiers. Ākāśa and Shunya are "coming Q1 2027"; Spanda, Gālana, Agni and Lahari are "coming soon".
 
 ## Positioning
 Plug-ins that sound like the gear, not just act like it. Parts are fitted to analysis of real hardware units, then checked by ear, and visitors can hear the result in before/after clips. Built with AI, said openly.
