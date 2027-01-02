@@ -172,6 +172,8 @@ def rotate_check(browser, url, slug):
     held = []
     with browser.new_context(
         viewport={"width": 390, "height": 844},
+        # Exercise iPhone scroll correction in Chrome. Actual compositing needs Safari.
+        user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15 Mobile Safari/604.1",
         has_touch=True,
         is_mobile=True,
         device_scale_factor=2,
@@ -223,6 +225,33 @@ def rotate_check(browser, url, slug):
             # An animation frame can fire after reflow but before ResizeObserver.
             # A change of stage height must not count as a push to a later stop.
             wait_layout_settled(page)
+            phase = "caption reflow while pinned"
+            # A ResizeObserver fires after the frame callbacks but before paint.
+            # Check at that point, since waiting for the next frame hides a flash.
+            visible = page.evaluate("""async () => {
+                const text = document.querySelector('.sc-text');
+                const canvas = document.querySelector('.sc-stage canvas');
+                const probe = document.createElement('canvas');
+                probe.width = probe.height = 8;
+                const ctx = probe.getContext('2d', {willReadFrequently:true});
+                const old = text.style.height, h = text.offsetHeight;
+                const painted = await new Promise(resolve => {
+                    const observer = new ResizeObserver(() => {
+                        if (text.offsetHeight === h) return;
+                        observer.disconnect();
+                        ctx.drawImage(canvas, 0, 0, 8, 8);
+                        resolve(ctx.getImageData(0, 0, 8, 8).data.some((v,i) => i%4 === 3 && v));
+                    });
+                    observer.observe(text);
+                    text.style.height = (h + 2) + 'px';
+                    setTimeout(() => {observer.disconnect(); resolve(false);}, 2000);
+                });
+                text.style.height = old;
+                return painted;
+            }""")
+            if not visible:
+                return [f"{phase}: no visible frame during caption resize"]
+            wait_layout_settled(page)
             phase = "rotation during the first move"
             go(page, 1, len(stops))
             page.wait_for_function(
@@ -234,6 +263,19 @@ def rotate_check(browser, url, slug):
             )
             page.set_viewport_size({"width": 844, "height": 390})
             wait_stop(page, 1, stops, phase)
+            phase = "iPhone short scroll and reverse"
+            page.set_viewport_size({"width": 390, "height": 844})
+            wait_layout_settled(page)
+            for direction, stop in [(1, 2), (-1, 1)]:
+                page.evaluate("dy => scrollBy({top:dy,behavior:'instant'})", 140 * direction)
+                wait_stop(page, stop, stops, phase)
+                page.wait_for_function("""i => {
+                    const s = document.querySelector('.scrolly').scrollyState;
+                    return s.stop === i && Math.abs(s.u-i) < .001;
+                }""", arg=stop, timeout=4000)
+            phase = "Skip after iPhone recentering"
+            page.locator(".sc-nav .sc-skip").click(timeout=3000)
+            page.wait_for_function("document.activeElement.matches('.sc-end')", timeout=3000)
         except (PlaywrightTimeoutError, RuntimeError) as exc:
             return [f"{phase}: {exc}"]
     return []

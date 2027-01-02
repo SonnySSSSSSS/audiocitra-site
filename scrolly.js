@@ -74,7 +74,7 @@
       && navigator.vendor === "Apple Computer, Inc." && !!self.VideoFrame;
     const bits = new Map(), pending = new Set();   // decoded pictures, keyed by place in the whole story
     let index = null, units = [], video = true, dec = null, deco = null, working = null, done = new Set(), retries = 0, dir = 1;   // units: runs of a dozen
-    let near = false, raf = 0, drawn = -1, fresh = true, saved = null;
+    let near = false, raf = 0, drawn = -1, fresh = true, saved = null, backingDpr = 0;
     let scrolled = scrollY > 0;   // no frame is fetched until the reader has moved (or landed further down)
     const state = sec.scrollyState = { u: 0, shown: 0, stop: 0, chapter: "", frame: 0, beat: "", drawn: "", loaded: 0, decoded: 0, focus: null, box: null };
     const on = () => sec.classList.contains("sc-on");
@@ -124,9 +124,7 @@
         t.style.setProperty("--col", Math.round(Math.min(660, cw * .46, room)) + "px");
       });
       const dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = Math.round(cw * dpr); cv.height = Math.round(ph * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      geo = { cw, chh, ph, row, stack, inset, base, fits, ...base };
+      geo = { cw, chh, ph, row, stack, inset, dpr, base, fits, ...base };
       // a beat whose own picture reaches further left than the chapter's box says so ("clear", an x in the frame)
       for (const b of all) {
         if (b.clear == null) continue;
@@ -354,7 +352,17 @@
       drawn = now;
       const c = ch[chapterOf(best)];
       state.drawn = over < 0 ? `${c.id}:${best - c.off}` : "dissolve";
-      const { cw, ph, s, x, y } = geo;
+      const { cw, ph, dpr, s, x, y } = geo;
+      // Even a same-size assignment clears the canvas. Keep the old picture
+      // through reflow and resize only when we can draw its replacement.
+      const width = Math.round(cw * dpr), height = Math.round(ph * dpr);
+      const resized = cv.width !== width || cv.height !== height;
+      if (cv.width !== width) cv.width = width;
+      if (cv.height !== height) cv.height = height;
+      if (resized || backingDpr !== dpr) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        backingDpr = dpr;
+      }
       ctx.clearRect(0, 0, cw, ph);
       const put = g => set === "m" ? ctx.drawImage(bits.get(g), x + 980 * s, y, 860 * s, 1152 * s) : ctx.drawImage(bits.get(g), x, y, 2048 * s, 1152 * s);
       try { put(best); }
@@ -466,12 +474,30 @@
     // delta across those two layouts would turn a rotation into a large push.
     const resizing = () => geo && (stage.clientWidth !== geo.cw || stage.clientHeight !== geo.chh);
     const top = () => (navH() - sec.getBoundingClientRect().top) / (stage.offsetHeight * gap);
-    const goto = i => { scrollTo({ top: scrollY + (i - top()) * stage.offsetHeight * gap, behavior: "instant" }); raw = top(); };
+    const iphone = /iPhone/.test(navigator.userAgent);
+    let centering = false;
+    const goto = (i, ease = false) => {
+      centering = ease;
+      if (ease) {
+        // A browser can cancel a smooth scroll before its first scroll event.
+        clearTimeout(idle);
+        idle = setTimeout(quiet, 1000);
+      }
+      scrollTo({ top: scrollY + (i - top()) * stage.offsetHeight * gap, behavior: ease ? "smooth" : "instant" });
+      raw = top();
+    };
 
     // Which stop the reader has pushed for. Coming in from outside, the first stop met is shown before any push counts.
     function steer() {
       const last = stops.length - 1, px = stage.offsetHeight * gap, now = top(), was = raw ?? now, d = (now - was) * px;
       raw = now;
+      // Ignore only progress towards the stop we already selected. A reversal
+      // or a push beyond it belongs to the reader, even without a touch event.
+      if (centering) {
+        if (Math.abs(now - target) * px <= 1.5) { centering = false; return; }
+        if ((was - target) * (now - target) >= 0 && Math.abs(now - target) <= Math.abs(was - target)) return;
+        centering = false;
+      }
       if (Math.abs(d) < .5) return;
       if (d > 0 ? was * px < -2 : (was - last) * px > 2) entering = true;
       const push = entering ? 0 : PUSH / px;
@@ -485,11 +511,17 @@
       raw = top();
       if (raw * px < -2 || (raw - last) * px > 2) return;
       entering = false;
-      if (Math.abs(raw - target) * px > 1.5) goto(target);
+      // An instant jump can discard the entire sticky page on iPhone.
+      // Ease only the invisible correction, after the artwork has settled.
+      const distance = Math.abs(raw - target) * px;
+      if (distance > 1.5 && !centering) goto(target, iphone && distance > 24);
     }
     const quiet = () => {
       clearTimeout(idle);
       if (touching) return;
+      // A cancelled correction may stop short without a touch event. Release
+      // it on idle rather than restarting it repeatedly against the reader.
+      if (centering) { centering = false; still = false; return; }
       still = true;
       if (story && on() && !resizing()) { steer(); kick(); settle(); }
     };
@@ -514,7 +546,7 @@
 
     function tick(t) {
       raf = 0;
-      if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { move = null; if (story) film(false); return; }
+      if (!on() || !story || !near || document.hidden || root.classList.contains("proj-open")) { centering = false; move = null; if (story) film(false); return; }
       if (resizing()) return;   // the observer schedules the next tick
       const r = sec.getBoundingClientRect();
       if (fresh || jumped) { raw = top(); target = clamp(Math.round(raw), 0, stops.length - 1); entering = false; } else steer();
@@ -531,7 +563,7 @@
     // Pinned player or stills. On a switch the reader keeps their chapter.
     function mode() {
       const want = !reduce.matches && !root.classList.contains("still") && !thin();
-      if (!want) stills();
+      if (!want) { centering = false; stills(); }
       if (want === on() || (want && !story)) return;
       const mid = innerHeight / 2, r = sec.getBoundingClientRect(), after = sec.nextElementSibling;
       const inside = r.top < mid && r.bottom > mid, past = r.bottom <= mid, was = past ? after.getBoundingClientRect().top : 0;
@@ -557,6 +589,7 @@
       const t = sec.querySelector(a.getAttribute("href"));
       if (!t) return;
       e.preventDefault();
+      centering = false;
       jumped = true;
       t.scrollIntoView({ block: "start", behavior: "instant" });
       if (a.classList.contains("sc-skip")) t.focus({ preventScroll: true });
@@ -603,7 +636,7 @@
           // A turn can happen after the first request but before our first animation frame.
           fresh = true; raw = resizing() ? null : top();
           load(); kick();
-        } else if (!near) { raw = null; drop(); film(false); }
+        } else if (!near) { centering = false; raw = null; drop(); film(false); }
       }, { rootMargin: "150% 0px" }).observe(sec);
       // a new window size moves every stop on the page: the reader keeps theirs
       const resize = new ResizeObserver(() => {
@@ -627,7 +660,14 @@
         idle = setTimeout(quiet, IDLE);
         kick();
       }, { passive: true });
-      addEventListener("touchstart", () => { touching = true; }, { passive: true });
+      addEventListener("touchstart", () => {
+        touching = true;
+        if (centering) {
+          centering = false;
+          scrollTo({ top: scrollY, behavior: "instant" });
+          raw = top();
+        }
+      }, { passive: true });
       for (const n of ["touchend", "touchcancel"]) addEventListener(n, e => { touching = e.touches.length > 0; clearTimeout(idle); idle = setTimeout(quiet, IDLE); }, { passive: true });
       addEventListener("proj-toggle", kick);
       addEventListener("motion-toggle", mode);
