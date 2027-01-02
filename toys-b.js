@@ -879,7 +879,7 @@
     });
 
     const head = htmlEl("div", "ac-1176-head");
-    head.append(htmlEl("span", "ac-1176-model", "1176LN"));
+    head.append(htmlEl("span", "ac-1176-model", "UREKA 76"));
     head.append(htmlEl("span", "ac-1176-sub", "ALL BUTTONS"));
 
     const body = htmlEl("div", "ac-1176-body");
@@ -967,7 +967,7 @@
     const msg = htmlEl("div", "ac-tb-comp-msg", "Push all 4 in.");
     msg.setAttribute("aria-live", "polite");
 
-    const balloon = htmlEl("div", "ac-1176-balloon", "Boss! the 1176 is broken!");
+    const balloon = htmlEl("div", "ac-1176-balloon", "Boss! the Ureka 76 is broken!");
     balloon.setAttribute("role", "status");
     balloon.setAttribute("aria-live", "polite");
 
