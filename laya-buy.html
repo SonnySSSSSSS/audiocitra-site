@@ -3,7 +3,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buy Laya · Audio Citra</title>
 <meta name="description" content="Laya Tube and Laya Solid, fourteen compressors on one licence. $29 once. Windows VST3.">
-<meta name="robots" content="noindex"><!-- DRAFT: remove this line and set OPEN to true on the day Laya goes on sale -->
 <link rel="canonical" href="https://audiocitra.com/laya-buy.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Audio Citra">
 <meta property="og:title" content="Buy Laya · Audio Citra">
@@ -38,7 +37,7 @@ body{--accent:#88bff4}
 <main id="main" class="wrap shop">
 <span class="eyebrow">Compressor · Windows VST3</span>
 <h1>Buy Laya.</h1>
-<p>You get two plug-ins: Laya Tube and Laya Solid. Fourteen compressors, one licence, $29 once. Each one runs fully for 14 days first, so try them on your own tracks before you pay me anything.</p>
+<p>You get two plug-ins: Laya Tube and Laya Solid. Fourteen compressors, one licence, $29 once. Each one runs fully for 14 days first, so <a href="laya.html#get">try them</a> on your own tracks before you pay me anything.</p>
 <button class="btn solid" type="button" data-buy="laya">Buy Laya · $29</button>
 <p class="note">US dollars, before tax. Checkout adds the sales tax or VAT for your country.</p>
 <p role="status" data-status="laya"></p>
@@ -49,9 +48,8 @@ body{--accent:#88bff4}
 <section class="other" id="laya-outsiders">
   <div>
     <h2>Laya Outsiders is separate.</h2>
-    <p>Ten stranger ways to shape a hit: a lathe, a horn, a bouncing ball, a lamp. It's its own plug-in with its own licence, also $29 once. A Laya licence doesn't open it.</p>
-    <button class="btn" type="button" data-buy="laya-outsiders">Buy Laya Outsiders · $29</button>
-    <p role="status" data-status="laya-outsiders"></p>
+    <p>Ten stranger ways to shape a hit: a lathe, a horn, a bouncing ball, a lamp. It'll be its own plug-in with its own licence, also $29 once. A Laya licence won't open it.</p>
+    <p>It isn't out yet, so you can't buy it here.</p>
   </div>
   <figure><img src="img/laya-outsiders.webp" width="1280" height="720" alt="The Laya Outsiders window" loading="lazy"></figure>
 </section>
@@ -70,12 +68,11 @@ body{--accent:#88bff4}
   <p>Yes, including 1.0 and every 1.x update after it. See the <a href="terms.html">terms</a> for later versions.</p>
 </div>
 </main>
-<script src="site.js?v=blog2"></script>
+<script src="site.js?v=laya1"></script>
 <script>
 (() => {
-  const OPEN = false;   // true only once the Laya builds are out and the licence server has been tried with a real order
   const TOKEN = "live_5dc1e2400900ce0a3dee631fd3d";   // Paddle's client-side token: public by design
-  const PRICES = { laya: "pri_01mbapf1va97v41k69d23ds60j", "laya-outsiders": "pri_01mbapg5d1z16apv546kyarwzv" };
+  const PRICES = { laya: "pri_01mbapf1va97v41k69d23ds60j" };   // Laya Outsiders, when it is out: pri_01mbapg5d1z16apv546kyarwzv
   const q = new URLSearchParams(location.search), asked = q.get("product") === "laya-outsiders" ? "laya-outsiders" : "laya";
   // The plug-in's Buy button sends ref, and Fetch licence collects by it. So it only goes with the plug-in it came from.
   const ref = /^[0-9a-f]{32}$/.test(q.get("ref") || "") ? q.get("ref") : "";
@@ -97,11 +94,10 @@ body{--accent:#88bff4}
   }).catch(e => { paddle = null; throw e; });
   document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", async () => {
     const id = b.dataset.buy;
-    if (!OPEN) { say(id, "Checkout isn't open yet."); return; }
     say(id, "Opening checkout…");
     try { await load(); } catch { say(id, "Checkout couldn't load. If you use an ad or script blocker, allow cdn.paddle.com and try again, or use the Contact page."); return; }
     current = id; say(id, "");
-    Paddle.Checkout.open({ items: [{ priceId: PRICES[id], quantity: 1 }], customData: refFor(id) ? { ref } : {} });
+    Paddle.Checkout.open({ items: [{ priceId: PRICES[id], quantity: 1 }], ...(refFor(id) ? { customData: { ref } } : {}) });
   }));
   if (q.get("product") === "laya-outsiders") document.getElementById("laya-outsiders").scrollIntoView();
 })();
