@@ -58,5 +58,5 @@ async function beta(id, name) {
   assert(reset && submit.disabled);
 }
 const entries=[...read("workshop.html").matchAll(/<article id="([^"]+)"[^\n]*?data-beta="([^"]+)"/g)];
-assert.equal(entries.length,9);
-Promise.all(entries.map(([,id,name])=>beta(id,name))).then(()=>console.log("Licence routing and nine beta forms passed"));
+assert.equal(entries.length,8);
+Promise.all(entries.map(([,id,name])=>beta(id,name))).then(()=>console.log("Licence routing and eight beta forms passed"));

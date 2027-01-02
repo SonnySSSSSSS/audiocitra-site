@@ -9,7 +9,7 @@
     ["agni.html","Agni","var(--agni)","Distortion · Coming soon","agni-hero"],
     ["shunya.html","Shunya","var(--shunya-lt)","Transparent reverb · Coming Q1 2027","shunya-hero"],
     ["lahari.html","Lahari","var(--lahari)","Modulation · Coming soon","lahari-hero-hw"],
-    ["laya.html","Laya","#88bff4","Compressor · In development","laya-hero",[["laya.html#solid","Solid"],["laya.html#tube","Tube"]]],
+    ["laya.html","Laya","#88bff4","Compressor · Early access","laya-hero",[["laya.html#solid","Solid"],["laya.html#tube","Tube"]]],
     ["samya.html","Samya","#80d8bc","Equalizer · In development","samya-hero",[["samya.html#tone","Tone"],["samya.html#precision","Precision"]]],
     ["usma.html","Usma","#e7ab7b","Preamp · In development","usma-hero"],
   ];
